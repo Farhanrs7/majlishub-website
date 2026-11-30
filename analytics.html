@@ -254,6 +254,10 @@
             background: linear-gradient(90deg, #10B981, #059669);
         }
 
+        .kpi-card.kpi-pending::before {
+            background: linear-gradient(90deg, #F59E0B, #D97706);
+        }
+
         .kpi-header {
             display: flex;
             justify-content: space-between;
@@ -283,6 +287,7 @@
         .kpi-customer .kpi-icon-wrap { background: #FFF0F1; color: #E91E63; }
         .kpi-vendor .kpi-icon-wrap { background: #E3F2FD; color: #1E88E5; }
         .kpi-listings .kpi-icon-wrap { background: #ECFDF5; color: #059669; }
+        .kpi-pending .kpi-icon-wrap { background: #FEF3C7; color: #D97706; }
 
         .kpi-value {
             font-size: 2.5rem;
@@ -564,6 +569,174 @@
             opacity: 0.5;
             cursor: not-allowed;
         }
+
+        /* Funnel & Onboarding Manager Styles */
+        .funnel-container {
+            background: #FAF8F5;
+            border: 1px solid var(--neutral-border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .funnel-stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .funnel-stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .funnel-stat-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .funnel-stat-dot.green { background: #10B981; }
+        .funnel-stat-dot.amber { background: #F59E0B; }
+        .funnel-stat-dot.blue { background: #3B82F6; }
+
+        .funnel-progress-bar {
+            height: 12px;
+            width: 100%;
+            background: #ECE8E4;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .funnel-progress-segment {
+            height: 100%;
+            transition: width 0.4s ease;
+        }
+
+        .campaign-composer {
+            background: white;
+            border: 1px solid var(--neutral-border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        }
+
+        .campaign-composer label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .composer-input, .composer-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--neutral-border);
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+            margin-bottom: 14px;
+            box-sizing: border-box;
+        }
+
+        .composer-input:focus, .composer-textarea:focus {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 3px rgba(255, 64, 129, 0.12);
+        }
+
+        .cohort-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .cohort-btn {
+            border: 1px solid var(--neutral-border);
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+
+        .cohort-btn:hover {
+            border-color: #D97706;
+            color: #D97706;
+        }
+
+        .cohort-btn.active {
+            background: #D97706;
+            border-color: #D97706;
+            color: white;
+        }
+
+        .badge-stage-due {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-stage-1d {
+            background: #FEF3C7;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+        }
+
+        .badge-stage-1w {
+            background: #FEE2E2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+        }
+
+        .badge-stage-new {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+
+        .btn-table-action {
+            border: 1px solid var(--neutral-border);
+            background: white;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            color: var(--text-dark);
+            text-decoration: none;
+        }
+
+        .btn-table-action:hover {
+            border-color: var(--accent-pink);
+            color: var(--accent-pink);
+            background: #FFF0F3;
+        }
     </style>
 </head>
 <body>
@@ -715,6 +888,20 @@
                             <span>5 Catering, 1 Photobooth, 1 Door Gifts</span>
                         </div>
                     </div>
+
+                    <!-- Vendors Pending Listing Count -->
+                    <div class="kpi-card kpi-pending">
+                        <div>
+                            <div class="kpi-header">
+                                <span class="kpi-title">Pending Listings</span>
+                                <div class="kpi-icon-wrap">⏳</div>
+                            </div>
+                            <div class="kpi-value" id="kpi-pending-vendors" style="color: #D97706;">0</div>
+                        </div>
+                        <div class="kpi-subtext" id="kpi-pending-sub">
+                            <span>Registered vendors with 0 listings</span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Main Chart: Registrations in Each Date -->
@@ -816,6 +1003,132 @@
                     </div>
                 </div>
 
+                <!-- 4. VENDOR ONBOARDING & LISTING REMINDER MANAGER -->
+                <div class="dash-card" id="section-vendor-reminders">
+                    <div class="dash-card-header">
+                        <div>
+                            <h2>📢 Vendor Onboarding & Listing Reminders</h2>
+                            <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">
+                                Track vendors who registered but have not published a listing yet, and send follow-up reminder emails directly from your business email.
+                            </p>
+                        </div>
+                        <span class="live-tag" style="background: #FEF3C7; color: #B45309;">
+                            <span class="live-dot" style="background: #F59E0B;"></span>
+                            <span id="pending-badge-text">15 Pending Listing</span>
+                        </span>
+                    </div>
+
+                    <!-- Funnel Conversion Overview -->
+                    <div class="funnel-container">
+                        <div class="funnel-stats-row">
+                            <div class="funnel-stat-item">
+                                <span class="funnel-stat-dot blue"></span>
+                                <span>Total Registered Vendors: <strong id="funnel-total-vendors">0</strong></span>
+                            </div>
+                            <div class="funnel-stat-item">
+                                <span class="funnel-stat-dot green"></span>
+                                <span>With Published Listing: <strong id="funnel-published-vendors" style="color: #059669;">0 (0%)</strong></span>
+                            </div>
+                            <div class="funnel-stat-item">
+                                <span class="funnel-stat-dot amber"></span>
+                                <span>Pending Listing: <strong id="funnel-pending-vendors" style="color: #D97706;">0 (0%)</strong></span>
+                            </div>
+                        </div>
+                        <div class="funnel-progress-bar">
+                            <div id="funnel-bar-green" class="funnel-progress-segment" style="width: 0%; background: #10B981;" title="Published"></div>
+                            <div id="funnel-bar-amber" class="funnel-progress-segment" style="width: 100%; background: #F59E0B;" title="Pending"></div>
+                        </div>
+                    </div>
+
+                    <!-- Email Campaign Composer Panel -->
+                    <div class="campaign-composer">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                            <h3 style="font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px;">
+                                ✍️ Bulk Reminder Email Composer
+                            </h3>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <label style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Template:</label>
+                                <select id="select-reminder-template" class="select-control" style="font-size: 0.82rem; padding: 6px 12px;">
+                                    <option value="1day">1-Day Follow-Up (Friendly Nudge)</option>
+                                    <option value="1week">1-Week Follow-Up (Urgent Reminder)</option>
+                                    <option value="custom">Custom Email</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="reminder-subject">Email Subject</label>
+                            <input type="text" id="reminder-subject" class="composer-input" value="Langkah seterusnya di MajlisHub: Cipta listing perniagaan anda">
+
+                            <label for="reminder-body">Email Body (Placeholder: <code>{vendor_name}</code>)</label>
+                            <textarea id="reminder-body" class="composer-textarea" rows="6"></textarea>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+                            <div style="font-size: 0.83rem; color: var(--text-muted);">
+                                <span>Selected: <strong id="selected-vendors-count" style="color: var(--text-dark);">0</strong> of <span id="filtered-vendors-count">0</span> vendors</span>
+                                <span style="display: block; font-size: 0.76rem; color: #9E9E9E; margin-top: 2px;">
+                                    🔒 Emails are sent in <b>BCC</b> so recipients' addresses stay completely private.
+                                </span>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" id="btn-copy-emails" class="pill-btn pill-btn-outline" style="font-size: 0.82rem; padding: 8px 16px;" title="Copy all selected email addresses">
+                                    📋 Copy Emails
+                                </button>
+                                <button type="button" id="btn-export-pending-csv" class="pill-btn pill-btn-outline" style="font-size: 0.82rem; padding: 8px 16px;" title="Export list to CSV">
+                                    📥 Export CSV
+                                </button>
+                                <button type="button" id="btn-open-gmail" class="pill-btn pill-btn-outline" style="font-size: 0.82rem; padding: 8px 16px; border-color: #EA4335; color: #EA4335;" title="Open draft in Gmail webmail">
+                                    ✉️ Open Gmail Web
+                                </button>
+                                <button type="button" id="btn-open-email-client" class="pill-btn" style="background: linear-gradient(135deg, #FF4081, #FF7043); color: white; font-size: 0.82rem; padding: 8px 18px;" title="Open in default Email app (Outlook/Apple Mail)">
+                                    🚀 Send via Business Email (BCC)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cohort Filter Row -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+                        <div class="cohort-btn-group" style="margin-bottom: 0;">
+                            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-right: 4px;">Reminder Frequency:</span>
+                            <button class="cohort-btn active" data-cohort="all" id="cohort-all">All Pending (<span id="count-all-pending">0</span>)</button>
+                            <button class="cohort-btn" data-cohort="1day" id="cohort-1day">⏰ ≥ 1 Day Ago (<span id="count-1day-pending">0</span>)</button>
+                            <button class="cohort-btn" data-cohort="1week" id="cohort-1week">📢 ≥ 1 Week Ago (<span id="count-1week-pending">0</span>)</button>
+                            <button class="cohort-btn" data-cohort="new" id="cohort-new">⚡ Registered Today (<span id="count-new-pending">0</span>)</button>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <label style="margin: 0; font-size: 0.82rem; color: var(--text-muted); white-space: nowrap;">Custom Min Days:</label>
+                            <input type="number" id="input-custom-days" min="0" max="365" placeholder="Days" style="width: 70px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--neutral-border); font-size: 0.85rem;">
+                        </div>
+                    </div>
+
+                    <!-- Pending Vendors Table -->
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px; text-align: center;">
+                                        <input type="checkbox" id="check-select-all-pending" checked style="cursor: pointer; width: 16px; height: 16px;">
+                                    </th>
+                                    <th>Vendor Name</th>
+                                    <th>Email Address</th>
+                                    <th>Registered Date</th>
+                                    <th>Days Since Register</th>
+                                    <th>Reminder Stage</th>
+                                    <th style="text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pending-vendors-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- Registered Users & Vendors Directory -->
                 <div class="dash-card">
                     <div class="dash-card-header">
@@ -840,6 +1153,7 @@
                                 <option value="all">All Roles</option>
                                 <option value="customer">Customers Only</option>
                                 <option value="vendor">Vendors Only</option>
+                                <option value="vendor_no_listing">⚠️ Vendors Without Listing (Pending)</option>
                                 <option value="listing">Active Listings Only (in app)</option>
                             </select>
 
@@ -904,6 +1218,11 @@
             rawCustomers: [],
             rawVendors: [],
             rawListings: [],
+            vendorsWithoutListing: [],
+            selectedPendingVendorIds: new Set(),
+            currentCohort: 'all', // 'all', '1day', '1week', 'new'
+            customMinDays: null,
+            currentTemplate: '1day',
             combinedUsers: [],
             dateStats: {}, // { 'YYYY-MM-DD': { customers: 0, vendors: 0, total: 0 } }
             chartMode: 'daily', // 'daily' | 'cumulative'
@@ -1065,16 +1384,20 @@
                 state.rawVendors = vendorsDocs.map(doc => {
                     const rawTimestamp = doc.fields?.createdAt?.timestampValue || doc.createTime;
                     const dateObj = new Date(rawTimestamp);
+                    const displayName = doc.fields?.displayName?.stringValue || doc.fields?.businessName?.stringValue || 'Vendor Business';
                     return {
                         id: doc.name.split('/').pop(),
                         role: 'vendor',
                         email: doc.fields?.email?.stringValue || '',
-                        displayName: doc.fields?.displayName?.stringValue || 'Vendor Business',
+                        displayName: displayName,
+                        phone: doc.fields?.phoneNumber?.stringValue || doc.fields?.phone?.stringValue || '',
                         category: doc.fields?.serviceCategory?.stringValue || 'Wedding Vendor',
                         status: doc.fields?.status?.stringValue || 'Active',
                         dateObj: dateObj,
                         dateStr: dateObj.toISOString().split('T')[0],
-                        timestamp: dateObj.getTime()
+                        timestamp: dateObj.getTime(),
+                        hasListing: false,
+                        daysSince: 0
                     };
                 });
 
@@ -1083,8 +1406,10 @@
                     const rawTimestamp = doc.fields?.createdAt?.timestampValue || doc.createTime;
                     const dateObj = new Date(rawTimestamp);
                     const catRaw = doc.fields?.category?.stringValue || 'Other';
+                    const vendorId = doc.fields?.vendorId?.stringValue || (doc.name.match(/vendors\/([^/]+)/) || [])[1] || '';
                     return {
                         id: doc.name.split('/').pop(),
+                        vendorId: vendorId,
                         role: 'listing',
                         email: doc.fields?.contactEmail?.stringValue || '',
                         displayName: doc.fields?.businessName?.stringValue || 'Listing',
@@ -1096,6 +1421,17 @@
                         timestamp: dateObj.getTime()
                     };
                 });
+
+                // Calculate listing status and days since registration for vendors
+                const vendorIdsWithListing = new Set(state.rawListings.map(l => l.vendorId).filter(Boolean));
+                const nowMs = Date.now();
+                state.rawVendors.forEach(v => {
+                    v.hasListing = vendorIdsWithListing.has(v.id);
+                    v.daysSince = Math.max(0, Math.floor((nowMs - v.timestamp) / (1000 * 60 * 60 * 24)));
+                });
+
+                state.vendorsWithoutListing = state.rawVendors.filter(v => !v.hasListing);
+                state.selectedPendingVendorIds = new Set(state.vendorsWithoutListing.map(v => v.id));
 
                 // Combine: customers, vendors, and listings
                 state.combinedUsers = [...state.rawCustomers, ...state.rawVendors, ...state.rawListings].sort((a, b) => b.timestamp - a.timestamp);
@@ -1118,6 +1454,7 @@
                 // Render UI
                 renderKpis();
                 renderCharts();
+                renderVendorReminders();
                 renderDateTable();
                 renderUsersTable();
 
@@ -1145,6 +1482,7 @@
             const totalVend = state.rawVendors.length;
             const totalCombined = totalCust + totalVend;
             const totalListings = state.rawListings.length;
+            const pendingVendors = state.vendorsWithoutListing.length;
 
             document.getElementById('kpi-total-users').innerText = totalCombined;
             document.getElementById('kpi-total-customers').innerText = totalCust;
@@ -1152,8 +1490,17 @@
             const listingsEl = document.getElementById('kpi-total-listings');
             if (listingsEl) listingsEl.innerText = totalListings;
 
+            const pendingEl = document.getElementById('kpi-pending-vendors');
+            if (pendingEl) pendingEl.innerText = pendingVendors;
+
             const custPct = totalCombined > 0 ? ((totalCust / totalCombined) * 100).toFixed(1) : 0;
             const vendPct = totalCombined > 0 ? ((totalVend / totalCombined) * 100).toFixed(1) : 0;
+            const pendingPct = totalVend > 0 ? ((pendingVendors / totalVend) * 100).toFixed(1) : 0;
+
+            document.getElementById('kpi-customer-sub').innerHTML = `<span><b>${custPct}%</b> of total user base</span>`;
+            document.getElementById('kpi-vendor-sub').innerHTML = `<span><b>${vendPct}%</b> of total user base</span>`;
+            const pendingSubEl = document.getElementById('kpi-pending-sub');
+            if (pendingSubEl) pendingSubEl.innerHTML = `<span><b>${pendingPct}%</b> of vendors yet to list</span>`;
 
             document.getElementById('kpi-customer-sub').innerHTML = `<span><b>${custPct}%</b> of total user base</span>`;
             document.getElementById('kpi-vendor-sub').innerHTML = `<span><b>${vendPct}%</b> of total user base</span>`;
@@ -1436,6 +1783,229 @@
             });
         }
 
+        // Email Template Presets
+        const EMAIL_TEMPLATES = {
+            '1day': {
+                subject: 'Langkah seterusnya di MajlisHub: Cipta listing perniagaan anda',
+                body: `Salam sejahtera {vendor_name},\n\nTahniah dan terima kasih kerana mendaftar sebagai vendor di MajlisHub!\n\nKami mendapati profil perniagaan anda belum mempunyai sebarang listing aktif. Bakal pengantin sedang aktif mencari vendor perkahwinan di kawasan anda, jadi pastikan anda menerbitkan pakej supaya mereka dapat melihat dan menempah perkhidmatan anda.\n\nHanya 3 langkah mudah untuk bermula:\n1. Buka aplikasi MajlisHub di telefon anda\n2. Masuk ke tab Profil / Listing\n3. Tekan "Cipta Listing", muat naik gambar dan pakej anda, kemudian tekan Terbit\n\nProses ini hanya mengambil masa 3-5 minit. Jika anda perlukan sebarang bantuan untuk memuat naik pakej anda, sila balas terus emel ini.\n\nSalam mesra,\nPasukan MajlisHub\nhttps://majlishub.my`
+            },
+            '1week': {
+                subject: 'Peringatan: Pasangan pengantin sedang mencari perkhidmatan anda di MajlisHub',
+                body: `Salam sejahtera {vendor_name},\n\nSudah seminggu sejak anda mendaftar di MajlisHub, namun listing perniagaan anda masih belum diterbitkan.\n\nBakal pengantin sedang aktif mencari pakej katering, dewan, fotografi, doorgift, dan busana untuk majlis mereka. Jangan lepaskan peluang untuk menerima pertanyaan dan tempahan percuma di MajlisHub.\n\nSila buka aplikasi MajlisHub hari ini untuk melengkapkan dan menerbitkan listing perniagaan anda.\n\nPerlukan bantuan memuat naik pakej anda? Kami sedia membantu anda menyediakannya secara percuma! Sila balas emel ini untuk bantuan segera.\n\nTerima kasih,\nPasukan Pengurusan Vendor MajlisHub\nhttps://majlishub.my`
+            },
+            'custom': {
+                subject: 'Pemberitahuan dari Pasukan MajlisHub',
+                body: `Salam sejahtera {vendor_name},\n\nKami ingin menyapa anda dan bertanya sekiranya anda memerlukan sebarang bantuan untuk menerbitkan listing perkhidmatan anda di aplikasi MajlisHub.\n\nSila balas emel ini sekiranya anda ada sebarang pertanyaan.\n\nSalam mesra,\nPasukan MajlisHub\nhttps://majlishub.my`
+            }
+        };
+
+        function getFilteredPendingVendors() {
+            return state.vendorsWithoutListing.filter(v => {
+                if (state.customMinDays !== null && state.customMinDays !== undefined && state.customMinDays !== '') {
+                    return v.daysSince >= parseInt(state.customMinDays);
+                }
+                if (state.currentCohort === '1day') return v.daysSince >= 1;
+                if (state.currentCohort === '1week') return v.daysSince >= 7;
+                if (state.currentCohort === 'new') return v.daysSince === 0;
+                return true; // 'all'
+            });
+        }
+
+        function getSelectedVendorEmails() {
+            const filtered = getFilteredPendingVendors();
+            return filtered
+                .filter(v => state.selectedPendingVendorIds.has(v.id) && v.email && v.email.includes('@'))
+                .map(v => v.email.trim());
+        }
+
+        function updateSelectedVendorsCount() {
+            const emails = getSelectedVendorEmails();
+            const filtered = getFilteredPendingVendors();
+            const selEl = document.getElementById('selected-vendors-count');
+            if (selEl) selEl.innerText = emails.length;
+            const filEl = document.getElementById('filtered-vendors-count');
+            if (filEl) filEl.innerText = filtered.length;
+
+            const checkAll = document.getElementById('check-select-all-pending');
+            if (checkAll) {
+                const totalWithEmail = filtered.filter(v => v.email).length;
+                checkAll.checked = totalWithEmail > 0 && emails.length === totalWithEmail;
+            }
+        }
+
+        function renderVendorReminders() {
+            const totalVend = state.rawVendors.length;
+            const publishedVend = state.rawVendors.filter(v => v.hasListing).length;
+            const pendingVend = state.vendorsWithoutListing.length;
+
+            const pubPct = totalVend > 0 ? ((publishedVend / totalVend) * 100).toFixed(1) : 0;
+            const penPct = totalVend > 0 ? ((pendingVend / totalVend) * 100).toFixed(1) : 0;
+
+            const fTot = document.getElementById('funnel-total-vendors');
+            if (fTot) fTot.innerText = totalVend;
+            const fPub = document.getElementById('funnel-published-vendors');
+            if (fPub) fPub.innerText = `${publishedVend} (${pubPct}%)`;
+            const fPen = document.getElementById('funnel-pending-vendors');
+            if (fPen) fPen.innerText = `${pendingVend} (${penPct}%)`;
+
+            const badgeText = document.getElementById('pending-badge-text');
+            if (badgeText) badgeText.innerText = `${pendingVend} Pending Listing`;
+
+            const barGreen = document.getElementById('funnel-bar-green');
+            const barAmber = document.getElementById('funnel-bar-amber');
+            if (barGreen) barGreen.style.width = `${pubPct}%`;
+            if (barAmber) barAmber.style.width = `${penPct}%`;
+
+            // Update cohort counts
+            const countAll = state.vendorsWithoutListing.length;
+            const count1Day = state.vendorsWithoutListing.filter(v => v.daysSince >= 1).length;
+            const count1Week = state.vendorsWithoutListing.filter(v => v.daysSince >= 7).length;
+            const countNew = state.vendorsWithoutListing.filter(v => v.daysSince === 0).length;
+
+            const cAllEl = document.getElementById('count-all-pending');
+            if (cAllEl) cAllEl.innerText = countAll;
+            const c1dEl = document.getElementById('count-1day-pending');
+            if (c1dEl) c1dEl.innerText = count1Day;
+            const c1wEl = document.getElementById('count-1week-pending');
+            if (c1wEl) c1wEl.innerText = count1Week;
+            const cNewEl = document.getElementById('count-new-pending');
+            if (cNewEl) cNewEl.innerText = countNew;
+
+            // Render template initial content if not edited
+            const subjInput = document.getElementById('reminder-subject');
+            const bodyInput = document.getElementById('reminder-body');
+            if (subjInput && bodyInput && !bodyInput.value) {
+                const t = EMAIL_TEMPLATES[state.currentTemplate] || EMAIL_TEMPLATES['1day'];
+                subjInput.value = t.subject;
+                bodyInput.value = t.body;
+            }
+
+            // Render table
+            const filteredVendors = getFilteredPendingVendors();
+            const tbody = document.getElementById('pending-vendors-table-body');
+            updateSelectedVendorsCount();
+
+            if (!tbody) return;
+
+            if (filteredVendors.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">No pending vendors match this filter.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            filteredVendors.forEach(v => {
+                const isChecked = state.selectedPendingVendorIds.has(v.id);
+                const daysText = v.daysSince === 0 ? 'Today (<24h)' : (v.daysSince === 1 ? '1 day ago' : `${v.daysSince} days ago`);
+
+                let stageBadge = '';
+                if (v.daysSince >= 7) {
+                    stageBadge = `<span class="badge-stage-due badge-stage-1w">📢 1-Week+ Due</span>`;
+                } else if (v.daysSince >= 1) {
+                    stageBadge = `<span class="badge-stage-due badge-stage-1d">⏰ 1-Day Due</span>`;
+                } else {
+                    stageBadge = `<span class="badge-stage-due badge-stage-new">⚡ Registered Today</span>`;
+                }
+
+                const emailDisplay = v.email ? maskEmail(v.email) : '<span style="color:var(--text-muted); font-style:italic;">No email</span>';
+
+                html += `
+                    <tr>
+                        <td style="text-align: center;">
+                            <input type="checkbox" class="check-pending-vendor" data-id="${v.id}" ${isChecked ? 'checked' : ''} ${!v.email ? 'disabled' : ''} style="cursor: pointer; width: 16px; height: 16px;">
+                        </td>
+                        <td style="font-weight: 600;">${v.displayName}</td>
+                        <td style="font-family: monospace; font-size: 0.85rem;">
+                            ${emailDisplay}
+                        </td>
+                        <td>${v.dateStr}</td>
+                        <td><span style="display:inline-block; padding: 2px 8px; border-radius: 6px; background: #FAF5FF; color: #7E22CE; font-size: 0.8rem; font-weight: 600;">${daysText}</span></td>
+                        <td>${stageBadge}</td>
+                        <td style="text-align: right;">
+                            ${v.email ? `<button type="button" class="btn-table-action btn-send-single" data-id="${v.id}" title="Send individual email to this vendor">✉️ Email</button>` : '<span style="color:var(--text-muted); font-size:0.75rem;">N/A</span>'}
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // Open Default Email Client with BCC
+        function openBccEmail() {
+            const emails = getSelectedVendorEmails();
+            if (!emails.length) {
+                alert("Please select at least one vendor with an email address.");
+                return;
+            }
+            const subj = document.getElementById('reminder-subject').value || 'MajlisHub';
+            const body = (document.getElementById('reminder-body').value || '').replace('{vendor_name}', 'Rakan Vendor');
+            const mailtoUrl = `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoUrl;
+        }
+
+        // Open Draft in Gmail Webmail
+        function openGmailWebmail() {
+            const emails = getSelectedVendorEmails();
+            if (!emails.length) {
+                alert("Please select at least one vendor with an email address.");
+                return;
+            }
+            const subj = document.getElementById('reminder-subject').value || 'MajlisHub';
+            const body = (document.getElementById('reminder-body').value || '').replace('{vendor_name}', 'Rakan Vendor');
+            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&bcc=${encodeURIComponent(emails.join(','))}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+            window.open(gmailUrl, '_blank');
+        }
+
+        // Copy Selected Emails to Clipboard
+        function copySelectedEmails() {
+            const emails = getSelectedVendorEmails();
+            if (!emails.length) {
+                alert("No emails selected to copy.");
+                return;
+            }
+            const text = emails.join(', ');
+            navigator.clipboard.writeText(text).then(() => {
+                alert(`✅ Copied ${emails.length} vendor email address(es) to clipboard!`);
+            }).catch(() => {
+                prompt("Copy emails:", text);
+            });
+        }
+
+        // Export Pending Vendors CSV
+        function exportPendingVendorsCsv() {
+            const filtered = getFilteredPendingVendors();
+            if (!filtered.length) {
+                alert("No pending vendors to export.");
+                return;
+            }
+            let csv = "data:text/csv;charset=utf-8,";
+            csv += "Vendor ID,Business / Display Name,Email,Phone,Registered Date,Days Since Registered,Reminder Due Stage\n";
+            filtered.forEach(v => {
+                const cleanName = `"${(v.displayName || '').replace(/"/g, '""')}"`;
+                const stage = v.daysSince >= 7 ? "1-Week Reminder Due" : (v.daysSince >= 1 ? "1-Day Reminder Due" : "Registered Today (<24h)");
+                csv += `${v.id},${cleanName},${v.email || ''},${v.phone || ''},${v.dateStr},${v.daysSince},${stage}\n`;
+            });
+            const encoded = encodeURI(csv);
+            const link = document.createElement("a");
+            link.href = encoded;
+            link.download = `MajlisHub_Vendors_Pending_Listing_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Open Individual Email
+        function openIndividualEmail(vendorId) {
+            const v = state.vendorsWithoutListing.find(item => item.id === vendorId);
+            if (!v || !v.email) {
+                alert("Vendor does not have an email address.");
+                return;
+            }
+            const subj = document.getElementById('reminder-subject').value || 'MajlisHub';
+            const body = (document.getElementById('reminder-body').value || '').replace('{vendor_name}', v.displayName || 'Rakan Vendor');
+            const mailtoUrl = `mailto:${encodeURIComponent(v.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoUrl;
+        }
+
         // Render Chronological Date Breakdown Table
         function renderDateTable() {
             const tbody = document.getElementById('date-table-body');
@@ -1482,11 +2052,15 @@
             const roleFilter = state.filterRole;
 
             const filtered = state.combinedUsers.filter(u => {
-                if (roleFilter !== 'all' && u.role !== roleFilter) return false;
+                if (roleFilter === 'vendor_no_listing') {
+                    if (u.role !== 'vendor' || u.hasListing) return false;
+                } else if (roleFilter !== 'all' && u.role !== roleFilter) {
+                    return false;
+                }
                 if (query) {
-                    const matchName = u.displayName.toLowerCase().includes(query);
-                    const matchEmail = u.email.toLowerCase().includes(query);
-                    const matchCat = u.category.toLowerCase().includes(query);
+                    const matchName = (u.displayName || '').toLowerCase().includes(query);
+                    const matchEmail = (u.email || '').toLowerCase().includes(query);
+                    const matchCat = (u.category || '').toLowerCase().includes(query);
                     return matchName || matchEmail || matchCat;
                 }
                 return true;
@@ -1524,7 +2098,20 @@
                     roleBadge = `<span class="badge-role" style="background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0;">📋 Listing</span>`;
                 }
 
-                const detailText = u.location ? `${u.category} <span style="display:block; font-size: 0.74rem; color: var(--text-muted);">${u.location}</span>` : u.category;
+                let detailText = u.location ? `${u.category} <span style="display:block; font-size: 0.74rem; color: var(--text-muted);">${u.location}</span>` : u.category;
+                if (u.role === 'vendor' && !u.hasListing) {
+                    detailText += ` <span style="display:block; font-size: 0.74rem; color: #D97706; font-weight: 600;">⚠️ No listing yet</span>`;
+                }
+
+                let statusBadge = `<span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: #E8F5E9; color: #2E7D32; font-size: 0.78rem; font-weight: 700;">${u.status}</span>`;
+                if (u.role === 'vendor') {
+                    if (u.hasListing) {
+                        statusBadge = `<span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: #E8F5E9; color: #2E7D32; font-size: 0.78rem; font-weight: 700;">✅ Listed</span>`;
+                    } else {
+                        const daysText = u.daysSince === 0 ? 'Today' : `${u.daysSince}d ago`;
+                        statusBadge = `<span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: #FEF3C7; color: #B45309; font-size: 0.78rem; font-weight: 700;">⚠️ 0 Listings (${daysText})</span>`;
+                    }
+                }
 
                 html += `
                     <tr>
@@ -1536,7 +2123,7 @@
                         <td style="font-weight: 600;">${u.displayName}</td>
                         <td style="font-family: monospace; font-size: 0.85rem;">${maskEmail(u.email)}</td>
                         <td><span style="font-size: 0.85rem; color: var(--text-dark);">${detailText}</span></td>
-                        <td><span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: #E8F5E9; color: #2E7D32; font-size: 0.78rem; font-weight: 700;">${u.status}</span></td>
+                        <td>${statusBadge}</td>
                     </tr>
                 `;
             });
@@ -1625,6 +2212,94 @@
             state.currentPage++;
             renderUsersTable();
         });
+
+        // Vendor Reminder & Bulk Email Campaign Event Listeners
+        document.querySelectorAll('.cohort-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.cohort-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                state.currentCohort = this.dataset.cohort;
+                state.customMinDays = null;
+                const custInput = document.getElementById('input-custom-days');
+                if (custInput) custInput.value = '';
+                const newFiltered = getFilteredPendingVendors();
+                state.selectedPendingVendorIds = new Set(newFiltered.map(v => v.id));
+                renderVendorReminders();
+            });
+        });
+
+        const inputCustomDays = document.getElementById('input-custom-days');
+        if (inputCustomDays) {
+            inputCustomDays.addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                state.customMinDays = val !== '' ? parseInt(val) : null;
+                document.querySelectorAll('.cohort-btn').forEach(b => b.classList.remove('active'));
+                const newFiltered = getFilteredPendingVendors();
+                state.selectedPendingVendorIds = new Set(newFiltered.map(v => v.id));
+                renderVendorReminders();
+            });
+        }
+
+        const selectTemplate = document.getElementById('select-reminder-template');
+        if (selectTemplate) {
+            selectTemplate.addEventListener('change', (e) => {
+                state.currentTemplate = e.target.value;
+                const t = EMAIL_TEMPLATES[state.currentTemplate] || EMAIL_TEMPLATES['1day'];
+                const subjInput = document.getElementById('reminder-subject');
+                const bodyInput = document.getElementById('reminder-body');
+                if (subjInput) subjInput.value = t.subject;
+                if (bodyInput) bodyInput.value = t.body;
+            });
+        }
+
+        const checkSelectAll = document.getElementById('check-select-all-pending');
+        if (checkSelectAll) {
+            checkSelectAll.addEventListener('change', (e) => {
+                const checked = e.target.checked;
+                const filtered = getFilteredPendingVendors();
+                filtered.forEach(v => {
+                    if (!v.email) return;
+                    if (checked) state.selectedPendingVendorIds.add(v.id);
+                    else state.selectedPendingVendorIds.delete(v.id);
+                });
+                renderVendorReminders();
+            });
+        }
+
+        const pendingTbody = document.getElementById('pending-vendors-table-body');
+        if (pendingTbody) {
+            pendingTbody.addEventListener('change', (e) => {
+                if (e.target.classList.contains('check-pending-vendor')) {
+                    const id = e.target.dataset.id;
+                    if (e.target.checked) {
+                        state.selectedPendingVendorIds.add(id);
+                    } else {
+                        state.selectedPendingVendorIds.delete(id);
+                    }
+                    updateSelectedVendorsCount();
+                }
+            });
+
+            pendingTbody.addEventListener('click', (e) => {
+                const btn = e.target.closest('.btn-send-single');
+                if (btn) {
+                    const id = btn.dataset.id;
+                    openIndividualEmail(id);
+                }
+            });
+        }
+
+        const btnOpenClient = document.getElementById('btn-open-email-client');
+        if (btnOpenClient) btnOpenClient.addEventListener('click', openBccEmail);
+
+        const btnOpenGm = document.getElementById('btn-open-gmail');
+        if (btnOpenGm) btnOpenGm.addEventListener('click', openGmailWebmail);
+
+        const btnCopyEm = document.getElementById('btn-copy-emails');
+        if (btnCopyEm) btnCopyEm.addEventListener('click', copySelectedEmails);
+
+        const btnExportPending = document.getElementById('btn-export-pending-csv');
+        if (btnExportPending) btnExportPending.addEventListener('click', exportPendingVendorsCsv);
 
         // Run Init
         checkAuth();
