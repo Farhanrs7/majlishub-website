@@ -250,6 +250,10 @@
             background: linear-gradient(90deg, #448AFF, #1565C0);
         }
 
+        .kpi-card.kpi-listings::before {
+            background: linear-gradient(90deg, #10B981, #059669);
+        }
+
         .kpi-header {
             display: flex;
             justify-content: space-between;
@@ -278,6 +282,7 @@
         .kpi-total .kpi-icon-wrap { background: #FFF0F3; color: #FF4081; }
         .kpi-customer .kpi-icon-wrap { background: #FFF0F1; color: #E91E63; }
         .kpi-vendor .kpi-icon-wrap { background: #E3F2FD; color: #1E88E5; }
+        .kpi-listings .kpi-icon-wrap { background: #ECFDF5; color: #059669; }
 
         .kpi-value {
             font-size: 2.5rem;
@@ -696,6 +701,20 @@
                             <span>0% of total user base</span>
                         </div>
                     </div>
+
+                    <!-- Active Listings Count (Live from app) -->
+                    <div class="kpi-card kpi-listings">
+                        <div>
+                            <div class="kpi-header">
+                                <span class="kpi-title">Active Listings</span>
+                                <div class="kpi-icon-wrap">📋</div>
+                            </div>
+                            <div class="kpi-value" id="kpi-total-listings" style="color: #059669;">0</div>
+                        </div>
+                        <div class="kpi-subtext" id="kpi-listings-sub">
+                            <span>5 Catering, 1 Photobooth, 1 Door Gifts</span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Main Chart: Registrations in Each Date -->
@@ -748,10 +767,19 @@
                         </div>
                     </div>
 
-                    <!-- Vendor Service Categories Breakdown -->
+                    <!-- Active Listings by Category Breakdown -->
                     <div class="dash-card">
                         <div class="dash-card-header">
-                            <h2>🏷️ Vendor Categories</h2>
+                            <div>
+                                <h2>🏷️ Active Listings by Category</h2>
+                                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 3px;" id="listings-category-sub">
+                                    Live app listing counts
+                                </p>
+                            </div>
+                            <span class="live-tag" style="background: #ECFDF5; color: #059669;">
+                                <span class="live-dot" style="background: #10B981;"></span>
+                                <span id="listings-count-badge">7 Active Listings</span>
+                            </span>
                         </div>
                         <div class="chart-box" style="height: 300px;">
                             <canvas id="categoriesChart"></canvas>
@@ -812,6 +840,7 @@
                                 <option value="all">All Roles</option>
                                 <option value="customer">Customers Only</option>
                                 <option value="vendor">Vendors Only</option>
+                                <option value="listing">Active Listings Only (in app)</option>
                             </select>
 
                             <button id="toggle-mask" class="pill-btn pill-btn-outline" style="padding: 7px 16px; font-size: 0.82rem;">
@@ -874,6 +903,7 @@
         let state = {
             rawCustomers: [],
             rawVendors: [],
+            rawListings: [],
             combinedUsers: [],
             dateStats: {}, // { 'YYYY-MM-DD': { customers: 0, vendors: 0, total: 0 } }
             chartMode: 'daily', // 'daily' | 'cumulative'
@@ -970,6 +1000,37 @@
             return documents;
         }
 
+        // Fetch Active Listings using Firestore REST runQuery
+        async function fetchListings() {
+            try {
+                const url = `${FIRESTORE_BASE}:runQuery?key=${API_KEY}`;
+                const body = {
+                    structuredQuery: {
+                        from: [{ collectionId: 'listings', allDescendants: true }],
+                        where: {
+                            fieldFilter: {
+                                field: { fieldPath: 'status' },
+                                op: 'EQUAL',
+                                value: { stringValue: 'Active' }
+                            }
+                        }
+                    }
+                };
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    return (data || []).filter(item => item.document).map(item => item.document);
+                }
+            } catch (err) {
+                console.warn("Could not fetch listings via runQuery:", err);
+            }
+            return [];
+        }
+
         // Primary Data Loader
         async function loadAnalyticsData() {
             dashLoader.style.display = 'flex';
@@ -977,9 +1038,10 @@
             lastUpdatedLabel.innerText = "Fetching real-time data from Firestore...";
 
             try {
-                const [usersDocs, vendorsDocs] = await Promise.all([
+                const [usersDocs, vendorsDocs, listingsDocs] = await Promise.all([
                     fetchCollection('users'),
-                    fetchCollection('vendors')
+                    fetchCollection('vendors'),
+                    fetchListings()
                 ]);
 
                 // Process Customers
@@ -1016,18 +1078,38 @@
                     };
                 });
 
-                // Combine and sort by date descending for directory
-                state.combinedUsers = [...state.rawCustomers, ...state.rawVendors].sort((a, b) => b.timestamp - a.timestamp);
+                // Process Active Listings (In-App)
+                state.rawListings = listingsDocs.map(doc => {
+                    const rawTimestamp = doc.fields?.createdAt?.timestampValue || doc.createTime;
+                    const dateObj = new Date(rawTimestamp);
+                    const catRaw = doc.fields?.category?.stringValue || 'Other';
+                    return {
+                        id: doc.name.split('/').pop(),
+                        role: 'listing',
+                        email: doc.fields?.contactEmail?.stringValue || '',
+                        displayName: doc.fields?.businessName?.stringValue || 'Listing',
+                        category: catRaw,
+                        location: doc.fields?.location?.stringValue || '',
+                        status: doc.fields?.status?.stringValue || 'Active',
+                        dateObj: dateObj,
+                        dateStr: dateObj.toISOString().split('T')[0],
+                        timestamp: dateObj.getTime()
+                    };
+                });
 
-                // Group by Date for Chronological Analytics
+                // Combine: customers, vendors, and listings
+                state.combinedUsers = [...state.rawCustomers, ...state.rawVendors, ...state.rawListings].sort((a, b) => b.timestamp - a.timestamp);
+
+                // Group by Date for Chronological Analytics (Users & Vendors only)
                 const dateMap = {};
                 state.combinedUsers.forEach(item => {
+                    if (item.role === 'listing') return;
                     const d = item.dateStr;
                     if (!dateMap[d]) {
                         dateMap[d] = { date: d, customers: 0, vendors: 0, total: 0 };
                     }
                     if (item.role === 'customer') dateMap[d].customers++;
-                    else dateMap[d].vendors++;
+                    else if (item.role === 'vendor') dateMap[d].vendors++;
                     dateMap[d].total++;
                 });
 
@@ -1040,7 +1122,7 @@
                 renderUsersTable();
 
                 const now = new Date();
-                lastUpdatedLabel.innerText = `Last updated: ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} • ${state.combinedUsers.length} total accounts loaded`;
+                lastUpdatedLabel.innerText = `Last updated: ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} • ${state.rawCustomers.length + state.rawVendors.length} users & ${state.rawListings.length} listings loaded`;
 
                 dashLoader.style.display = 'none';
                 dashContent.style.display = 'block';
@@ -1062,16 +1144,31 @@
             const totalCust = state.rawCustomers.length;
             const totalVend = state.rawVendors.length;
             const totalCombined = totalCust + totalVend;
+            const totalListings = state.rawListings.length;
 
             document.getElementById('kpi-total-users').innerText = totalCombined;
             document.getElementById('kpi-total-customers').innerText = totalCust;
             document.getElementById('kpi-total-vendors').innerText = totalVend;
+            const listingsEl = document.getElementById('kpi-total-listings');
+            if (listingsEl) listingsEl.innerText = totalListings;
 
             const custPct = totalCombined > 0 ? ((totalCust / totalCombined) * 100).toFixed(1) : 0;
             const vendPct = totalCombined > 0 ? ((totalVend / totalCombined) * 100).toFixed(1) : 0;
 
             document.getElementById('kpi-customer-sub').innerHTML = `<span><b>${custPct}%</b> of total user base</span>`;
             document.getElementById('kpi-vendor-sub').innerHTML = `<span><b>${vendPct}%</b> of total user base</span>`;
+
+            // Active listings breakdown subtext (e.g. "5 Catering, 1 Photobooth, 1 Door Gifts")
+            const listCats = {};
+            state.rawListings.forEach(l => {
+                listCats[l.category] = (listCats[l.category] || 0) + 1;
+            });
+            const listSummaryStr = Object.entries(listCats)
+                .sort((a, b) => b[1] - a[1])
+                .map(([cat, count]) => `${count} ${cat}`)
+                .join(', ') || 'No active listings';
+            const listingsSubEl = document.getElementById('kpi-listings-sub');
+            if (listingsSubEl) listingsSubEl.innerHTML = `<span>${listSummaryStr}</span>`;
         }
 
         // Filter and Prepare Date Range Series
@@ -1265,12 +1362,12 @@
             });
         }
 
-        // 3. Vendor Categories Horizontal Bar Chart
+        // 3. Active Listings by Category Horizontal Bar Chart
         function renderCategoriesChart() {
             const ctx = document.getElementById('categoriesChart').getContext('2d');
             const counts = {};
-            state.rawVendors.forEach(v => {
-                const cat = v.category || 'General';
+            state.rawListings.forEach(l => {
+                const cat = l.category || 'Other';
                 counts[cat] = (counts[cat] || 0) + 1;
             });
 
@@ -1278,16 +1375,35 @@
             const labels = sortedCats.map(c => c[0]);
             const values = sortedCats.map(c => c[1]);
 
+            // Update badge & subtitle
+            const badgeEl = document.getElementById('listings-count-badge');
+            if (badgeEl) badgeEl.innerText = `${state.rawListings.length} Active Listings`;
+
+            const subEl = document.getElementById('listings-category-sub');
+            if (subEl) {
+                const subStr = sortedCats.map(([cat, cnt]) => `${cat}: ${cnt}`).join(' • ');
+                subEl.innerText = subStr || 'Live app listing counts';
+            }
+
             if (categoriesChart) categoriesChart.destroy();
+
+            const barColors = [
+                '#10B981',
+                '#2979FF',
+                '#FF7043',
+                '#FF4081',
+                '#8B5CF6',
+                '#F59E0B'
+            ];
 
             categoriesChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Vendors in Category',
+                        label: 'Active Listings',
                         data: values,
-                        backgroundColor: 'rgba(41, 121, 255, 0.8)',
+                        backgroundColor: labels.map((_, i) => barColors[i % barColors.length]),
                         borderRadius: 6
                     }]
                 },
@@ -1297,11 +1413,24 @@
                     maintainAspectRatio: false,
                     plugins: {
                         legend: { display: false },
-                        tooltip: { padding: 10, cornerRadius: 8 }
+                        tooltip: {
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.raw} active listing${context.raw === 1 ? '' : 's'}`;
+                                }
+                            }
+                        }
                     },
                     scales: {
-                        x: { beginAtZero: true, ticks: { precision: 0 } },
-                        y: { grid: { display: false } }
+                        x: {
+                            beginAtZero: true,
+                            ticks: { precision: 0, stepSize: 1 }
+                        },
+                        y: {
+                            grid: { display: false }
+                        }
                     }
                 }
             });
@@ -1386,9 +1515,16 @@
                 const dateFormatted = u.dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
                 const timeFormatted = u.dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-                const roleBadge = u.role === 'customer'
-                    ? `<span class="badge-role badge-customer">💍 Customer</span>`
-                    : `<span class="badge-role badge-vendor">🏪 Vendor</span>`;
+                let roleBadge = '';
+                if (u.role === 'customer') {
+                    roleBadge = `<span class="badge-role badge-customer">💍 Customer</span>`;
+                } else if (u.role === 'vendor') {
+                    roleBadge = `<span class="badge-role badge-vendor">🏪 Vendor</span>`;
+                } else if (u.role === 'listing') {
+                    roleBadge = `<span class="badge-role" style="background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0;">📋 Listing</span>`;
+                }
+
+                const detailText = u.location ? `${u.category} <span style="display:block; font-size: 0.74rem; color: var(--text-muted);">${u.location}</span>` : u.category;
 
                 html += `
                     <tr>
@@ -1399,7 +1535,7 @@
                         <td>${roleBadge}</td>
                         <td style="font-weight: 600;">${u.displayName}</td>
                         <td style="font-family: monospace; font-size: 0.85rem;">${maskEmail(u.email)}</td>
-                        <td><span style="font-size: 0.85rem; color: var(--text-muted);">${u.category}</span></td>
+                        <td><span style="font-size: 0.85rem; color: var(--text-dark);">${detailText}</span></td>
                         <td><span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background: #E8F5E9; color: #2E7D32; font-size: 0.78rem; font-weight: 700;">${u.status}</span></td>
                     </tr>
                 `;
