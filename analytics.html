@@ -250,10 +250,6 @@
             background: linear-gradient(90deg, #448AFF, #1565C0);
         }
 
-        .kpi-card.kpi-downloads::before {
-            background: linear-gradient(90deg, #10B981, #059669);
-        }
-
         .kpi-header {
             display: flex;
             justify-content: space-between;
@@ -282,7 +278,6 @@
         .kpi-total .kpi-icon-wrap { background: #FFF0F3; color: #FF4081; }
         .kpi-customer .kpi-icon-wrap { background: #FFF0F1; color: #E91E63; }
         .kpi-vendor .kpi-icon-wrap { background: #E3F2FD; color: #1E88E5; }
-        .kpi-downloads .kpi-icon-wrap { background: #E8F5E9; color: #2E7D32; }
 
         .kpi-value {
             font-size: 2.5rem;
@@ -701,20 +696,6 @@
                             <span>0% of total user base</span>
                         </div>
                     </div>
-
-                    <!-- App Downloads -->
-                    <div class="kpi-card kpi-downloads">
-                        <div>
-                            <div class="kpi-header">
-                                <span class="kpi-title">App Downloads</span>
-                                <div class="kpi-icon-wrap">📲</div>
-                            </div>
-                            <div class="kpi-value" id="kpi-total-downloads" style="color: #059669;">0</div>
-                        </div>
-                        <div class="kpi-subtext" id="kpi-downloads-sub">
-                            <span>iOS & Android recorded</span>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Main Chart: Registrations in Each Date -->
@@ -895,7 +876,6 @@
             rawVendors: [],
             combinedUsers: [],
             dateStats: {}, // { 'YYYY-MM-DD': { customers: 0, vendors: 0, total: 0 } }
-            downloads: { ios: 0, android: 0, total: 0 },
             chartMode: 'daily', // 'daily' | 'cumulative'
             chartType: 'bar', // 'bar' | 'line'
             dateRange: '30', // 'all', '90', '30', '14', '7'
@@ -990,22 +970,6 @@
             return documents;
         }
 
-        // Fetch Downloads Metric
-        async function fetchDownloads() {
-            try {
-                const res = await fetch(`${FIRESTORE_BASE}/website_stats/downloads?key=${API_KEY}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    const ios = parseInt(data.fields?.ios?.integerValue || 0);
-                    const android = parseInt(data.fields?.android?.integerValue || 0);
-                    return { ios, android, total: ios + android };
-                }
-            } catch (err) {
-                console.warn("Could not fetch downloads:", err);
-            }
-            return { ios: 0, android: 0, total: 0 };
-        }
-
         // Primary Data Loader
         async function loadAnalyticsData() {
             dashLoader.style.display = 'flex';
@@ -1013,13 +977,10 @@
             lastUpdatedLabel.innerText = "Fetching real-time data from Firestore...";
 
             try {
-                const [usersDocs, vendorsDocs, downloadsData] = await Promise.all([
+                const [usersDocs, vendorsDocs] = await Promise.all([
                     fetchCollection('users'),
-                    fetchCollection('vendors'),
-                    fetchDownloads()
+                    fetchCollection('vendors')
                 ]);
-
-                state.downloads = downloadsData;
 
                 // Process Customers
                 state.rawCustomers = usersDocs.map(doc => {
@@ -1105,14 +1066,12 @@
             document.getElementById('kpi-total-users').innerText = totalCombined;
             document.getElementById('kpi-total-customers').innerText = totalCust;
             document.getElementById('kpi-total-vendors').innerText = totalVend;
-            document.getElementById('kpi-total-downloads').innerText = state.downloads.total;
 
             const custPct = totalCombined > 0 ? ((totalCust / totalCombined) * 100).toFixed(1) : 0;
             const vendPct = totalCombined > 0 ? ((totalVend / totalCombined) * 100).toFixed(1) : 0;
 
             document.getElementById('kpi-customer-sub').innerHTML = `<span><b>${custPct}%</b> of total user base</span>`;
             document.getElementById('kpi-vendor-sub').innerHTML = `<span><b>${vendPct}%</b> of total user base</span>`;
-            document.getElementById('kpi-downloads-sub').innerHTML = `<span>iOS: <b>${state.downloads.ios}</b> • Android: <b>${state.downloads.android}</b></span>`;
         }
 
         // Filter and Prepare Date Range Series
