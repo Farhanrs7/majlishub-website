@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>MajlisHub | IG / Threads to Listing Extractor</title>
+    <meta name="description" content="Convert Instagram or Threads vendor profiles into ready-to-publish MajlisHub listings.">
+
+    <link rel="icon" type="image/png" href="assets/app_logo.png">
+    <link rel="icon" type="image/svg+xml" href="assets/MajlisHubLogoSVG.svg">
+    <link rel="apple-touch-icon" href="assets/app_logo.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .importer-page {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 36px 24px 80px;
+            width: 100%;
+        }
+
+        .hero-banner {
+            text-align: center;
+            max-width: 780px;
+            margin: 0 auto 32px;
+        }
+
+        .beta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 50px;
+            background: #FFF0F3;
+            color: #E91E63;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(233, 30, 99, 0.15);
+        }
+
+        .hero-banner h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .hero-banner p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.6;
+        }
+
+        .card-box {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--neutral-border);
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.04);
+            margin-bottom: 24px;
+        }
+
+        .card-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .card-title-row h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .extract-input-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .url-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .url-input-wrap input {
+            width: 100%;
+            padding: 14px 18px 14px 44px;
+            border-radius: 14px;
+            border: 1.5px solid var(--neutral-border);
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .url-input-wrap input:focus {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 4px rgba(255, 64, 129, 0.12);
+        }
+
+        .url-input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+        }
+
+        .btn-gradient {
+            border: none;
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 14px 26px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 24px rgba(255, 64, 129, 0.25);
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-gradient:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(255, 64, 129, 0.32);
+        }
+
+        .btn-gradient:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--neutral-border);
+            background: white;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.84rem;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent-pink);
+            color: var(--accent-pink);
+            background: #FFF0F3;
+        }
+
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .sample-chip {
+            border: 1px solid var(--neutral-border);
+            background: #FAF8F5;
+            color: var(--text-dark);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sample-chip:hover {
+            border-color: var(--accent-pink);
+            color: var(--accent-pink);
+            background: #FFF0F3;
+        }
+
+        /* Collapsible Settings & Fallback */
+        .settings-toggle {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--neutral-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .advanced-grid {
+            display: none;
+            margin-top: 14px;
+            padding: 18px;
+            background: #FAF8F5;
+            border: 1px solid var(--neutral-border);
+            border-radius: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .advanced-grid.open {
+            display: grid;
+        }
+
+        /* Fallback / Bio & Screenshot Box */
+        .fallback-panel {
+            margin-top: 18px;
+            padding: 18px;
+            background: #FFFBF5;
+            border: 1px solid #FDE68A;
+            border-radius: 16px;
+            display: none;
+        }
+
+        .fallback-panel.visible {
+            display: block;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .input-std, .textarea-std, .select-std {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--neutral-border);
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            background: white;
+            color: var(--text-dark);
+            margin-bottom: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .input-std:focus, .textarea-std:focus, .select-std:focus {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 3px rgba(255, 64, 129, 0.1);
+        }
+
+        /* Trace Log */
+        .trace-log {
+            background: #1E1B18;
+            color: #F3EDE8;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            max-height: 180px;
+            overflow-y: auto;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .trace-log.visible {
+            display: block;
+        }
+
+        .trace-ok { color: #34D399; }
+        .trace-warn { color: #FBBF24; }
+        .trace-err { color: #F87171; }
+        .trace-info { color: #93C5FD; }
+
+        /* 2-Column Workspace */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Pricing Row */
+        .pricing-item-row {
+            display: grid;
+            grid-template-columns: 1.8fr 0.9fr 0.8fr auto;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .pricing-item-row input {
+            margin-bottom: 0;
+            padding: 8px 10px;
+            font-size: 0.84rem;
+        }
+
+        /* Gallery Grid */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .media-thumb {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--neutral-border);
+            background: #F5EFEA;
+            cursor: pointer;
+        }
+
+        .media-thumb.selected {
+            border-color: #10B981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+        }
+
+        .media-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .media-thumb .media-tag {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.65);
+            color: white;
+            font-size: 0.68rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .media-thumb.selected .media-tag {
+            background: #10B981;
+        }
+
+        /* Mobile App Listing Card Preview */
+        .app-preview-shell {
+            background: #FAFAFD;
+            border: 1px solid var(--neutral-border);
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(42, 36, 33, 0.08);
+        }
+
+        .preview-cover {
+            height: 200px;
+            background: linear-gradient(135deg, #FFE4EC, #FFF2EA);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .preview-cover img.cover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-badge-cat {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(255, 255, 255, 0.94);
+            color: #E91E63;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 5px 12px;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .preview-badge-halal {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: #ECFDF5;
+            color: #059669;
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            border-radius: 50px;
+        }
+
+        .preview-body {
+            padding: 20px;
+            position: relative;
+        }
+
+        .preview-logo-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .preview-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+            background: #FFF0F3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .preview-meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .meta-pill {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: #F4EFEA;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .preview-pkg-box {
+            background: white;
+            border: 1px solid var(--neutral-border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-top: 12px;
+        }
+
+        .preview-pkg-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid #F5EFEA;
+            font-size: 0.84rem;
+        }
+
+        .preview-pkg-row:last-child {
+            border-bottom: none;
+        }
+
+        .json-box {
+            background: #18181B;
+            color: #E4E4E7;
+            border-radius: 14px;
+            padding: 16px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.76rem;
+            max-height: 280px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .screenshot-dropzone {
+            border: 2px dashed #D1D5DB;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .screenshot-dropzone:hover {
+            border-color: var(--accent-pink);
+            background: #FFF9FB;
+        }
+
+        .status-banner {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-top: 14px;
+            display: none;
+        }
+
+        .status-banner.success {
+            display: block;
+            background: #ECFDF5;
+            color: #065F46;
+            border: 1px solid #A7F3D0;
+        }
+
+        .status-banner.warning {
+            display: block;
+            background: #FFFBEB;
+            color: #92400E;
+            border: 1px solid #FDE68A;
+        }
+
+        .status-banner.error {
+            display: block;
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+        }
+
+        .spinner-sm {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(255,255,255,0.35);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo-container">
+            <img src="assets/app_logo.png" alt="MajlisHub Logo" class="logo-white">
+            <span>MajlisHub</span>
+        </a>
+        <nav class="nav-links">
+            <a href="/invitations">RSVP</a>
+            <a href="/privacy">Privacy</a>
+        </nav>
+    </header>
+
+    <main class="importer-page" style="display: block;">
+        <div class="hero-banner">
+            <div class="beta-pill">✨ Prototype Extractor • /import-vendor</div>
+            <h1>Instagram & Threads → MajlisHub Listing</h1>
+            <p>
+                Paste a vendor's <b>Threads</b> or <b>Instagram</b> profile link (or <code>@username</code>) to extract their business name, bio, WhatsApp, location, photos, and packages into a ready-to-publish MajlisHub listing.
+            </p>
+        </div>
+
+        <!-- STEP 1: EXTRACT INPUT CARD -->
+        <div class="card-box">
+            <div class="card-title-row">
+                <h2>1️⃣ Paste Profile Link or Username</h2>
+                <button type="button" class="btn-outline" id="btn-toggle-manual">📝 Paste Bio / Screenshot Instead</button>
+            </div>
+
+            <form id="extract-form">
+                <div class="extract-input-row">
+                    <div class="url-input-wrap">
+                        <span class="url-input-icon">🔗</span>
+                        <input type="text" id="profile-url-input" placeholder="e.g. https://www.threads.com/@fakitchen0 or https://www.instagram.com/desi.cravings86/ or @username" required>
+                    </div>
+                    <button type="submit" id="btn-extract" class="btn-gradient">
+                        <span id="extract-btn-label">⚡ Extract Profile</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="quick-chips">
+                <span>Try real profiles:</span>
+                <button type="button" class="sample-chip" data-sample="https://www.threads.com/@fakitchen0">🧵 @fakitchen0 (Threads)</button>
+                <button type="button" class="sample-chip" data-sample="https://www.instagram.com/fakitchen0/">📸 instagram.com/fakitchen0 (Auto Threads fallback)</button>
+                <button type="button" class="sample-chip" data-sample="https://www.instagram.com/desi.cravings86/">📸 instagram.com/desi.cravings86</button>
+            </div>
+
+            <!-- Status & Trace Log -->
+            <div id="extract-status-banner" class="status-banner"></div>
+            <div id="extract-trace-log" class="trace-log"></div>
+
+            <!-- Fallback / Bio & Screenshot Panel -->
+            <div id="fallback-panel" class="fallback-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                    <strong style="color: #92400E; font-size: 0.94rem;">📋 Manual Bio / Captions & Screenshot Extractor (Works for Private/Blocked IG Accounts)</strong>
+                </div>
+                <p style="font-size: 0.83rem; color: #78350F; margin-bottom: 12px;">
+                    Instagram blocks anonymous automated scraping when an account has no public Threads profile or when no Apify token is configured. Paste their IG bio / package captions below (or upload a screenshot if using a Gemini key) and click <b>Parse Bio & Captions</b>!
+                </p>
+
+                <label class="field-label" for="raw-bio-textarea">Paste IG Bio, Location, Contact & Package Captions</label>
+                <textarea id="raw-bio-textarea" class="textarea-std" rows="4" placeholder="Example:&#10;Desi Cravings • Shah Alam, Selangor&#10;Homemade Gulab Jamun, Chicken Biryani & Doorgifts&#10;RM15/pax • Minimum 50 pax&#10;WhatsApp: +60122484162 | Muslim-owned"></textarea>
+
+                <div class="screenshot-dropzone" id="screenshot-dropzone">
+                    <input type="file" id="screenshot-input" accept="image/*" multiple style="display: none;">
+                    <div id="screenshot-drop-label" style="font-size: 0.85rem; color: var(--text-muted);">
+                        📷 <b>Optional: Drop or Click to Upload IG Profile / Price List Screenshots</b> (uses Gemini Vision if Gemini API Key is set below)
+                    </div>
+                    <div id="screenshot-preview-names" style="margin-top: 6px; font-size: 0.8rem; color: #059669; font-weight: 600;"></div>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" id="btn-parse-manual" class="btn-gradient" style="padding: 10px 20px; font-size: 0.86rem;">
+                        ✨ Parse Bio / Screenshots into Listing
+                    </button>
+                    <button type="button" id="btn-load-sample-bio" class="btn-outline">
+                        Load Sample IG Bio Text
+                    </button>
+                </div>
+            </div>
+
+            <!-- Optional API Keys Settings -->
+            <div class="settings-toggle">
+                <span style="font-size: 0.82rem; color: var(--text-muted);">
+                    💡 <b>Live Extraction Engine:</b> Threads works out-of-the-box via Reader + Cross-Lookup. Add optional keys for direct Instagram scraping or AI Vision OCR.
+                </span>
+                <button type="button" class="btn-outline" id="btn-toggle-advanced">⚙️ Optional AI / IG API Keys</button>
+            </div>
+
+            <div id="advanced-settings-grid" class="advanced-grid">
+                <div>
+                    <label class="field-label" for="input-gemini-key">Gemini API Key (Optional — AI Structuring & Screenshot OCR)</label>
+                    <input type="password" id="input-gemini-key" class="input-std" placeholder="AIza... (stored only in your browser localStorage)" style="margin-bottom: 6px;">
+                    <span style="font-size: 0.74rem; color: var(--text-muted);">Upgrades bio/post parsing & extracts RM prices from Canva menu screenshots.</span>
+                </div>
+                <div>
+                    <label class="field-label" for="input-apify-token">Apify API Token (Optional — Direct Instagram Scraper)</label>
+                    <input type="password" id="input-apify-token" class="input-std" placeholder="apify_api_... (stored only in your browser localStorage)" style="margin-bottom: 6px;">
+                    <span style="font-size: 0.74rem; color: var(--text-muted);">Runs <code>apify~instagram-profile-scraper</code> when IG account isn't on Threads.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: 2-COLUMN EDITOR & PREVIEW -->
+        <div class="workspace-grid">
+            <!-- LEFT: EDITABLE LISTING FORM -->
+            <div class="card-box">
+                <div class="card-title-row">
+                    <h2>2️⃣ Extracted Listing Fields (Editable)</h2>
+                    <span id="extraction-source-badge" style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #F3EDE8; color: var(--text-muted);">Waiting for input</span>
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label class="field-label" for="field-businessName">Business Name</label>
+                        <input type="text" id="field-businessName" class="input-std" placeholder="e.g. Fa Kitchen">
+                    </div>
+                    <div>
+                        <label class="field-label" for="field-instagram">Instagram / Threads Handle</label>
+                        <input type="text" id="field-instagram" class="input-std" placeholder="e.g. fakitchen0">
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label class="field-label" for="field-category">Category</label>
+                        <select id="field-category" class="select-std">
+                            <option value="Catering">Catering</option>
+                            <option value="Photobooth">Photobooth</option>
+                            <option value="Door Gifts">Door Gifts</option>
+                            <option value="Pelamin & Dekorasi">Pelamin & Dekorasi</option>
+                            <option value="Makeup Artist">Makeup Artist</option>
+                            <option value="Photographer">Photographer</option>
+                            <option value="Videographer">Videographer</option>
+                            <option value="Wedding Hall / Venue">Wedding Hall / Venue</option>
+                            <option value="Bridal & Busana">Bridal & Busana</option>
+                            <option value="Wedding Planner">Wedding Planner</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="field-subCategory">Specialty / Sub-Category</label>
+                        <input type="text" id="field-subCategory" class="input-std" placeholder="e.g. Mushroom soup garlic bread">
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label class="field-label" for="field-location">Location (City, State)</label>
+                        <input type="text" id="field-location" class="input-std" placeholder="e.g. Seri Kembangan, Selangor">
+                    </div>
+                    <div>
+                        <label class="field-label" for="field-whatsapp">WhatsApp Number</label>
+                        <input type="text" id="field-whatsapp" class="input-std" placeholder="e.g. +60176314286">
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label class="field-label" for="field-contactEmail">Contact Email</label>
+                        <input type="email" id="field-contactEmail" class="input-std" placeholder="Optional if found in bio">
+                    </div>
+                    <div>
+                        <label class="field-label" for="field-website">Website / Linktree</label>
+                        <input type="text" id="field-website" class="input-std" placeholder="https://...">
+                    </div>
+                </div>
+
+                <label class="field-label" for="field-about">About / Business Description</label>
+                <textarea id="field-about" class="textarea-std" rows="4" placeholder="Extracted bio and service highlights..."></textarea>
+
+                <div class="form-row-2" style="align-items: center; margin-bottom: 14px;">
+                    <div>
+                        <label class="field-label" for="field-cuisines">Tags / Cuisines (comma separated)</label>
+                        <input type="text" id="field-cuisines" class="input-std" placeholder="e.g. Malay, Western, Live Station" style="margin-bottom: 0;">
+                    </div>
+                    <div style="padding-top: 18px;">
+                        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;">
+                            <input type="checkbox" id="field-isHalal" style="width: 18px; height: 18px;">
+                            Halal / Muslim-Owned
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Extracted Pricing Packages -->
+                <div style="margin-top: 10px; margin-bottom: 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label class="field-label" style="margin: 0;">Packages & Pricing</label>
+                        <button type="button" id="btn-add-pricing" class="btn-outline" style="padding: 4px 10px; font-size: 0.76rem;">+ Add Package</button>
+                    </div>
+                    <div id="pricing-list-container"></div>
+                </div>
+
+                <!-- Extracted Media Picker -->
+                <div style="margin-top: 14px;">
+                    <label class="field-label">Extracted Images (Click to Include/Exclude in Listing)</label>
+                    <div id="extracted-media-grid" class="media-grid">
+                        <div style="grid-column: 1 / -1; padding: 16px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">
+                            Profile picture and post photos will appear here after extraction.
+                        </div>
+                    </div>
+                </div>
+
+                <label class="field-label" for="field-policy">Default Booking Policy</label>
+                <textarea id="field-policy" class="textarea-std" rows="2">Deposit is required to secure your event date. Balance must be settled before the event day.</textarea>
+            </div>
+
+            <!-- RIGHT: APP PREVIEW & FIRESTORE EXPORT / SAVE -->
+            <div>
+                <div class="card-box">
+                    <div class="card-title-row">
+                        <h2>3️⃣ App Listing Preview</h2>
+                        <span style="font-size: 0.78rem; color: #059669; font-weight: 700;">Live Sync</span>
+                    </div>
+
+                    <div class="app-preview-shell">
+                        <div class="preview-cover" id="preview-cover">
+                            <span>No cover photo selected yet</span>
+                            <span class="preview-badge-cat" id="preview-cat">Category</span>
+                            <span class="preview-badge-halal" id="preview-halal" style="display: none;">✓ Halal / Muslim-Owned</span>
+                        </div>
+                        <div class="preview-body">
+                            <div class="preview-logo-row">
+                                <div class="preview-avatar" id="preview-avatar-wrap">🏪</div>
+                                <div>
+                                    <h3 id="preview-name" style="margin: 0; font-size: 1.15rem; font-weight: 700;">Vendor Business Name</h3>
+                                    <div id="preview-sub" style="font-size: 0.82rem; color: var(--text-muted);">@handle • Location</div>
+                                </div>
+                            </div>
+
+                            <div class="preview-meta-pills">
+                                <span class="meta-pill" id="preview-pill-loc">📍 Location</span>
+                                <span class="meta-pill" id="preview-pill-wa">💬 WhatsApp</span>
+                                <span class="meta-pill" id="preview-pill-ig">📸 Instagram</span>
+                            </div>
+
+                            <p id="preview-about" style="font-size: 0.85rem; color: var(--text-dark); line-height: 1.55; white-space: pre-line;">
+                                Extracted business description will preview here...
+                            </p>
+
+                            <div class="preview-pkg-box" id="preview-pkg-box" style="display: none;">
+                                <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Packages & Rates</div>
+                                <div id="preview-pkg-rows"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Firestore JSON & Admin Save -->
+                <div class="card-box">
+                    <div class="card-title-row">
+                        <h2>4️⃣ Firestore Listing Payload</h2>
+                        <button type="button" id="btn-copy-json" class="btn-outline">📋 Copy JSON</button>
+                    </div>
+                    <div class="json-box" id="json-output">{}</div>
+
+                    <!-- Admin Publish Section (Safe gated write to Firestore) -->
+                    <div style="margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--neutral-border);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <strong style="font-size: 0.9rem;">🔥 Admin: Push Draft Directly to Vendor in Firestore</strong>
+                            <button type="button" id="btn-unlock-admin" class="btn-outline" style="font-size: 0.78rem;">🔒 Unlock Admin Save</button>
+                        </div>
+
+                        <div id="admin-publish-box" style="display: none;">
+                            <label class="field-label" for="select-target-vendor">Select Registered Vendor (Pending Listing)</label>
+                            <select id="select-target-vendor" class="select-std">
+                                <option value="">Loading pending vendors...</option>
+                            </select>
+
+                            <div class="form-row-2">
+                                <div>
+                                    <label class="field-label" for="select-publish-status">Listing Status</label>
+                                    <select id="select-publish-status" class="select-std">
+                                        <option value="Draft">Draft (Vendor reviews in app)</option>
+                                        <option value="Active">Active (Live immediately in app)</option>
+                                    </select>
+                                </div>
+                                <div style="display: flex; align-items: flex-end; padding-bottom: 14px;">
+                                    <button type="button" id="btn-publish-firestore" class="btn-gradient" style="width: 100%; justify-content: center; padding: 10px 16px; font-size: 0.88rem;">
+                                        🚀 Save to Firestore
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="publish-result-banner" class="status-banner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-links">
+            <a href="/privacy">Privacy Policy</a>
+            <a href="delete-account.html">Delete Account</a>
+            <a href="mailto:majlishub.my@gmail.com">Contact Us</a>
+        </div>
+        <p class="footer-copyright">&copy; 2026 MajlisHub. All rights reserved.</p>
+    </footer>
+
+    <script type="module">
+        const FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/wedmadegood/databases/(default)/documents";
+        const API_KEY = "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k";
+        const ADMIN_USER = "admin";
+        const ADMIN_PASS = "admin123";
+
+        // App State
+        const state = {
+            logoUrl: '',
+            extractedImages: [], // { url, selected, label }
+            pricing: [], // { service, price, unit, description }
+            rawContent: '',
+            screenshots: [], // { mimeType, base64, name }
+            pendingVendors: []
+        };
+
+        // DOM Elements
+        const profileInput = document.getElementById('profile-url-input');
+        const btnExtract = document.getElementById('btn-extract');
+        const extractBtnLabel = document.getElementById('extract-btn-label');
+        const statusBanner = document.getElementById('extract-status-banner');
+        const traceLogEl = document.getElementById('extract-trace-log');
+        const fallbackPanel = document.getElementById('fallback-panel');
+        const sourceBadge = document.getElementById('extraction-source-badge');
+
+        const inputGeminiKey = document.getElementById('input-gemini-key');
+        const inputApifyToken = document.getElementById('input-apify-token');
+
+        // Restore saved optional keys from localStorage
+        inputGeminiKey.value = localStorage.getItem('mh_import_gemini_key') || '';
+        inputApifyToken.value = localStorage.getItem('mh_import_apify_token') || '';
+        inputGeminiKey.addEventListener('input', () => localStorage.setItem('mh_import_gemini_key', inputGeminiKey.value.trim()));
+        inputApifyToken.addEventListener('input', () => localStorage.setItem('mh_import_apify_token', inputApifyToken.value.trim()));
+
+        // Logging helpers
+        function clearTrace() {
+            traceLogEl.innerHTML = '';
+            traceLogEl.classList.add('visible');
+        }
+        function addTrace(msg, type = 'info') {
+            const line = document.createElement('div');
+            line.className = `trace-${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString([], { hour12: false })}] ${msg}`;
+            traceLogEl.appendChild(line);
+            traceLogEl.scrollTop = traceLogEl.scrollHeight;
+        }
+        function setStatus(msg, type = 'warning') {
+            statusBanner.className = `status-banner ${type}`;
+            statusBanner.innerHTML = msg;
+        }
+
+        // Parse Input URL into platform + username
+        function parseSocialInput(raw) {
+            let input = (raw || '').trim();
+            if (!input) return null;
+
+            let platform = 'unknown';
+            if (/threads\.(net|com)/i.test(input)) platform = 'threads';
+            else if (/instagram\.com|instagr\.am/i.test(input)) platform = 'instagram';
+
+            // Remove query string and trailing slash
+            let clean = input.split('?')[0].split('#')[0].replace(/\/+$/, '');
+
+            // Extract handle
+            let handle = '';
+            if (clean.startsWith('@')) {
+                handle = clean.slice(1);
+                if (platform === 'unknown') platform = 'threads_or_ig';
+            } else if (/^https?:\/\//i.test(clean) || clean.includes('/')) {
+                const parts = clean.split('/').filter(Boolean);
+                const last = parts[parts.length - 1] || '';
+                handle = last.replace(/^@/, '');
+            } else {
+                handle = clean.replace(/^@/, '');
+                platform = 'threads_or_ig';
+            }
+
+            // Guard invalid paths like 'p', 'reel', 'accounts'
+            if (['p', 'reel', 'reels', 'stories', 'explore', 'accounts'].includes(handle.toLowerCase())) {
+                return { platform, handle: '', rawUrl: input, isPostUrl: true };
+            }
+
+            return {
+                platform,
+                handle: handle.trim(),
+                rawUrl: input,
+                isPostUrl: false
+            };
+        }
+
+        // Unwrap l.threads.com/?u=... and l.instagram.com/?u=...
+        function unwrapMetaRedirectUrl(url) {
+            try {
+                if (/l\.(threads|instagram)\.com/i.test(url)) {
+                    const u = new URL(url);
+                    const target = u.searchParams.get('u');
+                    if (target) return decodeURIComponent(target);
+                }
+            } catch (_) {}
+            return url;
+        }
+
+        // Fetch via Jina Reader (CORS-enabled)
+        async function fetchViaJina(targetUrl) {
+            const res = await fetch(`https://r.jina.ai/${targetUrl}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!res.ok) throw new Error(`Jina HTTP ${res.status}`);
+            const json = await res.json();
+            return json.data || json;
+        }
+
+        // Fetch via Microlink (CORS-enabled fallback)
+        async function fetchViaMicrolink(targetUrl) {
+            const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(targetUrl)}`);
+            const json = await res.json();
+            if (json.status !== 'success') {
+                throw new Error(json.code || json.message || 'Microlink failed');
+            }
+            return json.data;
+        }
+
+        // Optional: Fetch via Apify Instagram Scraper
+        async function fetchViaApifyInstagram(handle, token) {
+            const endpoint = `https://api.apify.com/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items?token=${encodeURIComponent(token)}`;
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usernames: [handle] })
+            });
+            if (!res.ok) throw new Error(`Apify HTTP ${res.status}`);
+            const items = await res.json();
+            if (!Array.isArray(items) || items.length === 0) throw new Error('Apify returned no profile data');
+            return items[0];
+        }
+
+        // Parse Jina Threads Markdown into raw profile object
+        function parseThreadsJinaData(data, handle) {
+            const title = data.title || '';
+            const metaDesc = data.description || '';
+            const content = data.content || '';
+            const finalUrl = data.finalUrl || data.url || '';
+
+            if (/login/i.test(finalUrl) || /Threads\s*[•·]\s*Log in/i.test(title)) {
+                return { found: false, reason: 'Threads redirected to login (handle may not have a Threads account).' };
+            }
+
+            // Display Name from title: "live cooking garlic bread (@fakitchen0) • Threads, Say more"
+            let displayName = handle;
+            const titleMatch = title.match(/^(.+?)\s*\(@[^)]+\)/);
+            if (titleMatch) displayName = titleMatch[1].trim();
+
+            // Bio from description: "40 Followers • 121 Threads • <bio>. See the latest..."
+            let bio = '';
+            const descMatch = metaDesc.match(/Threads\s*[•·]\s*([\s\S]*?)(?:\.\s*See the latest conversations|$)/i);
+            if (descMatch) {
+                bio = descMatch[1].trim();
+            }
+
+            // Images from markdown content
+            const imgRegex = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g;
+            let logoUrl = '';
+            const postImages = [];
+            let match;
+            while ((match = imgRegex.exec(content)) !== null) {
+                const alt = match[1] || '';
+                const url = match[2];
+                if (/static\.cdninstagram\.com\/rsrc\.php/i.test(url)) continue; // skip UI icons
+                if (!logoUrl && /profile picture/i.test(alt)) {
+                    logoUrl = url;
+                } else if (!/profile picture/i.test(alt) && !postImages.includes(url)) {
+                    postImages.push(url);
+                }
+            }
+
+            // External links (especially wasap.my / wa.me / l.threads.com)
+            const linkRegex = /\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g;
+            const externalLinks = [];
+            while ((match = linkRegex.exec(content)) !== null) {
+                const rawLink = unwrapMetaRedirectUrl(match[1]);
+                if (!/threads\.com|instagram\.com|facebook\.com\/help/i.test(rawLink)) {
+                    if (!externalLinks.includes(rawLink)) externalLinks.push(rawLink);
+                }
+            }
+
+            // Extract post captions & hashtags from content after "Reposts"
+            let postsText = '';
+            const splitMarker = content.split(/\[Reposts\]\([^)]+\)/i);
+            if (splitMarker.length > 1) {
+                postsText = splitMarker[1]
+                    .replace(/\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)/g, '') // linked images
+                    .replace(/!\[[^\]]*\]\([^)]+\)/g, '') // standalone images
+                    .replace(/\[([^\]]*)\]\([^)]+\)/g, '$1') // links -> text
+                    .replace(/\bTranslate\b/g, '')
+                    .replace(/Sorry, we're having trouble playing this video\./g, '')
+                    .split(/\r?\n/)
+                    .map(l => l.trim())
+                    .filter(l => l && l !== handle && !/^\d+[mhdw]$/.test(l) && !/^\d+$/.test(l))
+                    .join('\n')
+                    .trim();
+            }
+
+            return {
+                found: true,
+                source: 'Threads (Live via Jina Reader)',
+                handle,
+                displayName,
+                bio,
+                logoUrl,
+                postImages,
+                externalLinks,
+                postsText,
+                rawCombined: `${displayName}\n${bio}\n${externalLinks.join('\n')}\n${postsText}`
+            };
+        }
+
+        // Malaysian Wedding Domain Heuristics Parser (Zero API key required)
+        function parseMalaysianVendorHeuristics(rawText, handle = '', displayName = '', externalLinks = [], bioOnly = '') {
+            const combined = `${displayName}\n${rawText}\n${externalLinks.join(' ')}`;
+            const lower = combined.toLowerCase();
+
+            // 1. Phone / WhatsApp extraction
+            let whatsapp = '';
+            const waLink = externalLinks.find(l => /wa\.me|wasap\.my|whatsapp\.com/i.test(l)) || (combined.match(/(?:https?:\/\/)?(?:www\.)?(?:wa\.me|wasap\.my)\/[^\s)]+/i) || [])[0];
+            if (waLink) {
+                const digits = waLink.match(/(\+?60\d{8,10}|01\d{8,9})/);
+                if (digits) whatsapp = digits[1].startsWith('60') ? '+' + digits[1] : digits[1];
+            }
+            if (!whatsapp) {
+                const phoneMatch = combined.match(/(?:\+?60[\s-]?1\d[\s-]?\d{3,4}[\s-]?\d{4}|01\d[\s-]?\d{3,4}[\s-]?\d{4})/);
+                if (phoneMatch) whatsapp = phoneMatch[0].replace(/[\s-]/g, '');
+            }
+
+            // 2. Email extraction
+            const emailMatch = combined.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+            const contactEmail = emailMatch ? emailMatch[0] : '';
+
+            // 3. Website (non-whatsapp external link)
+            const website = externalLinks.find(l => !/wa\.me|wasap\.my|whatsapp\.com|threads\.com|instagram\.com/i.test(l)) || '';
+
+            // 4. Location extraction (📍 emoji + Malaysian cities/states lookup)
+            const malaysiaMap = [
+                { key: 'seri kembangan', val: 'Seri Kembangan, Selangor' },
+                { key: 'shah alam', val: 'Shah Alam, Selangor' },
+                { key: 'subang', val: 'Subang Jaya, Selangor' },
+                { key: 'petaling jaya', val: 'Petaling Jaya, Selangor' },
+                { key: 'pj', val: 'Petaling Jaya, Selangor' },
+                { key: 'puchong', val: 'Puchong, Selangor' },
+                { key: 'kajang', val: 'Kajang, Selangor' },
+                { key: 'bangi', val: 'Bangi, Selangor' },
+                { key: 'klang', val: 'Klang, Selangor' },
+                { key: 'cyberjaya', val: 'Cyberjaya, Selangor' },
+                { key: 'putrajaya', val: 'Putrajaya' },
+                { key: 'kuala lumpur', val: 'Kuala Lumpur' },
+                { key: 'ampang', val: 'Ampang, Selangor' },
+                { key: 'cheras', val: 'Cheras, Kuala Lumpur' },
+                { key: 'johor bahru', val: 'Johor Bahru, Johor' },
+                { key: 'jb', val: 'Johor Bahru, Johor' },
+                { key: 'penang', val: 'Penang' },
+                { key: 'balik pulau', val: 'Balik Pulau, Penang' },
+                { key: 'ipoh', val: 'Ipoh, Perak' },
+                { key: 'melaka', val: 'Melaka' },
+                { key: 'seremban', val: 'Seremban, Negeri Sembilan' },
+                { key: 'kuantan', val: 'Kuantan, Pahang' },
+                { key: 'kota bharu', val: 'Kota Bharu, Kelantan' },
+                { key: 'kuala terengganu', val: 'Kuala Terengganu, Terengganu' },
+                { key: 'alor setar', val: 'Alor Setar, Kedah' },
+                { key: 'kota kinabalu', val: 'Kota Kinabalu, Sabah' },
+                { key: 'kuching', val: 'Kuching, Sarawak' },
+                { key: 'selangor', val: 'Selangor' },
+                { key: 'johor', val: 'Johor' },
+                { key: 'perak', val: 'Perak' },
+                { key: 'kedah', val: 'Kedah' }
+            ];
+
+            let location = '';
+            const pinMatch = combined.match(/📍\s*([^\n(]+)/);
+            if (pinMatch) {
+                location = pinMatch[1].trim();
+            }
+            for (const entry of malaysiaMap) {
+                const regex = new RegExp(`\\b${entry.key}\\b`, 'i');
+                if (regex.test(lower)) {
+                    location = entry.val;
+                    break;
+                }
+            }
+
+            // 5. Category & SubCategory classification
+            const categoryRules = [
+                { cat: 'Photobooth', sub: 'Instant Photo & 360 Booth', words: ['photobooth', 'photo booth', '360 booth', 'polaroid', 'instax', 'mirror booth'] },
+                { cat: 'Door Gifts', sub: 'Wedding Favours & Doorgifts', words: ['doorgift', 'door gift', 'cenderahati', 'goodies', 'bahulu', 'yasin', 'tasbih', 'honey jar', 'kuih', 'brownies', 'cookies'] },
+                { cat: 'Catering', sub: 'Wedding Catering & Live Station', words: ['catering', 'katering', 'kambing golek', 'nasi minyak', 'briyani', 'biryani', 'live cooking', 'mushroom soup', 'garlic bread', 'coffee cart', 'apam balik', 'satay', 'laksa', 'pramugari', 'buffet', 'canopy', 'foodvendor', 'masakan'] },
+                { cat: 'Pelamin & Dekorasi', sub: 'Pelamin & Dais Design', words: ['pelamin', 'dekorasi', 'dais', 'hantaran', 'gubahan', 'bunga', 'florist', 'arch'] },
+                { cat: 'Makeup Artist', sub: 'Bridal Makeup (MUA)', words: ['mua', 'makeup', 'solekan', 'make up', 'pengantin makeup'] },
+                { cat: 'Photographer', sub: 'Wedding Photography', words: ['photographer', 'photography', 'jurugambar', 'fotografi', 'prewedding'] },
+                { cat: 'Videographer', sub: 'Wedding Videography', words: ['videographer', 'videography', 'juruvidio', 'cinematography', 'sde'] },
+                { cat: 'Wedding Hall / Venue', sub: 'Event Space & Dewan', words: ['dewan', 'hall', 'venue', 'glasshouse', 'garden wedding', 'ballroom', 'banglo'] },
+                { cat: 'Bridal & Busana', sub: 'Wedding Attire & Songket', words: ['bridal', 'busana', 'songket', 'baju pengantin', 'dress', 'butik pengantin', 'tailor'] },
+                { cat: 'Wedding Planner', sub: 'Full Event Coordination', words: ['wedding planner', 'event planner', 'coordinator', 'emcee', 'koordinator'] }
+            ];
+
+            let category = 'Other';
+            let subCategory = '';
+            let bestScore = 0;
+            for (const rule of categoryRules) {
+                let score = 0;
+                for (const w of rule.words) {
+                    if (lower.includes(w)) score++;
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    category = rule.cat;
+                    subCategory = rule.sub;
+                }
+            }
+
+            // 6. Halal detection
+            const isHalal = /\b(halal|muslim|muslimah|bumiputera|islamic|toyibban)\b/i.test(lower);
+
+            // 7. Cuisines / Tags
+            const tags = [];
+            if (category === 'Catering') {
+                if (/malay|melayu|kampung|nasi minyak|rendang/i.test(lower)) tags.push('Malay');
+                if (/western|pasta|soup|garlic bread|grill|steak/i.test(lower)) tags.push('Western');
+                if (/indian|briyani|biryani|desi|pakistani|tandoori/i.test(lower)) tags.push('Indian / Pakistani');
+                if (/live cooking|live station|booth|cart/i.test(lower)) tags.push('Live Station');
+                if (/coffee|matcha|latte|drink|air balang/i.test(lower)) tags.push('Beverages');
+            } else {
+                const hashMatches = combined.match(/#([a-zA-Z0-9_]+)/g) || [];
+                hashMatches.slice(0, 5).forEach(h => tags.push(h.replace('#', '')));
+            }
+
+            // 8. Pricing extraction (RM xxx / xxx pax)
+            const pricing = [];
+            const lines = combined.split(/\r?\n/);
+            lines.forEach(line => {
+                const rmMatch = line.match(/RM\s?([\d,]+(?:\.\d{1,2})?)/i);
+                if (rmMatch) {
+                    const cleanPrice = rmMatch[1].replace(/,/g, '');
+                    let unit = 'event';
+                    if (/\/\s*pax|per\s*pax|\bpax\b/i.test(line)) unit = 'pax';
+                    else if (/\/\s*pcs|per\s*pc|\bpcs\b/i.test(line)) unit = 'pcs';
+                    else if (/\/\s*jam|per\s*hour|\bjam\b|\bhour/i.test(line)) unit = 'hour';
+
+                    const label = line.replace(rmMatch[0], '').replace(/^[-•*\s:]+|[-•*\s:]+$/g, '').trim() || 'Standard Package';
+                    pricing.push({
+                        service: label.slice(0, 60),
+                        price: cleanPrice,
+                        unit: unit,
+                        description: ''
+                    });
+                }
+            });
+
+            // 9. Clean About text (prefer clean bio over noisy post feed)
+            const aboutSource = (bioOnly || rawText || '').trim();
+            let about = aboutSource
+                .replace(/https?:\/\/\S+/g, '')
+                .replace(/\(\d{6,}-[A-Z]\)/g, '')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+
+            return {
+                businessName: displayName || handle || 'Vendor Business',
+                instagram: handle,
+                category,
+                subCategory,
+                location,
+                whatsapp,
+                contactEmail,
+                website,
+                isHalal,
+                cuisines: tags,
+                about: about || rawText,
+                pricing
+            };
+        }
+
+        // Optional: Enhance with Google Gemini API (Text or Vision)
+        async function enhanceWithGemini(apiKey, rawText, screenshots = []) {
+            const promptText = `You are a Malaysian wedding vendor listing assistant for MajlisHub.
+Extract structured vendor details from the provided Instagram/Threads profile text and/or screenshots into strict JSON.
+Return ONLY valid JSON matching this schema:
+{
+  "businessName": "string",
+  "category": "one of: Catering, Photobooth, Door Gifts, Pelamin & Dekorasi, Makeup Artist, Photographer, Videographer, Wedding Hall / Venue, Bridal & Busana, Wedding Planner, Other",
+  "subCategory": "short specialty e.g. Instant Photo Booth or Live Cooking Soup",
+  "location": "City, State in Malaysia e.g. Shah Alam, Selangor",
+  "whatsapp": "phone number e.g. +60176314286",
+  "contactEmail": "email if present else empty string",
+  "website": "non-whatsapp url if present else empty string",
+  "isHalal": true or false,
+  "cuisines": ["tag1", "tag2"],
+  "about": "clean, engaging 2-4 line business description in the vendor's language (Malay/English)",
+  "pricing": [
+    { "service": "package name e.g. 300pax Catering", "price": "numeric string e.g. 900", "unit": "event or pax or pcs or hour", "description": "short details" }
+  ]
+}
+
+RAW PROFILE TEXT:
+${rawText || '(See attached screenshots)'}`;
+
+            const parts = [{ text: promptText }];
+            screenshots.forEach(s => {
+                parts.push({
+                    inlineData: {
+                        mimeType: s.mimeType,
+                        data: s.base64
+                    }
+                });
+            });
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts }],
+                    generationConfig: { responseMimeType: 'application/json' }
+                })
+            });
+
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 120)}`);
+            }
+            const data = await res.json();
+            const textResp = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+            return JSON.parse(textResp);
+        }
+
+        // Populate Editor Form from Extracted Data
+        function applyExtractedToForm(parsed, sourceLabel, logoUrl = '', postImages = []) {
+            document.getElementById('field-businessName').value = parsed.businessName || '';
+            document.getElementById('field-instagram').value = parsed.instagram || '';
+            if (parsed.category) {
+                const sel = document.getElementById('field-category');
+                const optExists = Array.from(sel.options).some(o => o.value === parsed.category);
+                sel.value = optExists ? parsed.category : 'Other';
+            }
+            document.getElementById('field-subCategory').value = parsed.subCategory || '';
+            document.getElementById('field-location').value = parsed.location || '';
+            document.getElementById('field-whatsapp').value = parsed.whatsapp || '';
+            document.getElementById('field-contactEmail').value = parsed.contactEmail || '';
+            document.getElementById('field-website').value = parsed.website || '';
+            document.getElementById('field-about').value = parsed.about || '';
+            document.getElementById('field-cuisines').value = Array.isArray(parsed.cuisines) ? parsed.cuisines.join(', ') : (parsed.cuisines || '');
+            document.getElementById('field-isHalal').checked = Boolean(parsed.isHalal);
+
+            state.pricing = Array.isArray(parsed.pricing) ? parsed.pricing : [];
+            state.logoUrl = logoUrl || '';
+            state.extractedImages = [];
+
+            if (logoUrl) {
+                state.extractedImages.push({ url: logoUrl, selected: true, label: 'Logo' });
+            }
+            (postImages || []).slice(0, 8).forEach((url, idx) => {
+                if (url !== logoUrl) {
+                    state.extractedImages.push({ url, selected: idx < 4, label: `Photo ${idx + 1}` });
+                }
+            });
+
+            sourceBadge.innerText = sourceLabel;
+            sourceBadge.style.background = '#ECFDF5';
+            sourceBadge.style.color = '#059669';
+
+            renderPricingEditor();
+            renderMediaGrid();
+            syncPreviewAndJson();
+        }
+
+        function renderPricingEditor() {
+            const container = document.getElementById('pricing-list-container');
+            if (state.pricing.length === 0) {
+                container.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); padding: 10px; background: #FAF8F5; border-radius: 8px;">No RM pricing detected yet. Click "+ Add Package" or paste captions with RM rates.</div>`;
+                return;
+            }
+            container.innerHTML = state.pricing.map((p, idx) => `
+                <div class="pricing-item-row" data-idx="${idx}">
+                    <input type="text" class="input-std pkg-service" value="${(p.service || '').replace(/"/g, '&quot;')}" placeholder="Package name">
+                    <input type="text" class="input-std pkg-price" value="${(p.price || '').replace(/"/g, '&quot;')}" placeholder="RM e.g. 900">
+                    <input type="text" class="input-std pkg-unit" value="${(p.unit || 'event').replace(/"/g, '&quot;')}" placeholder="unit (pax/event)">
+                    <button type="button" class="btn-outline btn-del-pkg" style="padding: 6px 10px; color: #E53935;">✕</button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.pricing-item-row').forEach(row => {
+                const idx = parseInt(row.dataset.idx);
+                row.querySelector('.pkg-service').addEventListener('input', e => { state.pricing[idx].service = e.target.value; syncPreviewAndJson(); });
+                row.querySelector('.pkg-price').addEventListener('input', e => { state.pricing[idx].price = e.target.value; syncPreviewAndJson(); });
+                row.querySelector('.pkg-unit').addEventListener('input', e => { state.pricing[idx].unit = e.target.value; syncPreviewAndJson(); });
+                row.querySelector('.btn-del-pkg').addEventListener('click', () => {
+                    state.pricing.splice(idx, 1);
+                    renderPricingEditor();
+                    syncPreviewAndJson();
+                });
+            });
+        }
+
+        function renderMediaGrid() {
+            const grid = document.getElementById('extracted-media-grid');
+            if (state.extractedImages.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 16px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">No images extracted yet.</div>`;
+                return;
+            }
+
+            grid.innerHTML = state.extractedImages.map((img, i) => `
+                <div class="media-thumb ${img.selected ? 'selected' : ''}" data-idx="${i}" title="Click to toggle selection">
+                    <img src="${img.url}" referrerpolicy="no-referrer" alt="${img.label}" onerror="this.style.opacity='0.25'">
+                    <span class="media-tag">${img.selected ? '✓ ' : ''}${img.label}</span>
+                </div>
+            `).join('');
+
+            grid.querySelectorAll('.media-thumb').forEach(el => {
+                el.addEventListener('click', () => {
+                    const idx = parseInt(el.dataset.idx);
+                    state.extractedImages[idx].selected = !state.extractedImages[idx].selected;
+                    renderMediaGrid();
+                    syncPreviewAndJson();
+                });
+            });
+        }
+
+        // Build exact Firestore-compatible listing payload
+        function buildListingObject() {
+            const businessName = document.getElementById('field-businessName').value.trim();
+            const instagram = document.getElementById('field-instagram').value.trim().replace(/^@/, '');
+            const category = document.getElementById('field-category').value;
+            const subCategory = document.getElementById('field-subCategory').value.trim();
+            const location = document.getElementById('field-location').value.trim();
+            const whatsapp = document.getElementById('field-whatsapp').value.trim();
+            const contactEmail = document.getElementById('field-contactEmail').value.trim();
+            const website = document.getElementById('field-website').value.trim();
+            const about = document.getElementById('field-about').value.trim();
+            const isHalal = document.getElementById('field-isHalal').checked;
+            const policy = document.getElementById('field-policy').value.trim();
+            const cuisines = document.getElementById('field-cuisines').value
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const selectedImages = state.extractedImages.filter(i => i.selected && i.label !== 'Logo').map(i => i.url);
+            const fallbackLogoAsCover = selectedImages.length === 0 && state.logoUrl ? [state.logoUrl] : [];
+            const imageUrls = selectedImages.length > 0 ? selectedImages : fallbackLogoAsCover;
+
+            return {
+                id: "listing 1",
+                businessName,
+                category,
+                subCategory,
+                location,
+                coordinates: "",
+                whatsapp,
+                instagram,
+                contactEmail,
+                website,
+                about,
+                isHalal,
+                cuisines,
+                languages: ["English", "Malay"],
+                paymentMethods: ["Bank Transfer", "DuitNow"],
+                availabilityStatus: "Available",
+                status: "Active",
+                logoUrl: state.logoUrl || null,
+                ImageUrl: imageUrls,
+                showcasePhotos: imageUrls.map(url => ({ url, caption: "" })),
+                pricing: state.pricing.filter(p => p.service || p.price),
+                offers: [],
+                blockedDates: [],
+                policy,
+                completedSections: [true, true, true, true, true, true, true],
+                quoteFormFields: [
+                    { label: "Event date", type: "date", required: true, options: [] },
+                    { label: "Event type", type: "dropdown", required: true, options: ["Nikah", "Reception", "Engagement", "Corporate"] },
+                    { label: "Guest pax", type: "text", required: true, options: [] },
+                    { label: "Location", type: "text", required: true, options: [] },
+                    { label: "Budget range", type: "text", required: true, options: [] },
+                    { label: "Notes", type: "text", required: false, options: [] },
+                    { label: "Name", type: "text", required: true, options: [] },
+                    { label: "Phone number", type: "text", required: true, options: [] }
+                ]
+            };
+        }
+
+        function syncPreviewAndJson() {
+            const obj = buildListingObject();
+
+            document.getElementById('preview-name').innerText = obj.businessName || 'Vendor Business Name';
+            document.getElementById('preview-sub').innerText = `${obj.instagram ? '@' + obj.instagram : '@handle'}${obj.subCategory ? ' • ' + obj.subCategory : ''}`;
+            document.getElementById('preview-cat').innerText = obj.category || 'Category';
+            document.getElementById('preview-halal').style.display = obj.isHalal ? 'inline-block' : 'none';
+            document.getElementById('preview-pill-loc').innerText = `📍 ${obj.location || 'Malaysia'}`;
+            document.getElementById('preview-pill-wa').innerText = `💬 ${obj.whatsapp || 'WhatsApp'}`;
+            document.getElementById('preview-pill-ig').innerText = `📸 @${obj.instagram || 'instagram'}`;
+            document.getElementById('preview-about').innerText = obj.about || 'Extracted business description will preview here...';
+
+            // Cover photo
+            const coverEl = document.getElementById('preview-cover');
+            const oldImg = coverEl.querySelector('img.cover-img');
+            if (oldImg) oldImg.remove();
+            const spanPlaceholder = coverEl.querySelector('span:not(.preview-badge-cat):not(.preview-badge-halal)');
+            if (obj.ImageUrl.length > 0) {
+                if (spanPlaceholder) spanPlaceholder.style.display = 'none';
+                const img = document.createElement('img');
+                img.className = 'cover-img';
+                img.referrerPolicy = 'no-referrer';
+                img.src = obj.ImageUrl[0];
+                coverEl.prepend(img);
+            } else if (spanPlaceholder) {
+                spanPlaceholder.style.display = 'inline';
+            }
+
+            // Avatar logo
+            const avatarWrap = document.getElementById('preview-avatar-wrap');
+            if (obj.logoUrl) {
+                avatarWrap.innerHTML = `<img src="${obj.logoUrl}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:14px;" onerror="this.parentElement.innerHTML='🏪'">`;
+            } else {
+                avatarWrap.innerHTML = '🏪';
+            }
+
+            // Pricing preview
+            const pkgBox = document.getElementById('preview-pkg-box');
+            const pkgRows = document.getElementById('preview-pkg-rows');
+            if (obj.pricing.length > 0) {
+                pkgBox.style.display = 'block';
+                pkgRows.innerHTML = obj.pricing.map(p => `
+                    <div class="preview-pkg-row">
+                        <span style="font-weight: 600;">${p.service}</span>
+                        <span style="color: #E91E63; font-weight: 700;">RM ${p.price}${p.unit ? ' / ' + p.unit : ''}</span>
+                    </div>
+                `).join('');
+            } else {
+                pkgBox.style.display = 'none';
+            }
+
+            // JSON output
+            document.getElementById('json-output').innerText = JSON.stringify(obj, null, 2);
+        }
+
+        // Main Extraction Flow
+        async function runExtraction(rawUrl) {
+            const parsedInput = parseSocialInput(rawUrl);
+            if (!parsedInput || !parsedInput.handle) {
+                setStatus('Please enter a valid Instagram or Threads profile URL or @username.', 'error');
+                return;
+            }
+
+            clearTrace();
+            btnExtract.disabled = true;
+            extractBtnLabel.innerHTML = `<span class="spinner-sm"></span> Extracting...`;
+            statusBanner.style.display = 'none';
+            fallbackPanel.classList.remove('visible');
+
+            const { platform, handle } = parsedInput;
+            addTrace(`Parsed handle: @${handle} (Input type: ${platform})`, 'info');
+
+            const geminiKey = inputGeminiKey.value.trim();
+            const apifyToken = inputApifyToken.value.trim();
+
+            let extracted = null;
+
+            try {
+                // PATH 1: If Instagram & Apify Token is present, scrape IG directly
+                if (platform === 'instagram' && apifyToken) {
+                    addTrace(`Apify token detected. Running Instagram profile scraper for @${handle}...`, 'info');
+                    try {
+                        const apifyProfile = await fetchViaApifyInstagram(handle, apifyToken);
+                        const posts = (apifyProfile.latestPosts || []).map(p => p.displayUrl).filter(Boolean);
+                        const captions = (apifyProfile.latestPosts || []).map(p => p.caption || '').filter(Boolean).join('\n\n');
+                        extracted = {
+                            found: true,
+                            source: 'Instagram (Live via Apify)',
+                            handle,
+                            displayName: apifyProfile.fullName || handle,
+                            bio: apifyProfile.biography || '',
+                            logoUrl: apifyProfile.profilePicUrlHD || apifyProfile.profilePicUrl || '',
+                            postImages: posts,
+                            externalLinks: apifyProfile.externalUrl ? [apifyProfile.externalUrl] : [],
+                            rawCombined: `${apifyProfile.fullName || ''}\n${apifyProfile.biography || ''}\n${apifyProfile.externalUrl || ''}\n${captions}`
+                        };
+                        addTrace(`Apify extracted IG profile: "${extracted.displayName}" + ${posts.length} post photos.`, 'ok');
+                    } catch (err) {
+                        addTrace(`Apify IG scrape failed (${err.message}). Falling back to Threads check...`, 'warn');
+                    }
+                }
+
+                // PATH 2: Try Threads via Jina Reader (works cleanly for Threads profiles AND IG handles that also exist on Threads)
+                if (!extracted) {
+                    const threadsUrl = `https://www.threads.com/@${handle}`;
+                    if (platform === 'instagram') {
+                        addTrace(`Instagram blocks direct unauthenticated scraping. Checking cross-linked Threads profile (${threadsUrl})...`, 'info');
+                    } else {
+                        addTrace(`Fetching Threads profile via Jina Reader (${threadsUrl})...`, 'info');
+                    }
+
+                    try {
+                        const jinaData = await fetchViaJina(threadsUrl);
+                        const threadsParsed = parseThreadsJinaData(jinaData, handle);
+                        if (threadsParsed.found) {
+                            extracted = threadsParsed;
+                            if (platform === 'instagram') extracted.source = 'Instagram → Threads Cross-Lookup (Live)';
+                            addTrace(`Success! Found Threads profile: "${extracted.displayName}" (${extracted.postImages.length} media, ${extracted.externalLinks.length} links)`, 'ok');
+                        } else {
+                            addTrace(threadsParsed.reason, 'warn');
+                        }
+                    } catch (err) {
+                        addTrace(`Jina Reader error: ${err.message}. Trying Microlink metadata fallback...`, 'warn');
+                        try {
+                            const ml = await fetchViaMicrolink(threadsUrl);
+                            if (ml && ml.title && !/Log in/i.test(ml.title)) {
+                                const bioClean = (ml.description || '').replace(/^.*?Threads\s*[•·]\s*/i, '').replace(/\.\s*See the latest.*$/i, '').trim();
+                                extracted = {
+                                    found: true,
+                                    source: 'Threads (Metadata via Microlink)',
+                                    handle,
+                                    displayName: ml.title.replace(/\s*\(@[^)]+\).*$/, '').trim() || handle,
+                                    bio: bioClean,
+                                    logoUrl: ml.image?.url || '',
+                                    postImages: [],
+                                    externalLinks: [],
+                                    rawCombined: `${ml.title}\n${bioClean}`
+                                };
+                                addTrace(`Microlink fetched Threads metadata: "${extracted.displayName}"`, 'ok');
+                            }
+                        } catch (mlErr) {
+                            addTrace(`Microlink fallback failed: ${mlErr.message}`, 'warn');
+                        }
+                    }
+                }
+
+                // PATH 3: If Instagram had no Threads account, check Microlink IG as last automated check
+                if (!extracted && platform === 'instagram') {
+                    addTrace(`Attempting Microlink IG fallback for @${handle}...`, 'info');
+                    try {
+                        const mlIg = await fetchViaMicrolink(`https://www.instagram.com/${handle}/`);
+                        if (mlIg && mlIg.title && !/Instagram$/i.test(mlIg.title)) {
+                            extracted = {
+                                found: true,
+                                source: 'Instagram (Meta Preview)',
+                                handle,
+                                displayName: mlIg.title.replace(/\s*\(@[^)]+\).*$/, '').trim(),
+                                bio: mlIg.description || '',
+                                logoUrl: mlIg.image?.url || '',
+                                postImages: [],
+                                externalLinks: [],
+                                rawCombined: `${mlIg.title}\n${mlIg.description || ''}`
+                            };
+                            addTrace(`Microlink retrieved IG preview title & photo.`, 'ok');
+                        }
+                    } catch (err) {
+                        addTrace(`Instagram anti-bot protection active (${err.message}).`, 'warn');
+                    }
+                }
+
+                // Finalize Parsing (Gemini AI if key set, else Malaysian Wedding Heuristics)
+                if (extracted && extracted.found) {
+                    state.rawContent = extracted.rawCombined;
+                    let structured = null;
+
+                    if (geminiKey) {
+                        addTrace(`Enhancing extraction with Gemini AI (gemini-2.5-flash)...`, 'info');
+                        try {
+                            structured = await enhanceWithGemini(geminiKey, extracted.rawCombined, state.screenshots);
+                            structured.instagram = handle;
+                            addTrace(`Gemini AI structured fields cleanly!`, 'ok');
+                        } catch (gErr) {
+                            addTrace(`Gemini failed (${gErr.message}), falling back to local parser.`, 'warn');
+                        }
+                    }
+
+                    if (!structured) {
+                        addTrace(`Running Malaysian Wedding Smart Parser (WhatsApp, Location, Category, Halal, RM rates)...`, 'info');
+                        structured = parseMalaysianVendorHeuristics(
+                            extracted.bio + (extracted.postsText ? `\n\n${extracted.postsText.slice(0, 800)}` : ''),
+                            handle,
+                            extracted.displayName,
+                            extracted.externalLinks,
+                            extracted.bio || extracted.postsText.slice(0, 400)
+                        );
+                    }
+
+                    applyExtractedToForm(structured, extracted.source, extracted.logoUrl, extracted.postImages);
+                    setStatus(`✅ Extracted profile for <b>@${handle}</b> (${extracted.source}). Review & edit fields below!`, 'success');
+                } else {
+                    // Populate handle & show fallback box
+                    document.getElementById('field-instagram').value = handle;
+                    syncPreviewAndJson();
+                    fallbackPanel.classList.add('visible');
+                    setStatus(`⚠️ Could not auto-scrape <b>@${handle}</b> because Instagram blocked anonymous scraping and no Threads profile was found. Paste their IG bio/captions or upload a screenshot below!`, 'warning');
+                }
+            } catch (fatal) {
+                addTrace(`Unexpected error: ${fatal.message}`, 'err');
+                setStatus(`Error: ${fatal.message}`, 'error');
+            } finally {
+                btnExtract.disabled = false;
+                extractBtnLabel.innerHTML = `⚡ Extract Profile`;
+            }
+        }
+
+        // Handle Form Submit
+        document.getElementById('extract-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            runExtraction(profileInput.value);
+        });
+
+        // Quick Sample Chips
+        document.querySelectorAll('.sample-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                profileInput.value = btn.dataset.sample;
+                runExtraction(btn.dataset.sample);
+            });
+        });
+
+        // Toggle Manual Panel & Advanced Keys
+        document.getElementById('btn-toggle-manual').addEventListener('click', () => {
+            fallbackPanel.classList.toggle('visible');
+        });
+        document.getElementById('btn-toggle-advanced').addEventListener('click', () => {
+            document.getElementById('advanced-settings-grid').classList.toggle('open');
+        });
+
+        // Screenshot Upload Handling
+        const dropzone = document.getElementById('screenshot-dropzone');
+        const fileInput = document.getElementById('screenshot-input');
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []).slice(0, 3);
+            state.screenshots = [];
+            for (const f of files) {
+                const base64 = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result.split(',')[1]);
+                    reader.readAsDataURL(f);
+                });
+                state.screenshots.push({ mimeType: f.type || 'image/png', base64, name: f.name });
+            }
+            document.getElementById('screenshot-preview-names').innerText = files.length ? `Attached: ${files.map(f => f.name).join(', ')}` : '';
+        });
+
+        // Manual Bio / Screenshot Parse Button
+        document.getElementById('btn-parse-manual').addEventListener('click', async () => {
+            const rawText = document.getElementById('raw-bio-textarea').value.trim();
+            const geminiKey = inputGeminiKey.value.trim();
+            const handle = parseSocialInput(profileInput.value)?.handle || document.getElementById('field-instagram').value.trim() || '';
+
+            if (!rawText && state.screenshots.length === 0) {
+                alert('Please paste bio/caption text or upload screenshots first.');
+                return;
+            }
+            if (state.screenshots.length > 0 && !geminiKey) {
+                alert('To extract directly from screenshots, please add your Gemini API Key in "Optional AI / IG API Keys". Text bio parsing works without any key!');
+                return;
+            }
+
+            clearTrace();
+            let structured = null;
+            if (geminiKey) {
+                addTrace('Running Gemini AI parsing on pasted text / screenshots...', 'info');
+                try {
+                    structured = await enhanceWithGemini(geminiKey, rawText, state.screenshots);
+                    structured.instagram = handle;
+                    addTrace('Gemini AI parsed successfully!', 'ok');
+                } catch (err) {
+                    addTrace(`Gemini error: ${err.message}. Falling back to heuristic parser.`, 'warn');
+                }
+            }
+
+            if (!structured) {
+                addTrace('Parsing text with Malaysian Wedding Heuristic Parser...', 'info');
+                const firstLine = rawText.split('\n')[0] || handle;
+                structured = parseMalaysianVendorHeuristics(rawText, handle, firstLine.slice(0, 40), []);
+            }
+
+            applyExtractedToForm(structured, geminiKey ? 'Manual + Gemini AI' : 'Manual Bio Parser', state.logoUrl, []);
+            setStatus('✅ Converted pasted bio/captions into MajlisHub listing fields!', 'success');
+        });
+
+        // Sample IG Bio loader
+        document.getElementById('btn-load-sample-bio').addEventListener('click', () => {
+            document.getElementById('raw-bio-textarea').value =
+`Kerlip Photobooth KL & Selangor
+Instant Print Photobooth & 360 Video Booth untuk Majlis Kahwin / Tunang / Corporate
+📍 Kuala Lumpur & Selangor
+Pakej Bermula RM699 (2 Jam Unlimited Print)
+Pakej 360 Booth RM899 (3 Jam + Props + Crew)
+100% Muslim-Owned
+Tempahan WhatsApp: +60123456789
+Email: photoboothkerlip@gmail.com`;
+        });
+
+        // Add Pricing Row
+        document.getElementById('btn-add-pricing').addEventListener('click', () => {
+            state.pricing.push({ service: 'New Package', price: '500', unit: 'event', description: '' });
+            renderPricingEditor();
+            syncPreviewAndJson();
+        });
+
+        // Live sync on all form inputs
+        ['field-businessName', 'field-instagram', 'field-category', 'field-subCategory', 'field-location',
+         'field-whatsapp', 'field-contactEmail', 'field-website', 'field-about', 'field-cuisines', 'field-policy', 'field-isHalal']
+            .forEach(id => {
+                const el = document.getElementById(id);
+                el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', syncPreviewAndJson);
+            });
+
+        // Copy JSON button
+        document.getElementById('btn-copy-json').addEventListener('click', () => {
+            const text = document.getElementById('json-output').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Firestore listing JSON copied to clipboard!');
+            });
+        });
+
+        // Admin Firestore Integration (Gated)
+        async function loadPendingVendorsForAdmin() {
+            const sel = document.getElementById('select-target-vendor');
+            sel.innerHTML = '<option value="">Fetching vendors & listings from Firestore...</option>';
+            try {
+                const [vRes, lRes] = await Promise.all([
+                    fetch(`${FIRESTORE_BASE}/vendors?pageSize=500&key=${API_KEY}`),
+                    fetch(`${FIRESTORE_BASE}:runQuery?key=${API_KEY}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            structuredQuery: {
+                                from: [{ collectionId: 'listings', allDescendants: true }]
+                            }
+                        })
+                    })
+                ]);
+
+                const vendors = (await vRes.json()).documents || [];
+                const listings = (await lRes.json()).filter(x => x.document).map(x => x.document);
+
+                const vendorsWithListings = new Set();
+                listings.forEach(doc => {
+                    const m = doc.name.match(/vendors\/([^/]+)\/listings/);
+                    if (m) vendorsWithListings.add(m[1]);
+                    if (doc.fields?.vendorId?.stringValue) vendorsWithListings.add(doc.fields.vendorId.stringValue);
+                });
+
+                const pending = vendors.map(v => ({
+                    id: v.name.split('/').pop(),
+                    name: v.fields?.displayName?.stringValue || v.fields?.businessName?.stringValue || 'Unnamed Vendor',
+                    email: v.fields?.email?.stringValue || '',
+                    hasListing: vendorsWithListings.has(v.name.split('/').pop())
+                })).sort((a, b) => Number(a.hasListing) - Number(b.hasListing));
+
+                state.pendingVendors = pending;
+                sel.innerHTML = `<option value="">-- Choose Vendor (${pending.filter(v => !v.hasListing).length} pending) --</option>` +
+                    pending.map(v => `<option value="${v.id}">${v.hasListing ? '[Has Listing] ' : '⏳ [Pending] '}${v.name} (${v.email || v.id})</option>`).join('');
+            } catch (err) {
+                sel.innerHTML = `<option value="">Failed to load vendors: ${err.message}</option>`;
+            }
+        }
+
+        document.getElementById('btn-unlock-admin').addEventListener('click', () => {
+            const isAlreadyAuth = sessionStorage.getItem('majlis_analytics_auth') === 'true';
+            if (!isAlreadyAuth) {
+                const u = prompt('Enter Admin Username:');
+                if (u === null) return;
+                const p = prompt('Enter Admin Password:');
+                if (u !== ADMIN_USER || p !== ADMIN_PASS) {
+                    alert('Invalid admin credentials.');
+                    return;
+                }
+                sessionStorage.setItem('majlis_analytics_auth', 'true');
+            }
+            document.getElementById('admin-publish-box').style.display = 'block';
+            document.getElementById('btn-unlock-admin').innerText = '🔓 Admin Unlocked';
+            loadPendingVendorsForAdmin();
+        });
+
+        // Auto-unlock if already logged into /analytics in this browser session
+        if (sessionStorage.getItem('majlis_analytics_auth') === 'true') {
+            document.getElementById('admin-publish-box').style.display = 'block';
+            document.getElementById('btn-unlock-admin').innerText = '🔓 Admin Unlocked';
+            loadPendingVendorsForAdmin();
+        }
+
+        // Convert plain JS value to Firestore Value
+        function toFirestoreVal(val) {
+            if (val === null || val === undefined) return { nullValue: null };
+            if (typeof val === 'boolean') return { booleanValue: val };
+            if (typeof val === 'number') return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+            if (typeof val === 'string') return { stringValue: val };
+            if (Array.isArray(val)) return { arrayValue: { values: val.map(toFirestoreVal) } };
+            if (typeof val === 'object') {
+                const fields = {};
+                Object.entries(val).forEach(([k, v]) => { fields[k] = toFirestoreVal(v); });
+                return { mapValue: { fields } };
+            }
+            return { stringValue: String(val) };
+        }
+
+        document.getElementById('btn-publish-firestore').addEventListener('click', async () => {
+            const vendorId = document.getElementById('select-target-vendor').value;
+            const status = document.getElementById('select-publish-status').value;
+            const pubBanner = document.getElementById('publish-result-banner');
+
+            if (!vendorId) {
+                alert('Please select a target vendor account first.');
+                return;
+            }
+
+            const obj = buildListingObject();
+            if (!obj.businessName) {
+                alert('Business Name is required.');
+                return;
+            }
+
+            obj.vendorId = vendorId;
+            obj.status = status;
+
+            const fields = {};
+            Object.entries(obj).forEach(([k, v]) => { fields[k] = toFirestoreVal(v); });
+            fields.createdAt = { timestampValue: new Date().toISOString() };
+
+            try {
+                const url = `${FIRESTORE_BASE}/vendors/${encodeURIComponent(vendorId)}/listings/listing%201?key=${API_KEY}`;
+                const res = await fetch(url, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fields })
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errText}`);
+                }
+                pubBanner.className = 'status-banner success';
+                pubBanner.innerHTML = `✅ Saved listing to <code>vendors/${vendorId}/listings/listing 1</code> with status <b>${status}</b>!`;
+                loadPendingVendorsForAdmin();
+            } catch (err) {
+                pubBanner.className = 'status-banner error';
+                pubBanner.innerHTML = `❌ Failed to save to Firestore: ${err.message}`;
+            }
+        });
+
+        // Initial render
+        renderPricingEditor();
+        syncPreviewAndJson();
+    </script>
+</body>
+</html>
