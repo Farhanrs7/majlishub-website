@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>MajlisHub | Threads & Instagram Vendor Importer</title>
-    <meta name="description" content="Import a Threads or Instagram vendor profile link into a step-by-step MajlisHub listing with an exact in-app preview.">
+    <title>MajlisHub | Quick Listing</title>
+    <meta name="description" content="Create my MajlisHub vendor listing from my Threads profile, upload my photos, preview how it looks in the app, and publish to my account.">
 
     <link rel="icon" type="image/png" href="assets/app_logo.png">
     <link rel="icon" type="image/svg+xml" href="assets/MajlisHubLogoSVG.svg">
@@ -25,14 +25,14 @@
         .importer-page {
             max-width: 1180px;
             margin: 0 auto;
-            padding: 32px 20px 84px;
+            padding: 28px 20px 84px;
             width: 100%;
         }
 
         .hero-banner {
             text-align: center;
-            max-width: 780px;
-            margin: 0 auto 28px;
+            max-width: 760px;
+            margin: 0 auto 24px;
         }
 
         .beta-pill {
@@ -65,6 +65,26 @@
             line-height: 1.6;
         }
 
+        /* Account Status Strip */
+        .account-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--neutral-border);
+            border-radius: 16px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .account-bar.signed-in {
+            border-color: #A7F3D0;
+            background: #F0FDF9;
+        }
+
         .card-box {
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(12px);
@@ -81,7 +101,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .card-title-row h2 {
@@ -189,6 +209,7 @@
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
         }
 
@@ -201,60 +222,6 @@
         .btn-outline:disabled {
             opacity: 0.5;
             cursor: not-allowed;
-        }
-
-        .quick-chips {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            margin-top: 14px;
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-
-        .sample-chip {
-            border: 1px solid var(--neutral-border);
-            background: #FAF8F5;
-            color: var(--text-dark);
-            padding: 5px 12px;
-            border-radius: 50px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .sample-chip:hover {
-            border-color: var(--accent-pink);
-            color: var(--accent-pink);
-            background: #FFF0F3;
-        }
-
-        .settings-toggle {
-            margin-top: 14px;
-            padding-top: 14px;
-            border-top: 1px dashed var(--neutral-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .advanced-grid {
-            display: none;
-            margin-top: 14px;
-            padding: 18px;
-            background: #FAF8F5;
-            border: 1px solid var(--neutral-border);
-            border-radius: 14px;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 16px;
-        }
-
-        .advanced-grid.open {
-            display: grid;
         }
 
         .fallback-panel {
@@ -302,29 +269,6 @@
             border-color: var(--biz-blue);
             box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.12);
         }
-
-        .trace-log {
-            background: #1E1B18;
-            color: #F3EDE8;
-            border-radius: 12px;
-            padding: 12px 14px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.76rem;
-            line-height: 1.55;
-            max-height: 150px;
-            overflow-y: auto;
-            margin-top: 14px;
-            display: none;
-        }
-
-        .trace-log.visible {
-            display: block;
-        }
-
-        .trace-ok { color: #34D399; }
-        .trace-warn { color: #FBBF24; }
-        .trace-err { color: #F87171; }
-        .trace-info { color: #93C5FD; }
 
         .status-banner {
             padding: 12px 16px;
@@ -516,7 +460,6 @@
             }
         }
 
-        /* Toggle Switch */
         .switch-row {
             display: flex;
             justify-content: space-between;
@@ -572,7 +515,6 @@
             transform: translateX(20px);
         }
 
-        /* Filter Chips */
         .chip-group {
             display: flex;
             flex-wrap: wrap;
@@ -601,7 +543,6 @@
             color: #1565C0;
         }
 
-        /* Highlights Checklist */
         .highlight-item {
             display: flex;
             align-items: center;
@@ -624,7 +565,6 @@
             flex: 1;
         }
 
-        /* Package Cards */
         .pkg-editor-card {
             border: 1px solid #E5E7EB;
             border-radius: 12px;
@@ -647,7 +587,6 @@
             }
         }
 
-        /* Quote Form Editor */
         .quote-field-card {
             border: 1px solid #E5E7EB;
             background: #FAFAFA;
@@ -661,7 +600,50 @@
             flex-wrap: wrap;
         }
 
-        /* Media & Showcase Grids */
+        /* Upload Dropzones */
+        .upload-dropzone {
+            border: 2px dashed #CBD5E1;
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 14px;
+        }
+
+        .upload-dropzone:hover, .upload-dropzone.dragover {
+            border-color: var(--biz-blue);
+            background: #EFF6FF;
+        }
+
+        .logo-upload-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .logo-preview-circle {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: #F3EFEA;
+            border: 1px solid var(--neutral-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 1.4rem;
+        }
+
+        .logo-preview-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         .media-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
@@ -727,7 +709,7 @@
             background: #EEE;
         }
 
-        /* Calendar Widget (App Exact Style) */
+        /* Calendar Widget */
         .cal-box {
             border: 1px solid #E5E7EB;
             border-radius: 14px;
@@ -806,7 +788,7 @@
             cursor: default;
         }
 
-        /* --- STEP 8: EXACT APP PREVIEW & REVIEW LAYOUT --- */
+        /* --- STEP 8: EXACT APP PREVIEW & ACCOUNT PUBLISH --- */
         .review-split {
             display: grid;
             grid-template-columns: 400px 1fr;
@@ -846,7 +828,6 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.08);
         }
 
-        /* Mobile Device Frame */
         .phone-frame {
             width: 375px;
             max-width: 100%;
@@ -906,7 +887,6 @@
             border-radius: 4px;
         }
 
-        /* App Header Carousel + Floating Circular Buttons */
         .app-hero-wrap {
             position: relative;
             height: 270px;
@@ -914,11 +894,36 @@
             overflow: hidden;
         }
 
-        .app-hero-wrap img {
+        .app-hero-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            touch-action: pan-x pan-y;
+        }
+
+        .app-hero-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .app-hero-slide {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            scroll-snap-align: start;
+        }
+
+        .app-hero-slide img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
+            user-select: none;
+            -webkit-user-drag: none;
         }
 
         .app-top-actions {
@@ -994,10 +999,9 @@
             border-radius: 4px;
         }
 
-        /* App Sections */
         .app-section {
             background: white;
-            padding: 18px 18px;
+            padding: 18px;
             margin-bottom: 10px;
         }
 
@@ -1149,7 +1153,6 @@
             cursor: pointer;
         }
 
-        /* Quote Modal inside Phone Preview */
         .phone-modal-overlay {
             position: absolute;
             inset: 0;
@@ -1174,7 +1177,6 @@
             overflow-y: auto;
         }
 
-        /* Browse Search Card Preview */
         .app-browse-card {
             margin: 44px 14px 20px;
             background: white;
@@ -1182,19 +1184,6 @@
             border: 1px solid rgba(233, 30, 99, 0.14);
             box-shadow: 0 4px 14px rgba(0,0,0,0.06);
             overflow: hidden;
-        }
-
-        .json-box {
-            background: #18181B;
-            color: #E4E4E7;
-            border-radius: 14px;
-            padding: 16px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.75rem;
-            max-height: 270px;
-            overflow: auto;
-            white-space: pre-wrap;
-            word-break: break-word;
         }
 
         .checklist-row {
@@ -1210,20 +1199,95 @@
             border-bottom: none;
         }
 
-        .screenshot-dropzone {
-            border: 2px dashed #D1D5DB;
-            border-radius: 14px;
-            padding: 14px;
-            text-align: center;
-            background: white;
-            cursor: pointer;
-            transition: all 0.2s;
-            margin-bottom: 12px;
+        /* Auth Modal & Auth Card */
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #F3F4F6;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 14px;
         }
 
-        .screenshot-dropzone:hover {
-            border-color: var(--accent-pink);
-            background: #FFF9FB;
+        .auth-tab-btn {
+            border: none;
+            background: transparent;
+            padding: 8px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #6B7280;
+            cursor: pointer;
+        }
+
+        .auth-tab-btn.active {
+            background: white;
+            color: var(--biz-blue);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 12px;
+            border: 1px solid #D1D5DB;
+            background: white;
+            color: #1F2937;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.15s;
+        }
+
+        .btn-google:hover {
+            background: #F9FAFB;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0;
+            color: #9CA3AF;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .auth-divider::before, .auth-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #E5E7EB;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: white;
+            border-radius: 22px;
+            max-width: 440px;
+            width: 100%;
+            padding: 26px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+            position: relative;
         }
     </style>
 </head>
@@ -1242,81 +1306,63 @@
 
     <main class="importer-page" style="display: block;">
         <div class="hero-banner">
-            <div class="beta-pill">✨ Vendor Listing Importer • Threads & Instagram Only</div>
-            <h1>Threads / Instagram → MajlisHub Listing</h1>
+            <div class="beta-pill">✨ MajlisHub Business Portal</div>
+            <h1>Quick Listing</h1>
             <p>
-                Paste a vendor's <b>Threads</b> or <b>Instagram</b> profile link to extract their details into the official 7-step MajlisHub vendor template, then preview exactly how it appears in the MajlisHub app.
+                I want to import my <b>Threads</b> profile, upload my photos, preview how my listing will appear in the MajlisHub app, and publish it straight to my vendor account.
             </p>
         </div>
 
-        <!-- STEP 0: THREADS / INSTAGRAM LINK EXTRACTOR -->
+        <!-- ACCOUNT STATUS BAR -->
+        <div class="account-bar" id="account-bar">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.25rem;" id="account-bar-icon">👤</span>
+                <div>
+                    <strong style="font-size: 0.92rem; display: block;" id="account-bar-title">Sign in to save my listing to the MajlisHub app</strong>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);" id="account-bar-sub">I'll log in or create a free vendor account so my listing shows up when I open the app.</span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-biz" id="btn-open-auth-modal" style="padding: 9px 18px; font-size: 0.84rem;">Log In / Sign Up</button>
+                <button type="button" class="btn-outline" id="btn-sign-out" style="display: none;">Sign Out</button>
+            </div>
+        </div>
+
+        <!-- IMPORT FROM THREADS ONLY -->
         <div class="card-box">
             <div class="card-title-row">
-                <h2>🔗 Paste Threads or Instagram Profile Link</h2>
-                <span id="extraction-source-badge" style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #F3EDE8; color: var(--text-muted);">Ready for link</span>
+                <h2>🧵 Import From My Threads Profile</h2>
             </div>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+                I can paste my Threads profile link below to auto-fill my business name, bio, location, WhatsApp, packages, and photos — or skip this and fill in the steps below.
+            </p>
 
             <form id="extract-form">
                 <div class="extract-input-row">
                     <div class="url-input-wrap">
-                        <span class="url-input-icon">🔗</span>
-                        <input type="text" id="profile-url-input" placeholder="https://www.threads.com/@fakitchen0 or https://www.instagram.com/desi.cravings86/" required>
+                        <span class="url-input-icon">🧵</span>
+                        <input type="text" id="profile-url-input" placeholder="Paste my Threads profile link (https://www.threads.com/@...)" required>
                     </div>
                     <button type="submit" id="btn-extract" class="btn-gradient">
-                        <span id="extract-btn-label">⚡ Extract Profile</span>
+                        <span id="extract-btn-label">⚡ Import My Threads Profile</span>
                     </button>
                 </div>
             </form>
 
-            <div class="quick-chips">
-                <span>Sample links:</span>
-                <button type="button" class="sample-chip" data-sample="https://www.threads.com/@fakitchen0">🧵 threads.com/@fakitchen0</button>
-                <button type="button" class="sample-chip" data-sample="https://www.instagram.com/fakitchen0/">📸 instagram.com/fakitchen0</button>
-                <button type="button" class="sample-chip" data-sample="https://www.instagram.com/desi.cravings86/">📸 instagram.com/desi.cravings86</button>
-            </div>
-
             <div id="extract-status-banner" class="status-banner"></div>
-            <div id="extract-trace-log" class="trace-log"></div>
 
-            <!-- Auto-shown only when IG blocks anonymous scraping and no Threads account exists -->
+            <!-- Optional Threads Bio Paste Assist (if Threads account is private) -->
             <div id="fallback-panel" class="fallback-panel">
                 <div style="margin-bottom: 8px;">
-                    <strong style="color: #92400E; font-size: 0.92rem;">📋 Instagram Bio / Screenshot Assist (Optional Fallback)</strong>
+                    <strong style="color: #92400E; font-size: 0.92rem;">📋 Paste My Threads Bio Instead (Optional)</strong>
                 </div>
                 <p style="font-size: 0.82rem; color: #78350F; margin-bottom: 10px;">
-                    This Instagram profile blocked anonymous scraping and has no public Threads profile. Paste the bio/captions copied from that IG link (or upload screenshots if using a Gemini key) to auto-fill the template below.
+                    My Threads profile couldn't be read automatically (it may be private). I can paste my Threads bio or package details below to auto-fill, or fill Step 1 directly.
                 </p>
-                <textarea id="raw-bio-textarea" class="textarea-std" rows="3" placeholder="Paste IG bio, location, RM prices, WhatsApp..."></textarea>
-                <div class="screenshot-dropzone" id="screenshot-dropzone">
-                    <input type="file" id="screenshot-input" accept="image/*" multiple style="display: none;">
-                    <div style="font-size: 0.84rem; color: var(--text-muted);">
-                        📷 <b>Optional: Drop or Click to Upload IG Profile / Price List Screenshots</b> (uses Gemini Vision)
-                    </div>
-                    <div id="screenshot-preview-names" style="margin-top: 6px; font-size: 0.8rem; color: #059669; font-weight: 600;"></div>
-                </div>
+                <textarea id="raw-bio-textarea" class="textarea-std" rows="3" placeholder="Paste my Threads bio, location, prices, and WhatsApp number..."></textarea>
                 <button type="button" id="btn-parse-manual" class="btn-gradient" style="padding: 10px 18px; font-size: 0.85rem;">
-                    ✨ Parse Pasted Bio / Screenshots
+                    ✨ Auto-Fill From My Bio
                 </button>
-            </div>
-
-            <div class="settings-toggle">
-                <span style="font-size: 0.81rem; color: var(--text-muted);">
-                    💡 Only <b>threads.com / threads.net / instagram.com</b> profile links are accepted.
-                </span>
-                <button type="button" class="btn-outline" id="btn-toggle-advanced">⚙️ Optional AI / IG API Keys</button>
-            </div>
-
-            <div id="advanced-settings-grid" class="advanced-grid">
-                <div>
-                    <label class="field-label" for="input-gemini-key">Gemini API Key (Optional — AI Parsing & Screenshot OCR)</label>
-                    <input type="password" id="input-gemini-key" class="input-std" placeholder="AIza... (stored only in browser localStorage)" style="margin-bottom: 4px;">
-                    <span style="font-size: 0.74rem; color: var(--text-muted);">Extracts structured packages, highlights, cuisines & details automatically.</span>
-                </div>
-                <div>
-                    <label class="field-label" for="input-apify-token">Apify API Token (Optional — Direct Instagram Scraper)</label>
-                    <input type="password" id="input-apify-token" class="input-std" placeholder="apify_api_... (stored only in browser localStorage)" style="margin-bottom: 4px;">
-                    <span style="font-size: 0.74rem; color: var(--text-muted);">Runs <code>apify~instagram-profile-scraper</code> when IG isn't linked to Threads.</span>
-                </div>
             </div>
         </div>
 
@@ -1329,7 +1375,7 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <span id="wizard-pct-label" style="font-weight: 800; color: var(--biz-blue); font-size: 0.96rem;">0% Completed</span>
-                    <button type="button" class="btn-outline" id="btn-jump-preview" style="border-color: var(--app-pink); color: var(--app-pink);">📱 Jump to App Preview</button>
+                    <button type="button" class="btn-outline" id="btn-jump-preview" style="border-color: var(--app-pink); color: var(--app-pink);">📱 Preview & Publish</button>
                 </div>
             </div>
             <div class="progress-bar-track">
@@ -1341,14 +1387,14 @@
         <!-- STEP 1: BUSINESS INFORMATION -->
         <section class="card-box step-panel active" data-step="0">
             <div class="card-title-row">
-                <h2>1️⃣ Business Information</h2>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Matches Step 1 in MajlisHub Vendor App</span>
+                <h2>1️⃣ My Business Information</h2>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Step 1 of 7</span>
             </div>
 
             <div class="switch-row">
                 <div>
-                    <strong style="font-size: 0.94rem;">Listing Status</strong>
-                    <div id="status-toggle-hint" style="font-size: 0.78rem; color: var(--text-muted);">Your listing is visible to customers (Active).</div>
+                    <strong style="font-size: 0.94rem;">Make Listing Visible to Couples</strong>
+                    <div id="status-toggle-hint" style="font-size: 0.78rem; color: var(--text-muted);">Your listing will be visible in the MajlisHub app (Active).</div>
                 </div>
                 <label class="switch-ctrl">
                     <input type="checkbox" id="field-isActive" checked>
@@ -1362,8 +1408,18 @@
                     <input type="text" id="field-businessName" class="input-std" placeholder="e.g. Fa Kitchen">
                 </div>
                 <div>
-                    <label class="field-label" for="field-logoUrl">Business Logo / Avatar URL</label>
-                    <input type="url" id="field-logoUrl" class="input-std" placeholder="Auto-filled from profile pic (optional)">
+                    <label class="field-label">Business Logo / Avatar (Optional)</label>
+                    <div class="logo-upload-row">
+                        <div class="logo-preview-circle" id="logo-preview-box">🏪</div>
+                        <div style="flex: 1;">
+                            <input type="file" id="logo-file-input" accept="image/*" style="display: none;">
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" class="btn-outline" id="btn-upload-logo" style="padding: 7px 12px; font-size: 0.8rem;">📁 Upload Logo</button>
+                                <button type="button" class="btn-outline" id="btn-clear-logo" style="padding: 7px 10px; font-size: 0.8rem; display: none;">Remove</button>
+                            </div>
+                            <input type="text" id="field-logoUrl" class="input-std" placeholder="Or paste logo image URL" style="margin-top: 6px; margin-bottom: 0; padding: 6px 10px; font-size: 0.78rem;">
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1380,10 +1436,9 @@
 
             <div id="other-subcat-wrap" style="display: none;">
                 <label class="field-label" for="field-otherSubCat">Custom Subcategory Name <span class="req-star">*</span></label>
-                <input type="text" id="field-otherSubCat" class="input-std" placeholder="Enter custom subcategory name">
+                <input type="text" id="field-otherSubCat" class="input-std" placeholder="Enter your specialty">
             </div>
 
-            <!-- Catering Specific Section (matching app) -->
             <div id="catering-fields-box" style="display: none; padding: 14px; background: #FAF8F5; border: 1px solid var(--neutral-border); border-radius: 14px; margin-bottom: 14px;">
                 <div style="font-weight: 700; font-size: 0.92rem; margin-bottom: 10px;">🍽️ Catering Details</div>
                 <div class="switch-row" style="background: white; margin-bottom: 12px;">
@@ -1397,8 +1452,7 @@
                 <div class="chip-group" id="cuisine-chips-container"></div>
             </div>
 
-            <!-- Location (State + Town + Display + Coordinates) -->
-            <label class="field-label">Business Location <span class="req-star">*</span></label>
+            <label class="field-label">Where Is Your Business Located? <span class="req-star">*</span></label>
             <div class="form-row-2">
                 <div>
                     <select id="field-state" class="select-std">
@@ -1411,22 +1465,20 @@
                     </select>
                 </div>
             </div>
-            <div class="form-row-2">
-                <div>
-                    <label class="field-label" for="field-location">Display Location Text <span class="req-star">*</span></label>
-                    <input type="text" id="field-location" class="input-std" placeholder="e.g. Shah Alam, Selangor">
-                </div>
-                <div>
-                    <label class="field-label" for="field-coordinates">Coordinates (lat,lng)</label>
-                    <input type="text" id="field-coordinates" class="input-std" placeholder="Auto-filled from town selection">
-                </div>
-            </div>
+            <label class="field-label" for="field-location">Display Location (Shown on your listing) <span class="req-star">*</span></label>
+            <input type="text" id="field-location" class="input-std" placeholder="e.g. Shah Alam, Selangor">
+            <input type="hidden" id="field-coordinates">
 
-            <!-- Cover Photo Picker -->
-            <label class="field-label">Cover & Listing Photos <span class="req-star">*</span> (At least 1 required; first selected is Cover Photo)</label>
-            <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
-                <input type="url" id="input-add-cover-url" class="input-std" placeholder="Paste image URL to add cover/gallery photo..." style="margin-bottom: 0; flex: 1; min-width: 220px;">
-                <button type="button" class="btn-outline" id="btn-add-cover-url">+ Add Photo URL</button>
+            <!-- Cover & Listing Gallery Upload -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                <label class="field-label" style="margin: 0;">Cover & Listing Photos <span class="req-star">*</span></label>
+                <button type="button" class="btn-biz" id="btn-upload-gallery" style="padding: 8px 16px; font-size: 0.82rem;">📁 Upload Photos</button>
+            </div>
+            <div class="upload-dropzone" id="gallery-dropzone">
+                <input type="file" id="gallery-file-input" accept="image/*" multiple style="display: none;">
+                <div style="font-size: 1.5rem; margin-bottom: 4px;">📸</div>
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-dark);">Drag & drop photos here, or use the Upload Photos button</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">JPG, PNG or WebP • First selected photo becomes my Cover Photo</div>
             </div>
             <div id="step1-media-grid" class="media-grid"></div>
 
@@ -1439,22 +1491,22 @@
         <!-- STEP 2: ABOUT YOUR BUSINESS & HIGHLIGHTS -->
         <section class="card-box step-panel" data-step="1">
             <div class="card-title-row">
-                <h2>2️⃣ About Your Business</h2>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Business description & highlights</span>
+                <h2>2️⃣ About My Business</h2>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Step 2 of 7</span>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <label class="field-label" for="field-about">Business Description <span class="req-star">*</span></label>
                 <span id="about-char-count" style="font-size: 0.74rem; color: var(--text-muted);">0 / 500</span>
             </div>
-            <textarea id="field-about" class="textarea-std" rows="5" maxlength="500" placeholder="Write about your wedding services, company background, packages and style..."></textarea>
+            <textarea id="field-about" class="textarea-std" rows="5" maxlength="500" placeholder="Share your wedding services, experience, style, and what makes your business special..."></textarea>
 
-            <label class="field-label">Business Highlights (Shown as green check pills on your listing)</label>
+            <label class="field-label">Business Highlights (Select what stands out to couples)</label>
             <div id="highlights-list-container"></div>
 
             <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-                <input type="text" id="input-custom-highlight" class="input-std" placeholder="Add custom highlight (e.g. Friendly Crew, Muslim-Owned)" style="margin-bottom: 0; flex: 1; min-width: 220px;">
-                <button type="button" class="btn-outline" id="btn-add-highlight">+ Add Custom Highlight</button>
+                <input type="text" id="input-custom-highlight" class="input-std" placeholder="Add your own highlight (e.g. Muslim-Owned, Free Tasting)" style="margin-bottom: 0; flex: 1; min-width: 220px;">
+                <button type="button" class="btn-outline" id="btn-add-highlight">+ Add Highlight</button>
             </div>
 
             <div class="step-nav-footer">
@@ -1466,11 +1518,11 @@
         <!-- STEP 3: SERVICES & PACKAGES -->
         <section class="card-box step-panel" data-step="2">
             <div class="card-title-row">
-                <h2>3️⃣ Services & Packages <span class="req-star">*</span></h2>
+                <h2>3️⃣ My Services & Packages <span class="req-star">*</span></h2>
                 <button type="button" id="btn-add-pricing" class="btn-outline">+ Add Package</button>
             </div>
             <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;">
-                At least one valid package (name + RM price) is required. Include optional detailed inclusions to show beneath the package in the app.
+                Add at least one package with a name and RM price so couples can compare your rates and request quotes.
             </p>
             <div id="pricing-list-container"></div>
 
@@ -1483,48 +1535,47 @@
         <!-- STEP 4: AVAILABILITY -->
         <section class="card-box step-panel" data-step="3">
             <div class="card-title-row">
-                <h2>4️⃣ Availability & Blocked Dates</h2>
+                <h2>4️⃣ My Availability & Blocked Dates</h2>
                 <span id="blocked-dates-count-badge" style="font-size: 0.8rem; font-weight: 700; color: var(--biz-blue);">No dates blocked</span>
             </div>
 
-            <label class="field-label" for="field-availabilityStatus">Availability Status</label>
+            <label class="field-label" for="field-availabilityStatus">Current Booking Availability</label>
             <select id="field-availabilityStatus" class="select-std" style="max-width: 320px;">
                 <option value="Available">Available</option>
                 <option value="Limited">Limited</option>
                 <option value="Fully Booked">Fully Booked</option>
             </select>
 
-            <label class="field-label">Block Unavailable Dates (Click dates on the calendar to toggle)</label>
+            <label class="field-label">Block Fully Booked Dates (Tap any date on the calendar to mark unavailable)</label>
             <div class="cal-box" id="editor-calendar"></div>
 
             <div class="step-nav-footer">
                 <button type="button" class="btn-outline btn-prev-step">← Previous</button>
-                <button type="button" class="btn-biz btn-next-step">Next: Get Quote Form →</button>
+                <button type="button" class="btn-biz btn-next-step">Next: Customer Quote Form →</button>
             </div>
         </section>
 
         <!-- STEP 5: GET QUOTE FORM -->
         <section class="card-box step-panel" data-step="4">
             <div class="card-title-row">
-                <h2>5️⃣ Get Quote Form Setup <span class="req-star">*</span></h2>
-                <button type="button" id="btn-add-quote-field" class="btn-outline">+ Add Field</button>
+                <h2>5️⃣ My Customer Quote Form <span class="req-star">*</span></h2>
+                <button type="button" id="btn-add-quote-field" class="btn-outline">+ Add Question</button>
             </div>
             <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;">
-                Configure the questionnaire form customers fill when tapping <b>Get Quote</b> on your listing. Preloaded with MajlisHub's default wedding fields.
+                Choose what details couples fill out when they tap <b>Get Quote</b> on your listing. Their answers are sent directly to your MajlisHub chat.
             </p>
 
             <div id="quote-fields-container"></div>
 
-            <!-- Inline Add/Edit Quote Field Box -->
             <div id="quote-field-editor-box" style="display: none; padding: 16px; background: #FAF8F5; border: 1px solid var(--neutral-border); border-radius: 14px; margin-top: 12px;">
-                <strong style="font-size: 0.9rem; display: block; margin-bottom: 10px;" id="quote-editor-title">Add Quote Form Field</strong>
+                <strong style="font-size: 0.9rem; display: block; margin-bottom: 10px;" id="quote-editor-title">Add Quote Form Question</strong>
                 <div class="form-row-2">
                     <div>
-                        <label class="field-label" for="qf-label">Field Label</label>
+                        <label class="field-label" for="qf-label">Question Label</label>
                         <input type="text" id="qf-label" class="input-std" placeholder="e.g. Guest pax">
                     </div>
                     <div>
-                        <label class="field-label" for="qf-type">Field Type</label>
+                        <label class="field-label" for="qf-type">Answer Type</label>
                         <select id="qf-type" class="select-std">
                             <option value="text">Text Input</option>
                             <option value="number">Number Input</option>
@@ -1534,29 +1585,29 @@
                     </div>
                 </div>
                 <div id="qf-options-wrap" style="display: none;">
-                    <label class="field-label" for="qf-options">Dropdown Options (comma separated)</label>
+                    <label class="field-label" for="qf-options">Dropdown Choices (comma separated)</label>
                     <input type="text" id="qf-options" class="input-std" placeholder="Option 1, Option 2, Option 3">
                 </div>
                 <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; margin-bottom: 12px; cursor: pointer;">
-                    <input type="checkbox" id="qf-required" style="width: 17px; height: 17px;"> Required field
+                    <input type="checkbox" id="qf-required" style="width: 17px; height: 17px;"> Required question
                 </label>
                 <div style="display: flex; gap: 8px;">
-                    <button type="button" class="btn-biz" id="btn-save-quote-field" style="padding: 8px 16px; font-size: 0.84rem;">Save Field</button>
+                    <button type="button" class="btn-biz" id="btn-save-quote-field" style="padding: 8px 16px; font-size: 0.84rem;">Save Question</button>
                     <button type="button" class="btn-outline" id="btn-cancel-quote-field">Cancel</button>
                 </div>
             </div>
 
             <div class="step-nav-footer">
                 <button type="button" class="btn-outline btn-prev-step">← Previous</button>
-                <button type="button" class="btn-biz btn-next-step">Next: Business Details →</button>
+                <button type="button" class="btn-biz btn-next-step">Next: Contact & Policies →</button>
             </div>
         </section>
 
         <!-- STEP 6: BUSINESS DETAILS -->
         <section class="card-box step-panel" data-step="5">
             <div class="card-title-row">
-                <h2>6️⃣ Business Details & Policies</h2>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Contact info, languages, payment & policies</span>
+                <h2>6️⃣ My Contact & Booking Policies</h2>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Step 6 of 7</span>
             </div>
 
             <div class="form-row-2">
@@ -1565,73 +1616,76 @@
                     <input type="text" id="field-whatsapp" class="input-std" placeholder="e.g. +60176314286">
                 </div>
                 <div>
-                    <label class="field-label" for="field-contactEmail">Email Address <span class="req-star">*</span></label>
-                    <input type="email" id="field-contactEmail" class="input-std" placeholder="e.g. hello@vendor.com">
+                    <label class="field-label" for="field-contactEmail">Business Email Address <span class="req-star">*</span></label>
+                    <input type="email" id="field-contactEmail" class="input-std" placeholder="e.g. hello@yourbusiness.com">
                 </div>
             </div>
 
             <div class="form-row-2">
                 <div>
-                    <label class="field-label" for="field-website">Website / Linktree</label>
-                    <input type="url" id="field-website" class="input-std" placeholder="https://...">
+                    <label class="field-label" for="field-website">Website / Linktree (Optional)</label>
+                    <input type="text" id="field-website" class="input-std" placeholder="https://...">
                 </div>
                 <div>
-                    <label class="field-label" for="field-instagram">Instagram / Threads Username</label>
+                    <label class="field-label" for="field-instagram">Threads Username</label>
                     <input type="text" id="field-instagram" class="input-std" placeholder="username (without @)">
                 </div>
             </div>
 
-            <label class="field-label">Languages Spoken</label>
+            <label class="field-label">Languages Your Team Speaks</label>
             <div class="chip-group" id="languages-chips-container"></div>
 
-            <label class="field-label">Payment Methods Accepted</label>
+            <label class="field-label">Accepted Payment Methods</label>
             <div class="chip-group" id="payments-chips-container"></div>
 
             <label class="field-label" for="field-policy">Booking Policies & Terms <span class="req-star">*</span></label>
-            <textarea id="field-policy" class="textarea-std" rows="4" placeholder="Cancellation policies, deposit requirements, refund rules...">Deposit is required to secure your event date. Balance must be settled before the event day.</textarea>
+            <textarea id="field-policy" class="textarea-std" rows="4" placeholder="Deposit requirements, cancellation or rescheduling rules...">Deposit is required to secure your event date. Balance must be settled before the event day.</textarea>
 
             <div class="step-nav-footer">
                 <button type="button" class="btn-outline btn-prev-step">← Previous</button>
-                <button type="button" class="btn-biz btn-next-step">Next: Portfolio →</button>
+                <button type="button" class="btn-biz btn-next-step">Next: Portfolio Photos →</button>
             </div>
         </section>
 
         <!-- STEP 7: PORTFOLIO & SHOWCASE PHOTOS -->
         <section class="card-box step-panel" data-step="6">
             <div class="card-title-row">
-                <h2>7️⃣ Portfolio & Showcase Photos <span class="req-star">*</span></h2>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Header gallery + up to 5 tagged Showcase Photos</span>
+                <h2>7️⃣ My Portfolio Showcase <span class="req-star">*</span></h2>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Step 7 of 7</span>
             </div>
 
-            <label class="field-label">Header Gallery Images (Click to toggle inclusion in top carousel)</label>
+            <label class="field-label">Top Photo Carousel (Tap photos to include or exclude)</label>
             <div id="step7-media-grid" class="media-grid"></div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; flex-wrap: wrap; gap: 8px;">
-                <label class="field-label" style="margin: 0;">Portfolio Showcase Photos (Up to 5 — each needs at least 1 tag)</label>
-                <button type="button" class="btn-outline" id="btn-auto-showcase">✨ Fill Showcase from Selected Photos</button>
+                <label class="field-label" style="margin: 0;">Portfolio Showcase Photos (Up to 5 — add at least 1 tag per photo)</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn-biz" id="btn-upload-showcase" style="padding: 8px 14px; font-size: 0.8rem;">📁 Upload Showcase Photos</button>
+                    <button type="button" class="btn-outline" id="btn-auto-showcase">✨ Use Selected Gallery Photos</button>
+                </div>
             </div>
 
-            <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
-                <input type="url" id="input-showcase-url" class="input-std" placeholder="Paste showcase photo URL..." style="margin-bottom: 0; flex: 1; min-width: 220px;">
-                <button type="button" class="btn-outline" id="btn-add-showcase-url">+ Add Showcase Photo</button>
+            <div class="upload-dropzone" id="showcase-dropzone" style="padding: 14px;">
+                <input type="file" id="showcase-file-input" accept="image/*" multiple style="display: none;">
+                <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-dark);">Drag & drop up to 5 Showcase Photos here, or use the Upload Showcase Photos button</div>
             </div>
 
             <div id="showcase-editor-list"></div>
 
             <div class="step-nav-footer">
                 <button type="button" class="btn-outline btn-prev-step">← Previous</button>
-                <button type="button" class="btn-gradient btn-next-step" style="padding: 11px 22px;">Go to Review & App Preview →</button>
+                <button type="button" class="btn-gradient btn-next-step" style="padding: 11px 22px;">Preview & Publish Listing →</button>
             </div>
         </section>
 
-        <!-- STEP 8: REVIEW, EXACT APP PREVIEW & PUBLISH -->
+        <!-- STEP 8: APP PREVIEW & ACCOUNT PUBLISH -->
         <section class="step-panel" data-step="7">
             <div class="review-split">
-                <!-- LEFT: EXACT IN-APP MOBILE PREVIEW -->
+                <!-- LEFT: IN-APP MOBILE PREVIEW -->
                 <div class="card-box" style="padding: 20px;">
                     <div class="card-title-row" style="margin-bottom: 10px;">
-                        <h2>📱 Exact MajlisHub App Preview</h2>
-                        <span style="font-size: 0.75rem; color: #059669; font-weight: 700;">Live Sync</span>
+                        <h2>📱 How Couples Will See My Listing</h2>
+                        <span style="font-size: 0.75rem; color: #059669; font-weight: 700;">App Preview</span>
                     </div>
 
                     <div class="preview-mode-switch">
@@ -1649,7 +1703,7 @@
                             <!-- DETAIL VIEW (Matches UserVendorListingViewPage) -->
                             <div class="phone-scroll" id="preview-detail-view">
                                 <div class="app-hero-wrap" id="app-hero-wrap">
-                                    <img id="app-hero-img" src="" alt="Cover" style="display: none;">
+                                    <div class="app-hero-track" id="app-hero-track"></div>
                                     <div id="app-hero-empty" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #757575; font-size: 0.85rem;">
                                         <span style="font-size: 2rem;">🖼️</span>
                                         <span>No Cover Photo Selected</span>
@@ -1669,13 +1723,12 @@
                                     <div class="app-carousel-dots" id="app-hero-dots" style="display: none;"></div>
                                 </div>
 
-                                <!-- _buildBasicInfoSection -->
                                 <div class="app-section">
                                     <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
                                         <span class="app-cat-pill" id="app-cat-pill">Category</span>
                                         <span class="app-halal-pill" id="app-halal-pill" style="display: none;">✓ Halal Certified</span>
                                     </div>
-                                    <div class="app-biz-title" id="app-biz-name">Vendor Business Name</div>
+                                    <div class="app-biz-title" id="app-biz-name">Your Business Name</div>
                                     <div style="display: flex; align-items: center; gap: 4px; font-size: 13px; margin-bottom: 10px;">
                                         <span style="color: #FFC107; font-size: 16px;">★</span>
                                         <strong style="font-size: 14px;">New</strong>
@@ -1697,19 +1750,16 @@
                                     </div>
                                 </div>
 
-                                <!-- _buildShowcaseGallerySection -->
                                 <div class="app-section" id="app-showcase-section" style="display: none;">
                                     <div class="app-section-title">Portfolio Showcase</div>
                                     <div class="app-showcase-row" id="app-showcase-row"></div>
                                 </div>
 
-                                <!-- _buildPricingSection -->
                                 <div class="app-section" id="app-pricing-section" style="display: none;">
                                     <div class="app-section-title">Pricing Packages</div>
                                     <div id="app-pricing-rows"></div>
                                 </div>
 
-                                <!-- _buildBusinessDetailsSection -->
                                 <div class="app-section">
                                     <div class="app-section-title">Business Details</div>
                                     <div class="app-detail-row" id="app-row-email" style="display: none;">
@@ -1740,14 +1790,12 @@
                                     </div>
                                 </div>
 
-                                <!-- _buildAvailabilitySection -->
                                 <div class="app-section">
                                     <div class="app-section-title" style="margin-bottom: 4px;">Availability</div>
                                     <div style="font-size: 12px; color: #757575; margin-bottom: 10px;">Check the calendar below for available dates.</div>
                                     <div class="cal-box" id="preview-calendar" style="padding: 10px;"></div>
                                 </div>
 
-                                <!-- _buildAboutSection -->
                                 <div class="app-section" style="margin-bottom: 24px;">
                                     <div class="app-section-title">About</div>
                                     <div id="app-about" style="font-size: 13.5px; line-height: 1.5; color: #212121; white-space: pre-line;">No description available.</div>
@@ -1757,7 +1805,7 @@
                                 </div>
                             </div>
 
-                            <!-- BROWSE CARD VIEW (Matches CustomerListingCard) -->
+                            <!-- BROWSE CARD VIEW -->
                             <div class="phone-scroll" id="preview-card-view" style="display: none; background: #FAFAFA;">
                                 <div class="app-browse-card">
                                     <div style="position: relative; height: 185px; background: #E5E7EB;">
@@ -1770,7 +1818,7 @@
                                             <span id="card-preview-loc" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">📍 Location</span>
                                             <span style="font-weight: 700; flex-shrink: 0;">★ New</span>
                                         </div>
-                                        <div id="card-preview-name" style="font-size: 17px; font-weight: 700; color: #4E443F; margin-bottom: 6px;">Vendor Business Name</div>
+                                        <div id="card-preview-name" style="font-size: 17px; font-weight: 700; color: #4E443F; margin-bottom: 6px;">Your Business Name</div>
                                         <div id="card-preview-sub" style="font-size: 12px; color: #7D726C; margin-bottom: 10px;">🏷️ Subcategory</div>
                                         <hr style="border: none; border-top: 1px solid #EEEEEE; margin: 10px 0;">
                                         <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1781,13 +1829,11 @@
                                 </div>
                             </div>
 
-                            <!-- Sticky Bottom Bar -->
                             <div class="app-bottom-bar" id="app-bottom-bar">
                                 <button type="button" class="app-btn-chat" id="app-btn-chat">Chat</button>
                                 <button type="button" class="app-btn-quote" id="app-btn-quote">Get Quote</button>
                             </div>
 
-                            <!-- Interactive Quote Dialog Preview -->
                             <div class="phone-modal-overlay" id="phone-quote-modal">
                                 <div class="phone-modal-card">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -1803,11 +1849,11 @@
                     </div>
                 </div>
 
-                <!-- RIGHT: COMPLETION CHECKLIST, FIRESTORE JSON & ADMIN PUBLISH -->
+                <!-- RIGHT: READINESS CHECKLIST & PUBLISH TO ACCOUNT -->
                 <div>
                     <div class="card-box">
                         <div class="card-title-row">
-                            <h2>✅ MajlisHub Listing Readiness</h2>
+                            <h2>✅ My Listing Checklist</h2>
                             <span id="review-ready-badge" style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #FEF3C7; color: #92400E;">Checking...</span>
                         </div>
                         <div id="review-checklist-rows"></div>
@@ -1815,42 +1861,45 @@
 
                     <div class="card-box">
                         <div class="card-title-row">
-                            <h2>📦 Firestore Listing Payload</h2>
-                            <div style="display: flex; gap: 8px;">
-                                <button type="button" id="btn-copy-json" class="btn-outline">📋 Copy JSON</button>
-                                <button type="button" id="btn-download-json" class="btn-outline">⬇️ Download</button>
-                            </div>
+                            <h2>🚀 Save & Publish to My MajlisHub Account</h2>
                         </div>
-                        <div class="json-box" id="json-output">{}</div>
 
-                        <div style="margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--neutral-border);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                                <strong style="font-size: 0.9rem;">🔥 Admin: Push Listing Directly to Vendor in Firestore</strong>
-                                <button type="button" id="btn-unlock-admin" class="btn-outline" style="font-size: 0.78rem;">🔒 Unlock Admin Save</button>
+                        <!-- Shown when user is NOT signed in -->
+                        <div id="publish-auth-gate">
+                            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+                                Log in or create a free MajlisHub vendor account to bind this listing to your profile. Once saved, it will appear immediately when you sign into the MajlisHub app.
+                            </p>
+                            <button type="button" class="btn-gradient" id="btn-gate-open-auth" style="width: 100%; padding: 14px;">
+                                🔐 Log In / Sign Up to Publish Listing
+                            </button>
+                        </div>
+
+                        <!-- Shown when user IS signed in -->
+                        <div id="publish-signed-in-panel" style="display: none;">
+                            <div style="padding: 12px 14px; background: #F0FDF9; border: 1px solid #A7F3D0; border-radius: 12px; margin-bottom: 14px; font-size: 0.84rem;">
+                                <div>✅ Binding listing to: <strong id="bound-account-email"></strong></div>
+                                <div id="bound-listings-summary" style="font-size: 0.78rem; color: #065F46; margin-top: 4px;">Checking existing listings...</div>
                             </div>
 
-                            <div id="admin-publish-box" style="display: none;">
-                                <label class="field-label" for="select-target-vendor">Select Registered Vendor</label>
-                                <select id="select-target-vendor" class="select-std">
-                                    <option value="">Loading vendors...</option>
-                                </select>
+                            <div id="target-listing-slot-wrap" style="display: none;">
+                                <label class="field-label" for="select-listing-slot">Save As</label>
+                                <select id="select-listing-slot" class="select-std"></select>
+                            </div>
 
-                                <div class="form-row-2">
-                                    <div>
-                                        <label class="field-label" for="select-publish-status">Listing Status</label>
-                                        <select id="select-publish-status" class="select-std">
-                                            <option value="Draft">Draft (Vendor reviews in app)</option>
-                                            <option value="Active">Active (Live immediately in app)</option>
-                                        </select>
-                                    </div>
-                                    <div style="display: flex; align-items: flex-end; padding-bottom: 14px;">
-                                        <button type="button" id="btn-publish-firestore" class="btn-gradient" style="width: 100%; justify-content: center; padding: 10px 16px; font-size: 0.88rem;">
-                                            🚀 Save to Firestore
-                                        </button>
-                                    </div>
+                            <div id="publish-progress-wrap" style="display: none; margin-bottom: 14px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">
+                                    <span id="publish-progress-label">Uploading photos...</span>
+                                    <span id="publish-progress-pct">0%</span>
                                 </div>
-                                <div id="publish-result-banner" class="status-banner"></div>
+                                <div class="progress-bar-track" style="margin-bottom: 0;">
+                                    <div class="progress-bar-fill" id="publish-progress-bar" style="width: 0%;"></div>
+                                </div>
                             </div>
+
+                            <button type="button" id="btn-publish-listing" class="btn-gradient" style="width: 100%; padding: 14px;">
+                                🚀 Publish Listing to My MajlisHub Account
+                            </button>
+                            <div id="publish-result-banner" class="status-banner"></div>
                         </div>
                     </div>
 
@@ -1862,6 +1911,50 @@
         </section>
     </main>
 
+    <!-- VENDOR LOGIN / SIGNUP MODAL -->
+    <div class="modal-backdrop" id="auth-modal">
+        <div class="modal-dialog">
+            <button type="button" id="btn-close-auth-modal" style="position: absolute; top: 14px; right: 16px; border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: #6B7280;">✕</button>
+            <div style="text-align: center; margin-bottom: 16px;">
+                <img src="assets/app_logo.png" alt="MajlisHub" style="width: 44px; height: 44px; border-radius: 12px; margin-bottom: 6px;">
+                <h2 style="font-size: 1.25rem; margin: 0;">MajlisHub Vendor Account</h2>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Use the same account when you log into the MajlisHub mobile app.</p>
+            </div>
+
+            <button type="button" class="btn-google" id="btn-google-signin">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; height: 18px;">
+                Continue with Google
+            </button>
+
+            <div class="auth-divider">OR WITH EMAIL</div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab-btn active" id="tab-signin">Log In</button>
+                <button type="button" class="auth-tab-btn" id="tab-signup">Create Account</button>
+            </div>
+
+            <form id="vendor-auth-form">
+                <div id="auth-name-wrap" style="display: none;">
+                    <label class="field-label" for="auth-name">Your Name / Business Name</label>
+                    <input type="text" id="auth-name" class="input-std" placeholder="e.g. Fa Kitchen">
+                </div>
+                <label class="field-label" for="auth-email">Email Address</label>
+                <input type="email" id="auth-email" class="input-std" placeholder="you@business.com" required>
+
+                <label class="field-label" for="auth-password">Password</label>
+                <input type="password" id="auth-password" class="input-std" placeholder="Minimum 6 characters" required minlength="6">
+
+                <div id="auth-error-banner" class="status-banner error" style="margin-top: 0; margin-bottom: 12px;"></div>
+
+                <button type="submit" class="btn-biz" id="btn-auth-submit" style="width: 100%; padding: 12px;">Log In to Vendor Account</button>
+
+                <div style="text-align: center; margin-top: 10px;">
+                    <button type="button" id="btn-forgot-password" style="border: none; background: transparent; color: var(--biz-blue); font-size: 0.8rem; font-weight: 600; cursor: pointer;">Forgot password?</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <footer>
         <div class="footer-links">
             <a href="/privacy">Privacy Policy</a>
@@ -1872,12 +1965,49 @@
     </footer>
 
     <script type="module">
-        const FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/wedmadegood/databases/(default)/documents";
-        const API_KEY = "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k";
-        const ADMIN_USER = "admin";
-        const ADMIN_PASS = "admin123";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendEmailVerification,
+            sendPasswordResetEmail,
+            signInWithPopup,
+            GoogleAuthProvider,
+            updateProfile,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            getDocs,
+            collection,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import {
+            getStorage,
+            ref as storageRef,
+            uploadBytes,
+            getDownloadURL
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
-        // Exact categories & subcategories from MajlisHub Firestore `vendor_types_detail`
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
+            authDomain: "wedmadegood.firebaseapp.com",
+            projectId: "wedmadegood",
+            storageBucket: "wedmadegood.appspot.com",
+            messagingSenderId: "557493417789",
+            appId: "1:557493417789:web:461094e671d0b355aab754"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const auth = getAuth(fbApp);
+        const db = getFirestore(fbApp);
+        const storage = getStorage(fbApp, "gs://wedmadegood.appspot.com");
+
         const DEFAULT_CATEGORIES = {
             "Venues": ["Indoor Wedding", "Outdoor Wedding"],
             "Catering": ["All", "Indian", "Air Balang", "Jagung Cup", "Mushroom soup garlic bread", "Rojak Buah"],
@@ -1897,7 +2027,6 @@
             "Wedding Planner": ["All"]
         };
 
-        // Exact Malaysian State + Town + Coordinate lookup from useful_function.dart
         const MALAYSIA_LOCATIONS = {
             "Johor": [
                 { name: "Johor Bahru", lat: 1.4927, lng: 103.7414 }, { name: "Batu Pahat", lat: 1.8494, lng: 102.9288 },
@@ -1978,29 +2107,32 @@
         const PAYMENT_OPTIONS = ["Bank Transfer", "Cash", "DuitNow", "Invoice"];
 
         const STEPS = [
-            { title: "Business Info", full: "1. Business Information" },
-            { title: "About", full: "2. About Your Business" },
-            { title: "Packages", full: "3. Services & Packages" },
-            { title: "Availability", full: "4. Availability" },
-            { title: "Quote Form", full: "5. Get Quote Form" },
-            { title: "Details", full: "6. Business Details" },
-            { title: "Portfolio", full: "7. Portfolio" },
-            { title: "App Preview", full: "8. App Preview & Publish" }
+            { title: "Business Info", full: "1. My Business Information" },
+            { title: "About", full: "2. About My Business" },
+            { title: "Packages", full: "3. My Services & Packages" },
+            { title: "Availability", full: "4. My Availability" },
+            { title: "Quote Form", full: "5. My Customer Quote Form" },
+            { title: "Details", full: "6. My Contact & Policies" },
+            { title: "Portfolio", full: "7. My Portfolio Showcase" },
+            { title: "Preview & Publish", full: "8. Preview & Publish My Listing" }
         ];
 
-        // App State
         const state = {
             currentStep: 0,
+            currentUser: null,
+            existingListings: [], // { id, businessName }
+            authMode: 'signin',   // 'signin' | 'signup'
             categoryData: { ...DEFAULT_CATEGORIES },
-            extractedImages: [], // { url, selected, label }
-            showcasePhotos: [],  // { url, thumbnailUrl, tags: [] }
+            logoFile: null,
+            extractedImages: [], // { url, file?, selected, label }
+            showcasePhotos: [],  // { url, thumbnailUrl, file?, tags: [] }
             pricing: [],         // { service, price, unit, description }
             customHighlights: [],
             selectedHighlights: [],
             selectedCuisines: [],
             selectedLanguages: ["English", "Malay"],
             selectedPayments: ["Bank Transfer", "DuitNow"],
-            blockedDates: new Set(), // YYYY-MM-DD strings
+            blockedDates: new Set(),
             editorCalMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
             previewCalMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
             previewHeroIdx: 0,
@@ -2014,9 +2146,7 @@
                 { label: "Notes", type: "text", required: false, options: [] },
                 { label: "Name", type: "text", required: true, options: [] },
                 { label: "Phone number", type: "text", required: true, options: [] }
-            ],
-            screenshots: [],
-            pendingVendors: []
+            ]
         };
 
         const escapeHtml = (str) => String(str ?? '')
@@ -2025,103 +2155,320 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
 
-        // DOM references
         const profileInput = document.getElementById('profile-url-input');
         const btnExtract = document.getElementById('btn-extract');
         const extractBtnLabel = document.getElementById('extract-btn-label');
         const statusBanner = document.getElementById('extract-status-banner');
-        const traceLogEl = document.getElementById('extract-trace-log');
         const fallbackPanel = document.getElementById('fallback-panel');
-        const sourceBadge = document.getElementById('extraction-source-badge');
-        const inputGeminiKey = document.getElementById('input-gemini-key');
-        const inputApifyToken = document.getElementById('input-apify-token');
 
-        inputGeminiKey.value = localStorage.getItem('mh_import_gemini_key') || '';
-        inputApifyToken.value = localStorage.getItem('mh_import_apify_token') || '';
-        inputGeminiKey.addEventListener('input', () => localStorage.setItem('mh_import_gemini_key', inputGeminiKey.value.trim()));
-        inputApifyToken.addEventListener('input', () => localStorage.setItem('mh_import_apify_token', inputApifyToken.value.trim()));
-
-        // Logging helpers
-        function clearTrace() {
-            traceLogEl.innerHTML = '';
-            traceLogEl.classList.add('visible');
-        }
-        function addTrace(msg, type = 'info') {
-            const line = document.createElement('div');
-            line.className = `trace-${type}`;
-            line.textContent = `[${new Date().toLocaleTimeString([], { hour12: false })}] ${msg}`;
-            traceLogEl.appendChild(line);
-            traceLogEl.scrollTop = traceLogEl.scrollHeight;
-        }
         function setStatus(msg, type = 'warning') {
             statusBanner.className = `status-banner ${type}`;
             statusBanner.innerHTML = msg;
         }
 
-        // STRICT Threads / Instagram Link Parser (only accepts Threads or Instagram links)
+        // --- IMAGE RESIZE & UPLOAD HELPERS (Browser Upload -> Firebase Storage) ---
+        async function compressImageFile(file, maxWidth = 1400, quality = 0.85) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const objUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(objUrl);
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxWidth) {
+                        h = Math.round((h * maxWidth) / w);
+                        w = maxWidth;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    canvas.toBlob(
+                        blob => resolve({ blob: blob || file, aspectRatio: h > 0 ? w / h : 1 }),
+                        'image/jpeg',
+                        quality
+                    );
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objUrl);
+                    resolve({ blob: file, aspectRatio: 1 });
+                };
+                img.src = objUrl;
+            });
+        }
+
+        async function uploadBlobToStorage(path, blob) {
+            const r = storageRef(storage, path);
+            await uploadBytes(r, blob, { contentType: blob.type || 'image/jpeg' });
+            return await getDownloadURL(r);
+        }
+
+        // --- VENDOR AUTHENTICATION & ACCOUNT BINDING ---
+        function openAuthModal(mode = 'signin') {
+            setAuthMode(mode);
+            document.getElementById('auth-error-banner').style.display = 'none';
+            const prefillEmail = document.getElementById('field-contactEmail').value.trim();
+            if (prefillEmail && !document.getElementById('auth-email').value) {
+                document.getElementById('auth-email').value = prefillEmail;
+            }
+            const prefillBiz = document.getElementById('field-businessName').value.trim();
+            if (prefillBiz && !document.getElementById('auth-name').value) {
+                document.getElementById('auth-name').value = prefillBiz;
+            }
+            document.getElementById('auth-modal').classList.add('open');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.remove('open');
+        }
+
+        function setAuthMode(mode) {
+            state.authMode = mode;
+            document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
+            document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+            document.getElementById('auth-name-wrap').style.display = mode === 'signup' ? 'block' : 'none';
+            document.getElementById('btn-auth-submit').innerText = mode === 'signup'
+                ? 'Create Vendor Account'
+                : 'Log In to Vendor Account';
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error-banner');
+            el.innerText = msg;
+            el.style.display = 'block';
+        }
+
+        async function verifyVendorRoleAndLoadListings(user, fallbackName = '') {
+            // Mirror strict role gatekeeper from main.dart
+            const vendorSnap = await getDoc(doc(db, 'vendors', user.uid));
+            if (!vendorSnap.exists()) {
+                const customerSnap = await getDoc(doc(db, 'users', user.uid));
+                if (customerSnap.exists()) {
+                    await signOut(auth);
+                    throw new Error('This account is registered as a Couple/User account. Please log in or sign up using a Vendor account.');
+                }
+                // First-time vendor account registration on web
+                await setDoc(doc(db, 'vendors', user.uid), {
+                    email: user.email || '',
+                    displayName: fallbackName || user.displayName || document.getElementById('field-businessName').value.trim() || '',
+                    role: 'business',
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                    isProfileComplete: false,
+                    status: 'Active'
+                }, { merge: true });
+            } else {
+                const vData = vendorSnap.data();
+                if (vData.isDisabled === true || vData.accountStatus === 'Deleted' || vData.accountStatus === 'Pending Deletion') {
+                    await signOut(auth);
+                    throw new Error('This vendor account has been disabled or scheduled for deletion.');
+                }
+            }
+
+            // Load vendor's existing listings (max 3 per vendor in app)
+            const listSnap = await getDocs(collection(db, 'vendors', user.uid, 'listings'));
+            state.existingListings = listSnap.docs.map(d => ({
+                id: d.id,
+                businessName: d.data().businessName || 'Untitled Listing'
+            }));
+        }
+
+        function updateAuthUI() {
+            const user = state.currentUser;
+            const bar = document.getElementById('account-bar');
+            const authBtn = document.getElementById('btn-open-auth-modal');
+            const signOutBtn = document.getElementById('btn-sign-out');
+            const gate = document.getElementById('publish-auth-gate');
+            const signedPanel = document.getElementById('publish-signed-in-panel');
+
+            if (user) {
+                bar.classList.add('signed-in');
+                document.getElementById('account-bar-icon').innerText = '✅';
+                document.getElementById('account-bar-title').innerText = `Signed in as ${user.displayName || user.email}`;
+                document.getElementById('account-bar-sub').innerText = `Bound to your MajlisHub vendor account (${user.email || 'Vendor'})`;
+                authBtn.style.display = 'none';
+                signOutBtn.style.display = 'inline-flex';
+
+                gate.style.display = 'none';
+                signedPanel.style.display = 'block';
+                document.getElementById('bound-account-email').innerText = user.email || user.uid;
+
+                const count = state.existingListings.length;
+                document.getElementById('bound-listings-summary').innerText =
+                    count === 0
+                        ? 'You have 0 listings in the app. Publishing will create your first listing!'
+                        : `You currently have ${count} of 3 listings in the app.`;
+
+                const slotWrap = document.getElementById('target-listing-slot-wrap');
+                const slotSel = document.getElementById('select-listing-slot');
+                if (count > 0) {
+                    slotWrap.style.display = 'block';
+                    let opts = '';
+                    if (count < 3) {
+                        let nextIdx = count + 1;
+                        const used = new Set(state.existingListings.map(x => x.id));
+                        while (used.has(`listing ${nextIdx}`)) nextIdx++;
+                        opts += `<option value="listing ${nextIdx}">Create New Listing (listing ${nextIdx})</option>`;
+                    }
+                    state.existingListings.forEach(l => {
+                        opts += `<option value="${escapeHtml(l.id)}">Update Existing: ${escapeHtml(l.businessName)} (${escapeHtml(l.id)})</option>`;
+                    });
+                    slotSel.innerHTML = opts;
+                } else {
+                    slotWrap.style.display = 'none';
+                }
+
+                // Auto-fill contact email if empty
+                if (!document.getElementById('field-contactEmail').value.trim() && user.email) {
+                    document.getElementById('field-contactEmail').value = user.email;
+                    refreshAll();
+                }
+            } else {
+                bar.classList.remove('signed-in');
+                document.getElementById('account-bar-icon').innerText = '👤';
+                document.getElementById('account-bar-title').innerText = 'Sign in to save my listing to the MajlisHub app';
+                document.getElementById('account-bar-sub').innerText = "I'll log in or create a free vendor account so my listing shows up when I open the app.";
+                authBtn.style.display = 'inline-flex';
+                signOutBtn.style.display = 'none';
+
+                gate.style.display = 'block';
+                signedPanel.style.display = 'none';
+            }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                try {
+                    await verifyVendorRoleAndLoadListings(user);
+                    state.currentUser = user;
+                } catch (err) {
+                    state.currentUser = null;
+                    alert(err.message);
+                }
+            } else {
+                state.currentUser = null;
+                state.existingListings = [];
+            }
+            updateAuthUI();
+        });
+
+        document.getElementById('btn-open-auth-modal').addEventListener('click', () => openAuthModal('signin'));
+        document.getElementById('btn-gate-open-auth').addEventListener('click', () => openAuthModal('signup'));
+        document.getElementById('btn-close-auth-modal').addEventListener('click', closeAuthModal);
+        document.getElementById('tab-signin').addEventListener('click', () => setAuthMode('signin'));
+        document.getElementById('tab-signup').addEventListener('click', () => setAuthMode('signup'));
+        document.getElementById('btn-sign-out').addEventListener('click', () => signOut(auth));
+
+        document.getElementById('btn-google-signin').addEventListener('click', async () => {
+            document.getElementById('auth-error-banner').style.display = 'none';
+            try {
+                const provider = new GoogleAuthProvider();
+                const cred = await signInWithPopup(auth, provider);
+                await verifyVendorRoleAndLoadListings(cred.user);
+                state.currentUser = cred.user;
+                updateAuthUI();
+                closeAuthModal();
+            } catch (err) {
+                showAuthError(err.message || 'Google sign-in failed.');
+            }
+        });
+
+        document.getElementById('vendor-auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            document.getElementById('auth-error-banner').style.display = 'none';
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim();
+            const submitBtn = document.getElementById('btn-auth-submit');
+            submitBtn.disabled = true;
+
+            try {
+                if (state.authMode === 'signup') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (name) await updateProfile(cred.user, { displayName: name });
+                    try { await sendEmailVerification(cred.user); } catch (_) {}
+                    await verifyVendorRoleAndLoadListings(cred.user, name);
+                    state.currentUser = cred.user;
+                    updateAuthUI();
+                    closeAuthModal();
+                    alert('✅ Vendor account created! We also sent a verification email so you can log into the MajlisHub mobile app anytime.');
+                } else {
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    await verifyVendorRoleAndLoadListings(cred.user);
+                    state.currentUser = cred.user;
+                    updateAuthUI();
+                    closeAuthModal();
+                }
+            } catch (err) {
+                let msg = err.message || 'Authentication failed.';
+                if (err.code === 'auth/email-already-in-use') msg = 'An account with this email already exists. Switch to Log In instead.';
+                else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') msg = 'Invalid email or password.';
+                else if (err.code === 'auth/weak-password') msg = 'Password must be at least 6 characters.';
+                showAuthError(msg);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('btn-forgot-password').addEventListener('click', async () => {
+            const email = document.getElementById('auth-email').value.trim();
+            if (!email) { showAuthError('Enter your email address above first to reset your password.'); return; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                alert('Password reset email sent! Check your inbox.');
+            } catch (err) {
+                showAuthError(err.message);
+            }
+        });
+
+        // --- STRICT THREADS LINK PARSER (THREADS ONLY) ---
         function parseSocialLinkOnly(raw) {
             const input = (raw || '').trim();
-            if (!input) return { valid: false, error: 'Please paste a Threads or Instagram profile link.' };
+            if (!input) return { valid: false, error: 'Please paste my Threads profile link.' };
 
             const normalized = /^https?:\/\//i.test(input) ? input : `https://${input}`;
             let urlObj;
             try {
                 urlObj = new URL(normalized);
             } catch (_) {
-                return { valid: false, error: 'Invalid URL. Only Threads (threads.com) or Instagram (instagram.com) links are supported.' };
+                return { valid: false, error: 'Please enter a valid Threads profile link (threads.com or threads.net).' };
             }
 
             const host = urlObj.hostname.toLowerCase().replace(/^www\./, '');
-            let platform = '';
-            if (host === 'threads.com' || host === 'threads.net') platform = 'threads';
-            else if (host === 'instagram.com' || host === 'instagr.am') platform = 'instagram';
-            else {
-                return { valid: false, error: 'Unsupported link. Only Threads (threads.com / threads.net) or Instagram (instagram.com) profile links are allowed.' };
+            if (host !== 'threads.com' && host !== 'threads.net') {
+                return { valid: false, error: 'Only Threads profile links (threads.com or threads.net) are supported.' };
             }
 
             const parts = urlObj.pathname.split('/').filter(Boolean);
             if (parts.length === 0) {
-                return { valid: false, error: 'Please include the profile username in the link (e.g. https://www.threads.com/@username).' };
+                return { valid: false, error: 'Please include the Threads username in the link (e.g. threads.com/@username).' };
             }
 
-            let handle = '';
-            if (platform === 'threads') {
-                const atSeg = parts.find(p => p.startsWith('@'));
-                handle = (atSeg || parts[0]).replace(/^@/, '');
-            } else {
-                const first = parts[0].toLowerCase();
-                if (['p', 'reel', 'reels', 'stories', 'explore', 'accounts', 'direct', 'tv'].includes(first)) {
-                    return { valid: false, error: 'Please paste a profile link (e.g. https://www.instagram.com/username/), not a post/reel URL.' };
-                }
-                handle = parts[0].replace(/^@/, '');
-            }
+            const atSeg = parts.find(p => p.startsWith('@'));
+            const handle = (atSeg || parts[0]).replace(/^@/, '');
 
             if (!handle || !/^[a-zA-Z0-9._]+$/.test(handle)) {
-                return { valid: false, error: 'Could not detect a valid Threads or Instagram username from that link.' };
+                return { valid: false, error: 'Could not read a valid Threads username from that link.' };
             }
 
-            return { valid: true, platform, handle, url: normalized };
+            return { valid: true, platform: 'threads', handle, url: normalized };
         }
 
-        // Load live categories from Firestore `vendor_types_detail`
+        // --- LOAD CATEGORIES FROM FIRESTORE ---
         async function fetchCategoriesFromFirestore() {
             try {
-                const res = await fetch(`${FIRESTORE_BASE}/vendor_types_detail?key=${API_KEY}`);
-                if (!res.ok) return;
-                const data = await res.json();
-                if (!Array.isArray(data.documents) || data.documents.length === 0) return;
-
-                const docsSorted = data.documents.slice().sort((a, b) => {
-                    const ao = parseInt(a.fields?.order?.integerValue ?? '999', 10);
-                    const bo = parseInt(b.fields?.order?.integerValue ?? '999', 10);
+                const snap = await getDocs(collection(db, 'vendor_types_detail'));
+                if (snap.empty) return;
+                const docsSorted = snap.docs.slice().sort((a, b) => {
+                    const ao = Number(a.data().order ?? 999);
+                    const bo = Number(b.data().order ?? 999);
                     return ao - bo;
                 });
-
                 const map = {};
-                docsSorted.forEach(doc => {
-                    const id = doc.name.split('/').pop();
-                    const vals = doc.fields?.details?.arrayValue?.values || [];
-                    map[id] = vals.map(v => v.stringValue).filter(Boolean);
+                docsSorted.forEach(d => {
+                    const details = d.data().details;
+                    if (Array.isArray(details)) map[d.id] = details.map(String);
                 });
                 if (Object.keys(map).length > 0) {
                     const prevCat = document.getElementById('field-category').value;
@@ -2129,9 +2476,7 @@
                     state.categoryData = map;
                     populateCategoryDropdown(prevCat, prevSub);
                 }
-            } catch (_) {
-                // Keep DEFAULT_CATEGORIES fallback
-            }
+            } catch (_) {}
         }
 
         function populateCategoryDropdown(selectedCat = '', selectedSub = '') {
@@ -2140,11 +2485,9 @@
             catSel.innerHTML = `<option value="">-- Select Main Category --</option>` +
                 cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
-            if (selectedCat && state.categoryData[selectedCat]) {
-                catSel.value = selectedCat;
-            } else if (!catSel.value && cats.includes('Catering')) {
-                catSel.value = 'Catering';
-            }
+            if (selectedCat && state.categoryData[selectedCat]) catSel.value = selectedCat;
+            else if (!catSel.value && cats.includes('Catering')) catSel.value = 'Catering';
+
             populateSubCategoryDropdown(selectedSub);
             toggleCateringBox();
         }
@@ -2229,41 +2572,41 @@
             return null;
         }
 
-        // Section validation matching vendor_add_listing_page.dart `_validateSectionSilent`
+        // --- SECTION VALIDATION ---
         function isSectionComplete(idx) {
-            const selectedGallery = getSelectedGalleryUrls();
+            const selectedGallery = getSelectedGalleryItems();
             const cat = document.getElementById('field-category').value;
             const sub = document.getElementById('field-subCategory').value;
             const otherSub = document.getElementById('field-otherSubCat').value.trim();
 
             switch (idx) {
-                case 0: // Business Information
+                case 0:
                     if (selectedGallery.length === 0) return false;
                     if (!document.getElementById('field-businessName').value.trim()) return false;
                     if (!cat || !sub) return false;
                     if (sub === 'Other' && !otherSub) return false;
                     if (!document.getElementById('field-location').value.trim()) return false;
                     return true;
-                case 1: // About Your Business
+                case 1:
                     return Boolean(document.getElementById('field-about').value.trim());
-                case 2: // Services & Packages
+                case 2:
                     if (state.pricing.length === 0) return false;
                     return state.pricing.every(p => {
                         const s = (p.service || '').trim().toUpperCase();
                         const pr = (p.price || '').trim().toUpperCase();
                         return s && pr && s !== 'XX' && pr !== 'XX';
                     });
-                case 3: // Availability
+                case 3:
                     return true;
-                case 4: // Quote Form
+                case 4:
                     return state.quoteFormFields.length > 0;
-                case 5: // Business Details
+                case 5:
                     return Boolean(
                         document.getElementById('field-whatsapp').value.trim() &&
                         document.getElementById('field-contactEmail').value.trim() &&
                         document.getElementById('field-policy').value.trim()
                     );
-                case 6: // Portfolio
+                case 6:
                     if (selectedGallery.length === 0) return false;
                     return state.showcasePhotos.every(sp => Array.isArray(sp.tags) && sp.tags.length > 0);
                 default:
@@ -2273,7 +2616,7 @@
 
         function getMissingForSection(idx) {
             const missing = [];
-            const selectedGallery = getSelectedGalleryUrls();
+            const selectedGallery = getSelectedGalleryItems();
             const cat = document.getElementById('field-category').value;
             const sub = document.getElementById('field-subCategory').value;
             const otherSub = document.getElementById('field-otherSubCat').value.trim();
@@ -2288,15 +2631,15 @@
                 if (!document.getElementById('field-about').value.trim()) missing.push('Business Description');
             } else if (idx === 2) {
                 if (state.pricing.length === 0) missing.push('At least 1 Package');
-                else if (!isSectionComplete(2)) missing.push('Valid Package Name & RM Price');
+                else if (!isSectionComplete(2)) missing.push('Package Name & RM Price');
             } else if (idx === 4) {
-                if (state.quoteFormFields.length === 0) missing.push('At least 1 Quote Form Field');
+                if (state.quoteFormFields.length === 0) missing.push('At least 1 Quote Question');
             } else if (idx === 5) {
                 if (!document.getElementById('field-whatsapp').value.trim()) missing.push('WhatsApp Number');
-                if (!document.getElementById('field-contactEmail').value.trim()) missing.push('Contact Email');
+                if (!document.getElementById('field-contactEmail').value.trim()) missing.push('Business Email');
                 if (!document.getElementById('field-policy').value.trim()) missing.push('Booking Policies');
             } else if (idx === 6) {
-                if (selectedGallery.length === 0) missing.push('Header Gallery Photo');
+                if (selectedGallery.length === 0) missing.push('Cover / Gallery Photo');
                 state.showcasePhotos.forEach((sp, i) => {
                     if (!sp.tags || sp.tags.length === 0) missing.push(`Tag for Showcase Photo #${i + 1}`);
                 });
@@ -2342,7 +2685,6 @@
             });
         }
 
-        // Render Chips (Cuisines, Languages, Payments)
         function renderChipsGroup(containerId, options, selectedArr, onToggle) {
             const el = document.getElementById(containerId);
             el.innerHTML = options.map(opt => {
@@ -2364,7 +2706,6 @@
             else arr.push(val);
         }
 
-        // Highlights Renderer
         function renderHighlightsEditor() {
             const all = [...state.customHighlights, ...PRESET_HIGHLIGHTS];
             const container = document.getElementById('highlights-list-container');
@@ -2404,7 +2745,6 @@
             });
         }
 
-        // Pricing Renderer
         function renderPricingEditor() {
             const container = document.getElementById('pricing-list-container');
             if (state.pricing.length === 0) {
@@ -2419,7 +2759,7 @@
                         <input type="text" class="input-std pkg-unit" value="${escapeHtml(p.unit || 'event')}" placeholder="Unit (event/pax)" style="margin-bottom: 0;">
                         <button type="button" class="btn-outline btn-del-pkg" style="color: #E53935; padding: 8px 12px;">✕</button>
                     </div>
-                    <textarea class="textarea-std pkg-desc" rows="2" placeholder="Detailed description / inclusions (optional)" style="margin-bottom: 0; font-size: 0.82rem;">${escapeHtml(p.description || '')}</textarea>
+                    <textarea class="textarea-std pkg-desc" rows="2" placeholder="What's included in this package? (optional)" style="margin-bottom: 0; font-size: 0.82rem;">${escapeHtml(p.description || '')}</textarea>
                 </div>
             `).join('');
 
@@ -2437,22 +2777,19 @@
             });
         }
 
-        // Calendar Renderer (shared between Step 4 Editor and Step 8 Read-Only Preview)
         function renderCalendar(containerId, monthDate, isReadOnly) {
             const el = document.getElementById(containerId);
             const year = monthDate.getFullYear();
             const month = monthDate.getMonth();
             const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
             const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const firstWeekday = new Date(year, month, 1).getDay(); // 0 = Sun
+            const firstWeekday = new Date(year, month, 1).getDay();
 
             const today = new Date();
             const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
             let daysHtml = '';
-            for (let i = 0; i < firstWeekday; i++) {
-                daysHtml += `<div class="cal-day empty"></div>`;
-            }
+            for (let i = 0; i < firstWeekday; i++) daysHtml += `<div class="cal-day empty"></div>`;
             for (let d = 1; d <= daysInMonth; d++) {
                 const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 const isBlocked = state.blockedDates.has(key);
@@ -2500,11 +2837,10 @@
             }
         }
 
-        // Quote Form Fields Renderer
         function renderQuoteFieldsEditor() {
             const container = document.getElementById('quote-fields-container');
             if (state.quoteFormFields.length === 0) {
-                container.innerHTML = `<div style="padding: 16px; background: #FAF8F5; border-radius: 12px; color: var(--text-muted); font-size: 0.84rem; text-align: center;">No quote form fields configured.</div>`;
+                container.innerHTML = `<div style="padding: 16px; background: #FAF8F5; border-radius: 12px; color: var(--text-muted); font-size: 0.84rem; text-align: center;">No questions configured yet.</div>`;
                 return;
             }
             container.innerHTML = state.quoteFormFields.map((f, idx) => {
@@ -2556,9 +2892,8 @@
 
         function openQuoteFieldModal(idx = null) {
             state.editingQuoteIdx = idx;
-            const box = document.getElementById('quote-field-editor-box');
-            box.style.display = 'block';
-            document.getElementById('quote-editor-title').innerText = idx === null ? 'Add Quote Form Field' : 'Edit Quote Form Field';
+            document.getElementById('quote-field-editor-box').style.display = 'block';
+            document.getElementById('quote-editor-title').innerText = idx === null ? 'Add Quote Form Question' : 'Edit Quote Form Question';
             const f = idx === null ? { label: '', type: 'text', required: false, options: [] } : state.quoteFormFields[idx];
             document.getElementById('qf-label').value = f.label || '';
             document.getElementById('qf-type').value = f.type || 'text';
@@ -2567,12 +2902,65 @@
             document.getElementById('qf-options-wrap').style.display = f.type === 'dropdown' ? 'block' : 'none';
         }
 
-        // Media Grid (Step 1 & Step 7 share state.extractedImages)
+        // --- MEDIA & BROWSER IMAGE UPLOAD ---
+        function renderLogoPreview() {
+            const box = document.getElementById('logo-preview-box');
+            const url = document.getElementById('field-logoUrl').value.trim();
+            const clearBtn = document.getElementById('btn-clear-logo');
+            if (url) {
+                box.innerHTML = `<img src="${escapeHtml(url)}" referrerpolicy="no-referrer" alt="Logo" onerror="this.parentElement.innerHTML='🏪'">`;
+                clearBtn.style.display = 'inline-flex';
+            } else {
+                box.innerHTML = '🏪';
+                clearBtn.style.display = 'none';
+            }
+        }
+
+        async function handleGalleryFilesUpload(fileList) {
+            const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+            for (const f of files) {
+                const { blob } = await compressImageFile(f, 1400, 0.85);
+                const previewUrl = URL.createObjectURL(blob);
+                state.extractedImages.push({
+                    url: previewUrl,
+                    file: blob,
+                    selected: true,
+                    label: 'Uploaded'
+                });
+            }
+            renderMediaGrids();
+            refreshAll();
+        }
+
+        async function handleShowcaseFilesUpload(fileList) {
+            const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+            const cat = document.getElementById('field-category').value || 'Wedding';
+            for (const f of files) {
+                if (state.showcasePhotos.length >= 5) {
+                    alert('You can add up to 5 Showcase Photos.');
+                    break;
+                }
+                const { blob, aspectRatio } = await compressImageFile(f, 1400, 0.85);
+                const { blob: thumbBlob } = await compressImageFile(f, 400, 0.75);
+                const previewUrl = URL.createObjectURL(blob);
+                state.showcasePhotos.push({
+                    url: previewUrl,
+                    thumbnailUrl: previewUrl,
+                    file: blob,
+                    thumbFile: thumbBlob,
+                    aspectRatio,
+                    tags: [cat]
+                });
+            }
+            renderShowcaseEditor();
+            refreshAll();
+        }
+
         function renderMediaGrids() {
             ['step1-media-grid', 'step7-media-grid'].forEach(gridId => {
                 const grid = document.getElementById(gridId);
                 if (state.extractedImages.length === 0) {
-                    grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Extracted photos or manually added photo URLs will appear here.</div>`;
+                    grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Upload photos using the button above or import from my Threads profile.</div>`;
                     return;
                 }
                 let coverMarked = false;
@@ -2583,7 +2971,7 @@
                         coverMarked = true;
                     }
                     return `
-                        <div class="media-thumb ${img.selected ? 'selected' : ''}" data-idx="${i}" title="Click to toggle selection">
+                        <div class="media-thumb ${img.selected ? 'selected' : ''}" data-idx="${i}" title="Tap to select or unselect">
                             <img src="${escapeHtml(img.url)}" referrerpolicy="no-referrer" alt="${escapeHtml(img.label)}" onerror="this.style.opacity='0.25'">
                             <span class="media-tag">${escapeHtml(badge)}</span>
                         </div>
@@ -2601,18 +2989,17 @@
             });
         }
 
-        function getSelectedGalleryUrls() {
-            const nonLogo = state.extractedImages.filter(i => i.selected && i.label !== 'Logo').map(i => i.url);
+        function getSelectedGalleryItems() {
+            const nonLogo = state.extractedImages.filter(i => i.selected && i.label !== 'Logo');
             if (nonLogo.length > 0) return nonLogo;
             const logoUrl = document.getElementById('field-logoUrl').value.trim();
-            return logoUrl ? [logoUrl] : [];
+            return logoUrl ? [{ url: logoUrl, file: state.logoFile }] : [];
         }
 
-        // Showcase Photos Editor
         function renderShowcaseEditor() {
             const container = document.getElementById('showcase-editor-list');
             if (state.showcasePhotos.length === 0) {
-                container.innerHTML = `<div style="padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">No showcase photos yet. Click <b>Fill Showcase from Selected Photos</b> or add a URL above.</div>`;
+                container.innerHTML = `<div style="padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">No showcase photos yet. Upload photos above or click <b>Use Selected Gallery Photos</b>.</div>`;
                 return;
             }
             container.innerHTML = state.showcasePhotos.map((sp, idx) => `
@@ -2626,7 +3013,7 @@
                         </div>
                         <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                             ${(sp.tags || []).length === 0
-                                ? `<span style="font-size: 0.74rem; color: #DC2626; font-weight: 600;">⚠️ At least 1 tag required</span>`
+                                ? `<span style="font-size: 0.74rem; color: #DC2626; font-weight: 600;">⚠️ Add at least 1 tag for this photo</span>`
                                 : sp.tags.map((t, ti) => `<span class="filter-chip selected" style="padding: 3px 10px; font-size: 0.76rem;">#${escapeHtml(t)} <button type="button" class="sc-del-tag" data-ti="${ti}" style="border: none; background: transparent; cursor: pointer; font-weight: 700; color: #1565C0;">×</button></span>`).join('')
                             }
                         </div>
@@ -2663,11 +3050,10 @@
             });
         }
 
-        // Build complete Firestore Listing Document matching vendor_add_listing_page.dart & user_listing_detail_screen.dart
-        function buildListingObject() {
+        function buildListingObject(resolvedImageUrls = null, resolvedShowcase = null, resolvedLogoUrl = null) {
             const isActive = document.getElementById('field-isActive').checked;
             const businessName = document.getElementById('field-businessName').value.trim();
-            const logoUrl = document.getElementById('field-logoUrl').value.trim() || null;
+            const logoUrl = resolvedLogoUrl !== null ? resolvedLogoUrl : (document.getElementById('field-logoUrl').value.trim() || null);
             const category = document.getElementById('field-category').value;
             const subRaw = document.getElementById('field-subCategory').value;
             const subCategory = subRaw === 'Other' ? document.getElementById('field-otherSubCat').value.trim() : subRaw;
@@ -2680,12 +3066,17 @@
             const website = document.getElementById('field-website').value.trim();
             const instagram = document.getElementById('field-instagram').value.trim().replace(/^@/, '');
             const availabilityStatus = document.getElementById('field-availabilityStatus').value;
-            const isHalal = category.toLowerCase() === 'catering' ? document.getElementById('field-isHalal').checked : document.getElementById('field-isHalal').checked;
-            const imageUrls = getSelectedGalleryUrls();
+            const isHalal = document.getElementById('field-isHalal').checked;
+            const imageUrls = resolvedImageUrls || getSelectedGalleryItems().map(i => i.url);
+            const showcasePhotos = resolvedShowcase || state.showcasePhotos.map(sp => ({
+                url: sp.url,
+                thumbnailUrl: sp.thumbnailUrl || sp.url,
+                aspectRatio: sp.aspectRatio || 1,
+                tags: sp.tags || []
+            }));
             const completedSections = [0, 1, 2, 3, 4, 5, 6].map(i => isSectionComplete(i));
 
             return {
-                id: "listing 1",
                 businessName,
                 category,
                 subCategory,
@@ -2696,11 +3087,7 @@
                 cuisines: [...state.selectedCuisines],
                 logoUrl,
                 ImageUrl: imageUrls,
-                showcasePhotos: state.showcasePhotos.map(sp => ({
-                    url: sp.url,
-                    thumbnailUrl: sp.thumbnailUrl || sp.url,
-                    tags: sp.tags || []
-                })),
+                showcasePhotos,
                 about,
                 highlights: [...state.selectedHighlights],
                 offers: state.selectedHighlights.map(text => ({
@@ -2728,27 +3115,33 @@
             };
         }
 
-        // Sync Step 8 Exact App Preview, Readiness Checklist, and JSON Output
         function refreshAll() {
             renderStepper();
+            renderLogoPreview();
             const obj = buildListingObject();
 
-            // 1. Update App Detail View
+            // 1. Update App Detail Preview (Swipeable Photo Carousel)
             const imgs = obj.ImageUrl || [];
             if (state.previewHeroIdx >= imgs.length) state.previewHeroIdx = 0;
 
-            const heroImg = document.getElementById('app-hero-img');
+            const heroTrack = document.getElementById('app-hero-track');
             const heroEmpty = document.getElementById('app-hero-empty');
             const prevBtn = document.getElementById('app-hero-prev');
             const nextBtn = document.getElementById('app-hero-next');
             const dotsEl = document.getElementById('app-hero-dots');
 
             if (imgs.length > 0) {
-                heroImg.src = imgs[state.previewHeroIdx];
-                heroImg.style.display = 'block';
+                heroTrack.style.display = 'flex';
                 heroEmpty.style.display = 'none';
+                heroTrack.innerHTML = imgs.map((u, i) => `
+                    <div class="app-hero-slide">
+                        <img src="${escapeHtml(u)}" referrerpolicy="no-referrer" alt="Photo ${i + 1}" draggable="false">
+                    </div>
+                `).join('');
+                heroTrack.scrollLeft = state.previewHeroIdx * heroTrack.clientWidth;
             } else {
-                heroImg.style.display = 'none';
+                heroTrack.style.display = 'none';
+                heroTrack.innerHTML = '';
                 heroEmpty.style.display = 'flex';
             }
 
@@ -2756,7 +3149,10 @@
                 prevBtn.style.display = 'block';
                 nextBtn.style.display = 'block';
                 dotsEl.style.display = 'flex';
-                dotsEl.innerHTML = imgs.map((_, i) => `<span class="app-carousel-dot ${i === state.previewHeroIdx ? 'active' : ''}"></span>`).join('');
+                dotsEl.innerHTML = imgs.map((_, i) => `<span class="app-carousel-dot ${i === state.previewHeroIdx ? 'active' : ''}" data-idx="${i}" style="cursor: pointer;"></span>`).join('');
+                dotsEl.querySelectorAll('.app-carousel-dot').forEach(dot => {
+                    dot.addEventListener('click', () => scrollPreviewHeroTo(parseInt(dot.dataset.idx, 10)));
+                });
             } else {
                 prevBtn.style.display = 'none';
                 nextBtn.style.display = 'none';
@@ -2768,10 +3164,9 @@
                 : 'Category';
             document.getElementById('app-cat-pill').innerText = catText;
             document.getElementById('app-halal-pill').style.display = obj.isHalal ? 'inline-flex' : 'none';
-            document.getElementById('app-biz-name').innerText = obj.businessName || 'Vendor Business Name';
+            document.getElementById('app-biz-name').innerText = obj.businessName || 'Your Business Name';
             document.getElementById('app-location').innerText = obj.location || 'No Location';
 
-            // Highlights
             const hlBlock = document.getElementById('app-highlights-block');
             const hlChips = document.getElementById('app-highlights-chips');
             if (obj.highlights.length > 0) {
@@ -2781,7 +3176,6 @@
                 hlBlock.style.display = 'none';
             }
 
-            // Cuisines
             const cuBlock = document.getElementById('app-cuisines-block');
             const cuChips = document.getElementById('app-cuisines-chips');
             if (obj.cuisines.length > 0) {
@@ -2791,7 +3185,6 @@
                 cuBlock.style.display = 'none';
             }
 
-            // Showcase Gallery
             const scSec = document.getElementById('app-showcase-section');
             const scRow = document.getElementById('app-showcase-row');
             if (obj.showcasePhotos.length > 0) {
@@ -2806,7 +3199,6 @@
                 scSec.style.display = 'none';
             }
 
-            // Pricing Packages
             const prSec = document.getElementById('app-pricing-section');
             const prRows = document.getElementById('app-pricing-rows');
             if (obj.pricing.length > 0) {
@@ -2830,7 +3222,6 @@
                 prSec.style.display = 'none';
             }
 
-            // Business Details
             const setRow = (rowId, textId, val, prefix = '') => {
                 const r = document.getElementById(rowId);
                 if (val && val.length > 0) {
@@ -2846,14 +3237,12 @@
             setRow('app-row-languages', 'app-languages', obj.languages.join(', '));
             setRow('app-row-payments', 'app-payments', obj.paymentMethods.join(', '));
 
-            // Availability Calendar (read-only)
             renderCalendar('preview-calendar', state.previewCalMonth, true);
 
-            // About & Policy
             document.getElementById('app-about').innerText = obj.about || 'No description available.';
             document.getElementById('app-policy').innerText = obj.policy || 'No specific policies mentioned.';
 
-            // 2. Update Browse Card View
+            // 2. Browse Card View
             const cardImg = document.getElementById('card-preview-img');
             const cardEmpty = document.getElementById('card-preview-empty');
             if (imgs.length > 0) {
@@ -2865,13 +3254,13 @@
                 cardEmpty.style.display = 'flex';
             }
             document.getElementById('card-preview-loc').innerText = `📍 ${obj.location || 'No Location'}`;
-            document.getElementById('card-preview-name').innerText = obj.businessName || 'Untitled Business';
+            document.getElementById('card-preview-name').innerText = obj.businessName || 'Your Business Name';
             document.getElementById('card-preview-sub').innerText = `🏷️ ${obj.subCategory || obj.category || 'Category'}`;
             document.getElementById('card-preview-price').innerText = obj.pricing.length > 0
                 ? `From RM ${obj.pricing[0].price} ${obj.pricing[0].unit || ''}`.trim()
                 : 'Price not set';
 
-            // 3. Review Readiness Checklist
+            // 3. Checklist Rows
             const checklistRows = document.getElementById('review-checklist-rows');
             let readyCount = 0;
             checklistRows.innerHTML = STEPS.slice(0, 7).map((s, idx) => {
@@ -2883,7 +3272,7 @@
                         <div>
                             <span style="margin-right: 8px;">${ok ? '✅' : '⚪'}</span>
                             <strong style="color: ${ok ? '#111' : '#6B7280'};">${s.full}</strong>
-                            ${!ok && missing.length ? `<div style="font-size: 0.74rem; color: #DC2626; margin-left: 26px;">Missing: ${escapeHtml(missing.join(', '))}</div>` : ''}
+                            ${!ok && missing.length ? `<div style="font-size: 0.74rem; color: #DC2626; margin-left: 26px;">Needs: ${escapeHtml(missing.join(', '))}</div>` : ''}
                         </div>
                         <button type="button" class="btn-outline jump-to-step" data-step="${idx}" style="padding: 4px 10px; font-size: 0.74rem;">${ok ? 'Edit' : 'Complete'}</button>
                     </div>
@@ -2900,16 +3289,13 @@
                 readyBadge.style.background = '#DCFCE7';
                 readyBadge.style.color = '#15803D';
             } else {
-                readyBadge.innerText = `${readyCount}/7 Sections Complete`;
+                readyBadge.innerText = `${readyCount}/7 Steps Complete`;
                 readyBadge.style.background = '#FEF3C7';
                 readyBadge.style.color = '#92400E';
             }
-
-            // 4. JSON Output
-            document.getElementById('json-output').innerText = JSON.stringify(obj, null, 2);
         }
 
-        // --- EXTRACTION ENGINE (Threads & Instagram Links Only) ---
+        // --- EXTRACTION ENGINE ---
         function unwrapMetaRedirectUrl(url) {
             try {
                 if (/l\.(threads|instagram)\.com/i.test(url)) {
@@ -2923,7 +3309,7 @@
 
         async function fetchViaJina(targetUrl) {
             const res = await fetch(`https://r.jina.ai/${targetUrl}`, { headers: { 'Accept': 'application/json' } });
-            if (!res.ok) throw new Error(`Jina HTTP ${res.status}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json();
             return json.data || json;
         }
@@ -2931,21 +3317,8 @@
         async function fetchViaMicrolink(targetUrl) {
             const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(targetUrl)}`);
             const json = await res.json();
-            if (json.status !== 'success') throw new Error(json.code || json.message || 'Microlink failed');
+            if (json.status !== 'success') throw new Error(json.message || 'Lookup failed');
             return json.data;
-        }
-
-        async function fetchViaApifyInstagram(handle, token) {
-            const endpoint = `https://api.apify.com/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items?token=${encodeURIComponent(token)}`;
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ usernames: [handle] })
-            });
-            if (!res.ok) throw new Error(`Apify HTTP ${res.status}`);
-            const items = await res.json();
-            if (!Array.isArray(items) || items.length === 0) throw new Error('Apify returned no profile data');
-            return items[0];
         }
 
         function parseThreadsJinaData(data, handle) {
@@ -2955,7 +3328,7 @@
             const finalUrl = data.finalUrl || data.url || '';
 
             if (/login/i.test(finalUrl) || /Threads\s*[•·]\s*Log in/i.test(title)) {
-                return { found: false, reason: 'Threads redirected to login (handle may not have a Threads account).' };
+                return { found: false };
             }
 
             let displayName = handle;
@@ -3005,15 +3378,13 @@
 
             return {
                 found: true,
-                source: 'Threads (Live via Jina Reader)',
                 handle,
                 displayName,
                 bio,
                 logoUrl,
                 postImages,
                 externalLinks,
-                postsText,
-                rawCombined: `${displayName}\n${bio}\n${externalLinks.join('\n')}\n${postsText}`
+                postsText
             };
         }
 
@@ -3021,7 +3392,6 @@
             const combined = `${displayName}\n${rawText}\n${externalLinks.join(' ')}`;
             const lower = combined.toLowerCase();
 
-            // 1. WhatsApp
             let whatsapp = '';
             const waLink = externalLinks.find(l => /wa\.me|wasap\.my|whatsapp\.com/i.test(l)) ||
                 (combined.match(/(?:https?:\/\/)?(?:www\.)?(?:wa\.me|wasap\.my)\/[^\s)]+/i) || [])[0];
@@ -3034,21 +3404,16 @@
                 if (phoneMatch) whatsapp = phoneMatch[0].replace(/[\s-]/g, '');
             }
 
-            // 2. Email
             const emailMatch = combined.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
             const contactEmail = emailMatch ? emailMatch[0] : '';
-
-            // 3. Website
             const website = externalLinks.find(l => !/wa\.me|wasap\.my|whatsapp\.com|threads\.com|threads\.net|instagram\.com/i.test(l)) || '';
 
-            // 4. Location
             let location = '';
             const pinMatch = combined.match(/📍\s*([^\n(]+)/);
             if (pinMatch) location = pinMatch[1].trim();
             const matchedLoc = matchLocationInMalaysianMap(combined);
             if (matchedLoc) location = matchedLoc.display;
 
-            // 5. Category & SubCategory (mapped to exact Firestore vendor_types_detail)
             const categoryRules = [
                 { cat: 'Photobooth', sub: 'Photobooth', words: ['photobooth', 'photo booth', '360 booth', 'polaroid', 'instax', 'mirror booth', 'magazine booth'] },
                 { cat: 'Door Gifts', sub: 'Wedding', words: ['doorgift', 'door gift', 'cenderahati', 'goodies', 'bahulu', 'yasin', 'tasbih', 'honey jar'] },
@@ -3124,7 +3489,7 @@
                 .slice(0, 500);
 
             return {
-                businessName: displayName || handle || 'Vendor Business',
+                businessName: displayName || handle || 'Your Business',
                 instagram: handle,
                 category,
                 subCategory,
@@ -3140,52 +3505,10 @@
             };
         }
 
-        async function enhanceWithGemini(apiKey, rawText, screenshots = []) {
-            const catList = Object.keys(state.categoryData).join(', ');
-            const promptText = `You are a Malaysian wedding vendor listing assistant for MajlisHub.
-Extract structured vendor details from the provided Threads/Instagram profile text and/or screenshots into strict JSON.
-Return ONLY valid JSON matching this schema:
-{
-  "businessName": "string",
-  "category": "exact match from: ${catList}",
-  "subCategory": "matching subcategory string",
-  "location": "Town, State in Malaysia e.g. Shah Alam, Selangor",
-  "whatsapp": "phone number e.g. +60176314286",
-  "contactEmail": "email if present else empty string",
-  "website": "non-whatsapp url if present else empty string",
-  "isHalal": true or false,
-  "cuisines": ["any of: Malay, Chinese, Indian, Western, Thai, Arabic, Fusion"],
-  "highlights": ["short selling points e.g. Custom Packages, Live Cooking"],
-  "about": "clean engaging business description under 500 chars",
-  "pricing": [
-    { "service": "package name", "price": "numeric string e.g. 900", "unit": "event or pax or pcs or hour", "description": "optional short inclusions" }
-  ]
-}
-
-RAW PROFILE TEXT:
-${rawText || '(See attached screenshots)'}`;
-
-            const parts = [{ text: promptText }];
-            screenshots.forEach(s => {
-                parts.push({ inlineData: { mimeType: s.mimeType, data: s.base64 } });
-            });
-
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts }],
-                    generationConfig: { responseMimeType: 'application/json' }
-                })
-            });
-            if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-            const data = await res.json();
-            return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-        }
-
-        function applyExtractedToForm(parsed, sourceLabel, logoUrl = '', postImages = []) {
+        function applyExtractedToForm(parsed, logoUrl = '', postImages = []) {
             document.getElementById('field-businessName').value = parsed.businessName || '';
             document.getElementById('field-instagram').value = parsed.instagram || '';
+            state.logoFile = null;
             document.getElementById('field-logoUrl').value = logoUrl || '';
 
             const cat = parsed.category && state.categoryData[parsed.category] ? parsed.category : Object.keys(state.categoryData)[0];
@@ -3204,7 +3527,7 @@ ${rawText || '(See attached screenshots)'}`;
             }
 
             document.getElementById('field-whatsapp').value = parsed.whatsapp || '';
-            document.getElementById('field-contactEmail').value = parsed.contactEmail || '';
+            if (parsed.contactEmail) document.getElementById('field-contactEmail').value = parsed.contactEmail;
             document.getElementById('field-website').value = parsed.website || '';
             document.getElementById('field-about').value = (parsed.about || '').slice(0, 500);
             document.getElementById('about-char-count').innerText = `${document.getElementById('field-about').value.length} / 500`;
@@ -3230,26 +3553,25 @@ ${rawText || '(See attached screenshots)'}`;
             state.pricing = Array.isArray(parsed.pricing) ? parsed.pricing : [];
             renderPricingEditor();
 
-            state.extractedImages = [];
+            // Preserve locally uploaded files if user already uploaded any
+            const localUploads = state.extractedImages.filter(i => i.file);
+            state.extractedImages = [...localUploads];
             if (logoUrl) state.extractedImages.push({ url: logoUrl, selected: true, label: 'Logo' });
             (postImages || []).slice(0, 8).forEach((url, idx) => {
                 if (url !== logoUrl) {
-                    state.extractedImages.push({ url, selected: idx < 4, label: `Photo ${idx + 1}` });
+                    state.extractedImages.push({ url, selected: idx < 4, label: `Imported ${idx + 1}` });
                 }
             });
             renderMediaGrids();
 
-            // Auto-populate showcasePhotos from extracted postImages with category tag
-            const defaultTag = cat || 'Wedding';
-            state.showcasePhotos = (postImages || [])
-                .filter(u => u && u !== logoUrl)
-                .slice(0, 5)
-                .map(url => ({ url, thumbnailUrl: url, tags: [defaultTag] }));
-            renderShowcaseEditor();
-
-            sourceBadge.innerText = sourceLabel;
-            sourceBadge.style.background = '#ECFDF5';
-            sourceBadge.style.color = '#059669';
+            if (state.showcasePhotos.length === 0) {
+                const defaultTag = cat || 'Wedding';
+                state.showcasePhotos = (postImages || [])
+                    .filter(u => u && u !== logoUrl)
+                    .slice(0, 5)
+                    .map(url => ({ url, thumbnailUrl: url, tags: [defaultTag] }));
+                renderShowcaseEditor();
+            }
 
             refreshAll();
         }
@@ -3261,212 +3583,307 @@ ${rawText || '(See attached screenshots)'}`;
                 return;
             }
 
-            clearTrace();
             btnExtract.disabled = true;
-            extractBtnLabel.innerHTML = `<span class="spinner-sm"></span> Extracting...`;
+            extractBtnLabel.innerHTML = `<span class="spinner-sm"></span> Importing...`;
             statusBanner.style.display = 'none';
             fallbackPanel.classList.remove('visible');
 
-            const { platform, handle } = linkInfo;
-            addTrace(`Validated ${platform.toUpperCase()} link → @${handle}`, 'info');
-
-            const geminiKey = inputGeminiKey.value.trim();
-            const apifyToken = inputApifyToken.value.trim();
+            const { handle } = linkInfo;
             let extracted = null;
 
             try {
-                if (platform === 'instagram' && apifyToken) {
-                    addTrace(`Apify token detected. Scraping Instagram @${handle}...`, 'info');
+                const threadsUrl = `https://www.threads.com/@${handle}`;
+                try {
+                    const jinaData = await fetchViaJina(threadsUrl);
+                    const parsed = parseThreadsJinaData(jinaData, handle);
+                    if (parsed.found) extracted = parsed;
+                } catch (_) {
                     try {
-                        const apifyProfile = await fetchViaApifyInstagram(handle, apifyToken);
-                        const posts = (apifyProfile.latestPosts || []).map(p => p.displayUrl).filter(Boolean);
-                        const captions = (apifyProfile.latestPosts || []).map(p => p.caption || '').filter(Boolean).join('\n\n');
-                        extracted = {
-                            found: true,
-                            source: 'Instagram (Live via Apify)',
-                            handle,
-                            displayName: apifyProfile.fullName || handle,
-                            bio: apifyProfile.biography || '',
-                            logoUrl: apifyProfile.profilePicUrlHD || apifyProfile.profilePicUrl || '',
-                            postImages: posts,
-                            externalLinks: apifyProfile.externalUrl ? [apifyProfile.externalUrl] : [],
-                            postsText: captions,
-                            rawCombined: `${apifyProfile.fullName || ''}\n${apifyProfile.biography || ''}\n${apifyProfile.externalUrl || ''}\n${captions}`
-                        };
-                        addTrace(`Apify extracted "${extracted.displayName}" + ${posts.length} photos.`, 'ok');
-                    } catch (err) {
-                        addTrace(`Apify failed (${err.message}). Checking linked Threads profile...`, 'warn');
-                    }
-                }
-
-                if (!extracted) {
-                    const threadsUrl = `https://www.threads.com/@${handle}`;
-                    addTrace(platform === 'instagram'
-                        ? `Checking cross-linked Threads profile (${threadsUrl})...`
-                        : `Fetching Threads profile via Jina Reader (${threadsUrl})...`, 'info');
-                    try {
-                        const jinaData = await fetchViaJina(threadsUrl);
-                        const parsed = parseThreadsJinaData(jinaData, handle);
-                        if (parsed.found) {
-                            extracted = parsed;
-                            if (platform === 'instagram') extracted.source = 'Instagram → Threads Cross-Lookup';
-                            addTrace(`Found Threads profile: "${extracted.displayName}" (${extracted.postImages.length} photos).`, 'ok');
-                        } else {
-                            addTrace(parsed.reason, 'warn');
-                        }
-                    } catch (err) {
-                        addTrace(`Jina error (${err.message}). Trying Microlink...`, 'warn');
-                        try {
-                            const ml = await fetchViaMicrolink(threadsUrl);
-                            if (ml && ml.title && !/Log in/i.test(ml.title)) {
-                                const bioClean = (ml.description || '').replace(/^.*?Threads\s*[•·]\s*/i, '').replace(/\.\s*See the latest.*$/i, '').trim();
-                                extracted = {
-                                    found: true,
-                                    source: 'Threads (Microlink)',
-                                    handle,
-                                    displayName: ml.title.replace(/\s*\(@[^)]+\).*$/, '').trim() || handle,
-                                    bio: bioClean,
-                                    logoUrl: ml.image?.url || '',
-                                    postImages: [],
-                                    externalLinks: [],
-                                    postsText: '',
-                                    rawCombined: `${ml.title}\n${bioClean}`
-                                };
-                                addTrace(`Microlink retrieved Threads metadata.`, 'ok');
-                            }
-                        } catch (mlErr) {
-                            addTrace(`Microlink failed: ${mlErr.message}`, 'warn');
-                        }
-                    }
-                }
-
-                if (!extracted && platform === 'instagram') {
-                    addTrace(`Attempting Microlink IG fallback for @${handle}...`, 'info');
-                    try {
-                        const mlIg = await fetchViaMicrolink(`https://www.instagram.com/${handle}/`);
-                        if (mlIg && mlIg.title && !/^Instagram$/i.test(mlIg.title)) {
+                        const ml = await fetchViaMicrolink(threadsUrl);
+                        if (ml && ml.title && !/Log in/i.test(ml.title)) {
+                            const bioClean = (ml.description || '').replace(/^.*?Threads\s*[•·]\s*/i, '').replace(/\.\s*See the latest.*$/i, '').trim();
                             extracted = {
                                 found: true,
-                                source: 'Instagram (Meta Preview)',
                                 handle,
-                                displayName: mlIg.title.replace(/\s*\(@[^)]+\).*$/, '').trim(),
-                                bio: mlIg.description || '',
-                                logoUrl: mlIg.image?.url || '',
+                                displayName: ml.title.replace(/\s*\(@[^)]+\).*$/, '').trim() || handle,
+                                bio: bioClean,
+                                logoUrl: ml.image?.url || '',
                                 postImages: [],
                                 externalLinks: [],
-                                postsText: '',
-                                rawCombined: `${mlIg.title}\n${mlIg.description || ''}`
+                                postsText: ''
                             };
-                            addTrace(`Microlink retrieved IG preview metadata.`, 'ok');
                         }
-                    } catch (err) {
-                        addTrace(`Instagram blocked anonymous scraping (${err.message}).`, 'warn');
-                    }
+                    } catch (_) {}
                 }
 
                 if (extracted && extracted.found) {
-                    let structured = null;
-                    if (geminiKey) {
-                        addTrace(`Structuring with Gemini AI...`, 'info');
-                        try {
-                            structured = await enhanceWithGemini(geminiKey, extracted.rawCombined, state.screenshots);
-                            structured.instagram = handle;
-                            addTrace(`Gemini AI structured all fields!`, 'ok');
-                        } catch (gErr) {
-                            addTrace(`Gemini failed (${gErr.message}), using smart heuristic parser.`, 'warn');
-                        }
-                    }
-                    if (!structured) {
-                        structured = parseMalaysianVendorHeuristics(
-                            extracted.bio + (extracted.postsText ? `\n\n${extracted.postsText.slice(0, 800)}` : ''),
-                            handle,
-                            extracted.displayName,
-                            extracted.externalLinks,
-                            extracted.bio || (extracted.postsText || '').slice(0, 400)
-                        );
-                    }
-                    applyExtractedToForm(structured, extracted.source, extracted.logoUrl, extracted.postImages);
-                    setStatus(`✅ Extracted <b>@${escapeHtml(handle)}</b> (${escapeHtml(extracted.source)}). Walk through Steps 1–7 and inspect your exact app preview in Step 8!`, 'success');
+                    const structured = parseMalaysianVendorHeuristics(
+                        extracted.bio + (extracted.postsText ? `\n\n${extracted.postsText.slice(0, 800)}` : ''),
+                        handle,
+                        extracted.displayName,
+                        extracted.externalLinks,
+                        extracted.bio || (extracted.postsText || '').slice(0, 400)
+                    );
+                    applyExtractedToForm(structured, extracted.logoUrl, extracted.postImages);
+                    setStatus(`✅ Imported details from my Threads profile <b>@${escapeHtml(handle)}</b>! Review Steps 1–7 below, upload any extra photos, and preview my listing in Step 8.`, 'success');
                 } else {
                     document.getElementById('field-instagram').value = handle;
                     refreshAll();
                     fallbackPanel.classList.add('visible');
-                    setStatus(`⚠️ Could not auto-scrape <b>@${escapeHtml(handle)}</b> (Instagram blocked anonymous scraping and no Threads profile was found). Paste their IG bio below or complete Steps 1–7 manually.`, 'warning');
+                    setStatus(`⚠️ Saved my handle <b>@${escapeHtml(handle)}</b>, but that Threads profile appears private or unavailable. I can paste my Threads bio below or fill Step 1 directly.`, 'warning');
                 }
             } catch (fatal) {
-                addTrace(`Error: ${fatal.message}`, 'err');
-                setStatus(`Error: ${escapeHtml(fatal.message)}`, 'error');
+                setStatus(`Could not import that Threads link right now (${escapeHtml(fatal.message)}). I can still fill in my details below!`, 'error');
             } finally {
                 btnExtract.disabled = false;
-                extractBtnLabel.innerHTML = `⚡ Extract Profile`;
+                extractBtnLabel.innerHTML = `⚡ Import My Threads Profile`;
             }
         }
 
-        // --- EVENT WIRING ---
+        // --- PUBLISH TO VENDOR ACCOUNT (FIRESTORE + STORAGE) ---
+        document.getElementById('btn-publish-listing').addEventListener('click', async () => {
+            const user = state.currentUser;
+            const pubBanner = document.getElementById('publish-result-banner');
+            if (!user) {
+                openAuthModal('signup');
+                return;
+            }
+
+            // Validate required steps
+            const incomplete = [];
+            for (let i = 0; i < 7; i++) {
+                if (!isSectionComplete(i)) {
+                    incomplete.push(`${STEPS[i].full}: ${getMissingForSection(i).join(', ')}`);
+                }
+            }
+            if (incomplete.length > 0) {
+                pubBanner.className = 'status-banner warning';
+                pubBanner.innerHTML = `Please complete these required items before publishing:<br>• ${incomplete.map(escapeHtml).join('<br>• ')}`;
+                return;
+            }
+
+            // Determine docIdToSave (respecting 3-listing limit)
+            let docIdToSave = 'listing 1';
+            if (state.existingListings.length > 0) {
+                const slotSel = document.getElementById('select-listing-slot');
+                docIdToSave = slotSel.value || 'listing 1';
+            }
+
+            const btn = document.getElementById('btn-publish-listing');
+            const progWrap = document.getElementById('publish-progress-wrap');
+            const progLabel = document.getElementById('publish-progress-label');
+            const progPct = document.getElementById('publish-progress-pct');
+            const progBar = document.getElementById('publish-progress-bar');
+
+            btn.disabled = true;
+            pubBanner.style.display = 'none';
+            progWrap.style.display = 'block';
+
+            try {
+                // Count total uploads needed
+                const selectedGallery = getSelectedGalleryItems();
+                const galleryUploads = selectedGallery.filter(i => i.file).length;
+                const showcaseUploads = state.showcasePhotos.filter(sp => sp.file).length;
+                const logoUpload = state.logoFile ? 1 : 0;
+                const totalUploads = galleryUploads + showcaseUploads + logoUpload;
+                let doneUploads = 0;
+
+                const tickProgress = (label) => {
+                    const pct = totalUploads === 0 ? 90 : Math.round((doneUploads / totalUploads) * 90);
+                    progLabel.innerText = label;
+                    progPct.innerText = `${pct}%`;
+                    progBar.style.width = `${pct}%`;
+                };
+
+                // 1. Upload Logo if local file
+                let finalLogoUrl = document.getElementById('field-logoUrl').value.trim() || null;
+                if (state.logoFile) {
+                    tickProgress('Uploading your business logo...');
+                    finalLogoUrl = await uploadBlobToStorage(
+                        `vendors/${user.uid}/logo/logo_${Date.now()}.jpg`,
+                        state.logoFile
+                    );
+                    doneUploads++;
+                }
+
+                // 2. Upload Gallery / Cover Photos if local files
+                const finalImageUrls = [];
+                for (let i = 0; i < selectedGallery.length; i++) {
+                    const item = selectedGallery[i];
+                    if (item.file) {
+                        tickProgress(`Uploading listing photo ${i + 1} of ${selectedGallery.length}...`);
+                        const url = await uploadBlobToStorage(
+                            `vendors/${user.uid}/listings/${Date.now()}_${i}.jpg`,
+                            item.file
+                        );
+                        finalImageUrls.push(url);
+                        doneUploads++;
+                    } else if (item.url && !item.url.startsWith('blob:')) {
+                        finalImageUrls.push(item.url);
+                    }
+                }
+
+                // 3. Upload Showcase Photos + Thumbnails if local files
+                const finalShowcase = [];
+                for (let i = 0; i < state.showcasePhotos.length; i++) {
+                    const sp = state.showcasePhotos[i];
+                    if (sp.file) {
+                        tickProgress(`Uploading portfolio photo ${i + 1} of ${state.showcasePhotos.length}...`);
+                        const ts = Date.now();
+                        const url = await uploadBlobToStorage(
+                            `vendors/${user.uid}/listings/${docIdToSave}/showcase_${ts}_${i}.jpg`,
+                            sp.file
+                        );
+                        let thumbnailUrl = url;
+                        if (sp.thumbFile) {
+                            thumbnailUrl = await uploadBlobToStorage(
+                                `vendors/${user.uid}/listings/${docIdToSave}/thumbnail_${ts}_${i}.jpg`,
+                                sp.thumbFile
+                            );
+                        }
+                        finalShowcase.push({
+                            url,
+                            thumbnailUrl,
+                            aspectRatio: sp.aspectRatio || 1,
+                            tags: sp.tags || []
+                        });
+                        doneUploads++;
+                    } else if (sp.url && !sp.url.startsWith('blob:')) {
+                        finalShowcase.push({
+                            url: sp.url,
+                            thumbnailUrl: sp.thumbnailUrl || sp.url,
+                            aspectRatio: sp.aspectRatio || 1,
+                            tags: sp.tags || []
+                        });
+                    }
+                }
+
+                tickProgress('Saving listing to your MajlisHub account...');
+                const payload = buildListingObject(finalImageUrls, finalShowcase, finalLogoUrl);
+                payload.id = docIdToSave;
+                payload.vendorId = user.uid;
+                payload.createdAt = serverTimestamp();
+
+                // Save custom subcategory to vendor_types_detail if "Other"
+                if (document.getElementById('field-subCategory').value === 'Other' && payload.subCategory && payload.category) {
+                    try {
+                        const existingSubs = state.categoryData[payload.category] || [];
+                        if (!existingSubs.includes(payload.subCategory)) {
+                            await setDoc(doc(db, 'vendor_types_detail', payload.category), {
+                                details: [...existingSubs, payload.subCategory]
+                            }, { merge: true });
+                        }
+                    } catch (_) {}
+                }
+
+                // Write listing document
+                await setDoc(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
+
+                // Update parent vendor profile so mobile app skips onboarding and shows listing immediately
+                await setDoc(doc(db, 'vendors', user.uid), {
+                    email: user.email || payload.contactEmail || '',
+                    displayName: payload.businessName || user.displayName || '',
+                    phoneNumber: payload.whatsapp || '',
+                    serviceCategory: payload.category || '',
+                    role: 'business',
+                    isProfileComplete: true,
+                    status: 'Active',
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                progLabel.innerText = 'Published!';
+                progPct.innerText = '100%';
+                progBar.style.width = '100%';
+
+                await verifyVendorRoleAndLoadListings(user);
+                updateAuthUI();
+
+                pubBanner.className = 'status-banner success';
+                pubBanner.innerHTML = `🎉 <b>Your listing is live on your MajlisHub account!</b><br>Open the MajlisHub mobile app and log in with <b>${escapeHtml(user.email || 'your account')}</b> to view and manage <b>${escapeHtml(payload.businessName)}</b>.`;
+            } catch (err) {
+                pubBanner.className = 'status-banner error';
+                pubBanner.innerHTML = `❌ Could not publish listing: ${escapeHtml(err.message)}`;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // --- FORM & UPLOAD EVENT WIRING ---
         document.getElementById('extract-form').addEventListener('submit', e => {
             e.preventDefault();
             runExtraction(profileInput.value);
         });
 
-        document.querySelectorAll('.sample-chip').forEach(btn => {
-            btn.addEventListener('click', () => {
-                profileInput.value = btn.dataset.sample;
-                runExtraction(btn.dataset.sample);
-            });
-        });
-
-        document.getElementById('btn-toggle-advanced').addEventListener('click', () => {
-            document.getElementById('advanced-settings-grid').classList.toggle('open');
-        });
-
-        // Fallback screenshot upload
-        const dropzone = document.getElementById('screenshot-dropzone');
-        const fileInput = document.getElementById('screenshot-input');
-        dropzone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', async (e) => {
-            const files = Array.from(e.target.files || []).slice(0, 3);
-            state.screenshots = [];
-            for (const f of files) {
-                const base64 = await new Promise(resolve => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(reader.result.split(',')[1]);
-                    reader.readAsDataURL(f);
-                });
-                state.screenshots.push({ mimeType: f.type || 'image/png', base64, name: f.name });
-            }
-            document.getElementById('screenshot-preview-names').innerText = files.length ? `Attached: ${files.map(f => f.name).join(', ')}` : '';
-        });
-
-        document.getElementById('btn-parse-manual').addEventListener('click', async () => {
+        document.getElementById('btn-parse-manual').addEventListener('click', () => {
             const rawText = document.getElementById('raw-bio-textarea').value.trim();
-            const geminiKey = inputGeminiKey.value.trim();
+            if (!rawText) { alert('Please paste your bio text first.'); return; }
             const linkCheck = parseSocialLinkOnly(profileInput.value);
             const handle = linkCheck.valid ? linkCheck.handle : document.getElementById('field-instagram').value.trim();
+            const firstLine = rawText.split('\n')[0] || handle;
+            const structured = parseMalaysianVendorHeuristics(rawText, handle, firstLine.slice(0, 40), []);
+            applyExtractedToForm(structured, document.getElementById('field-logoUrl').value.trim(), []);
+            setStatus('✅ Auto-filled your details from your bio! Check Steps 1–7 and preview in Step 8.', 'success');
+        });
 
-            if (!rawText && state.screenshots.length === 0) {
-                alert('Please paste bio text or upload screenshots first.');
-                return;
-            }
-            if (state.screenshots.length > 0 && !geminiKey) {
-                alert('To extract from screenshots, please set your Gemini API Key in Optional AI / IG API Keys.');
-                return;
-            }
+        // Logo Upload
+        const logoInput = document.getElementById('logo-file-input');
+        document.getElementById('btn-upload-logo').addEventListener('click', () => logoInput.click());
+        document.getElementById('btn-clear-logo').addEventListener('click', () => {
+            state.logoFile = null;
+            document.getElementById('field-logoUrl').value = '';
+            refreshAll();
+        });
+        logoInput.addEventListener('change', async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const { blob } = await compressImageFile(f, 600, 0.85);
+            state.logoFile = blob;
+            document.getElementById('field-logoUrl').value = URL.createObjectURL(blob);
+            refreshAll();
+        });
 
-            let structured = null;
-            if (geminiKey) {
-                try {
-                    structured = await enhanceWithGemini(geminiKey, rawText, state.screenshots);
-                    structured.instagram = handle;
-                } catch (err) {
-                    addTrace(`Gemini fallback error: ${err.message}`, 'warn');
-                }
-            }
-            if (!structured) {
-                const firstLine = rawText.split('\n')[0] || handle;
-                structured = parseMalaysianVendorHeuristics(rawText, handle, firstLine.slice(0, 40), []);
-            }
-            applyExtractedToForm(structured, geminiKey ? 'Bio + Gemini AI' : 'Manual Bio Parser', document.getElementById('field-logoUrl').value.trim(), []);
-            setStatus('✅ Bio parsed into MajlisHub template!', 'success');
+        // Gallery Dropzone & Upload Button
+        const galDrop = document.getElementById('gallery-dropzone');
+        const galInput = document.getElementById('gallery-file-input');
+        document.getElementById('btn-upload-gallery').addEventListener('click', () => galInput.click());
+        galDrop.addEventListener('click', () => galInput.click());
+        galDrop.addEventListener('dragover', e => { e.preventDefault(); galDrop.classList.add('dragover'); });
+        galDrop.addEventListener('dragleave', () => galDrop.classList.remove('dragover'));
+        galDrop.addEventListener('drop', e => {
+            e.preventDefault();
+            galDrop.classList.remove('dragover');
+            handleGalleryFilesUpload(e.dataTransfer.files);
+        });
+        galInput.addEventListener('change', e => handleGalleryFilesUpload(e.target.files));
+
+        // Showcase Dropzone & Upload Button
+        const scDrop = document.getElementById('showcase-dropzone');
+        const scInput = document.getElementById('showcase-file-input');
+        document.getElementById('btn-upload-showcase').addEventListener('click', () => scInput.click());
+        scDrop.addEventListener('click', () => scInput.click());
+        scDrop.addEventListener('dragover', e => { e.preventDefault(); scDrop.classList.add('dragover'); });
+        scDrop.addEventListener('dragleave', () => scDrop.classList.remove('dragover'));
+        scDrop.addEventListener('drop', e => {
+            e.preventDefault();
+            scDrop.classList.remove('dragover');
+            handleShowcaseFilesUpload(e.dataTransfer.files);
+        });
+        scInput.addEventListener('change', e => handleShowcaseFilesUpload(e.target.files));
+
+        document.getElementById('btn-auto-showcase').addEventListener('click', () => {
+            const cat = document.getElementById('field-category').value || 'Wedding';
+            const items = getSelectedGalleryItems().slice(0, 5);
+            if (items.length === 0) { alert('Upload or select at least one photo first.'); return; }
+            state.showcasePhotos = items.map(it => ({
+                url: it.url,
+                thumbnailUrl: it.url,
+                file: it.file || null,
+                thumbFile: it.file || null,
+                aspectRatio: 1,
+                tags: [cat]
+            }));
+            renderShowcaseEditor();
+            refreshAll();
         });
 
         // Wizard Step Nav
@@ -3474,10 +3891,10 @@ ${rawText || '(See attached screenshots)'}`;
         document.querySelectorAll('.btn-prev-step').forEach(b => b.addEventListener('click', () => goToStep(state.currentStep - 1)));
         document.getElementById('btn-jump-preview').addEventListener('click', () => goToStep(7));
 
-        // Step 1 controls
+        // Form Fields Listeners
         document.getElementById('field-isActive').addEventListener('change', e => {
             document.getElementById('status-toggle-hint').innerText = e.target.checked
-                ? 'Your listing is visible to customers (Active).'
+                ? 'Your listing will be visible in the MajlisHub app (Active).'
                 : 'Your listing is hidden (Disabled).';
             refreshAll();
         });
@@ -3490,17 +3907,6 @@ ${rawText || '(See attached screenshots)'}`;
             document.getElementById('other-subcat-wrap').style.display = e.target.value === 'Other' ? 'block' : 'none';
             refreshAll();
         });
-        document.getElementById('btn-add-cover-url').addEventListener('click', () => {
-            const inp = document.getElementById('input-add-cover-url');
-            const url = inp.value.trim();
-            if (!url) return;
-            state.extractedImages.push({ url, selected: true, label: `Photo ${state.extractedImages.length + 1}` });
-            inp.value = '';
-            renderMediaGrids();
-            refreshAll();
-        });
-
-        // Step 2 controls
         document.getElementById('field-about').addEventListener('input', e => {
             document.getElementById('about-char-count').innerText = `${e.target.value.length} / 500`;
             refreshAll();
@@ -3509,23 +3915,17 @@ ${rawText || '(See attached screenshots)'}`;
             const inp = document.getElementById('input-custom-highlight');
             const val = inp.value.trim();
             if (!val) return;
-            if (!PRESET_HIGHLIGHTS.includes(val) && !state.customHighlights.includes(val)) {
-                state.customHighlights.unshift(val);
-            }
+            if (!PRESET_HIGHLIGHTS.includes(val) && !state.customHighlights.includes(val)) state.customHighlights.unshift(val);
             if (!state.selectedHighlights.includes(val)) state.selectedHighlights.unshift(val);
             inp.value = '';
             renderHighlightsEditor();
             refreshAll();
         });
-
-        // Step 3 controls
         document.getElementById('btn-add-pricing').addEventListener('click', () => {
             state.pricing.push({ service: 'New Package', price: '500', unit: 'event', description: '' });
             renderPricingEditor();
             refreshAll();
         });
-
-        // Step 5 Quote Form controls
         document.getElementById('btn-add-quote-field').addEventListener('click', () => openQuoteFieldModal(null));
         document.getElementById('qf-type').addEventListener('change', e => {
             document.getElementById('qf-options-wrap').style.display = e.target.value === 'dropdown' ? 'block' : 'none';
@@ -3537,11 +3937,11 @@ ${rawText || '(See attached screenshots)'}`;
             const label = document.getElementById('qf-label').value.trim();
             const type = document.getElementById('qf-type').value;
             const required = document.getElementById('qf-required').checked;
-            if (!label) { alert('Field label is required.'); return; }
+            if (!label) { alert('Question label is required.'); return; }
             let options = [];
             if (type === 'dropdown') {
                 options = document.getElementById('qf-options').value.split(',').map(s => s.trim()).filter(Boolean);
-                if (options.length === 0) { alert('Dropdown needs at least one option.'); return; }
+                if (options.length === 0) { alert('Dropdown needs at least one choice.'); return; }
             }
             const item = { label, type, required, options };
             if (state.editingQuoteIdx === null) state.quoteFormFields.push(item);
@@ -3551,28 +3951,6 @@ ${rawText || '(See attached screenshots)'}`;
             refreshAll();
         });
 
-        // Step 7 Showcase controls
-        document.getElementById('btn-auto-showcase').addEventListener('click', () => {
-            const cat = document.getElementById('field-category').value || 'Wedding';
-            const urls = getSelectedGalleryUrls().slice(0, 5);
-            if (urls.length === 0) { alert('Select or add at least one photo first.'); return; }
-            state.showcasePhotos = urls.map(url => ({ url, thumbnailUrl: url, tags: [cat] }));
-            renderShowcaseEditor();
-            refreshAll();
-        });
-        document.getElementById('btn-add-showcase-url').addEventListener('click', () => {
-            if (state.showcasePhotos.length >= 5) { alert('Maximum 5 showcase photos allowed in the app.'); return; }
-            const inp = document.getElementById('input-showcase-url');
-            const url = inp.value.trim();
-            if (!url) return;
-            const cat = document.getElementById('field-category').value || 'Wedding';
-            state.showcasePhotos.push({ url, thumbnailUrl: url, tags: [cat] });
-            inp.value = '';
-            renderShowcaseEditor();
-            refreshAll();
-        });
-
-        // Live sync text/select inputs
         ['field-businessName', 'field-logoUrl', 'field-otherSubCat', 'field-location', 'field-coordinates',
          'field-isHalal', 'field-availabilityStatus', 'field-whatsapp', 'field-contactEmail',
          'field-website', 'field-instagram', 'field-policy'].forEach(id => {
@@ -3580,16 +3958,53 @@ ${rawText || '(See attached screenshots)'}`;
             el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', refreshAll);
         });
 
-        // Step 8 Preview interactions (carousel, detail vs browse card, Quote dialog)
-        document.getElementById('app-hero-prev').addEventListener('click', () => {
-            const len = getSelectedGalleryUrls().length;
-            if (len > 1) { state.previewHeroIdx = (state.previewHeroIdx - 1 + len) % len; refreshAll(); }
-        });
-        document.getElementById('app-hero-next').addEventListener('click', () => {
-            const len = getSelectedGalleryUrls().length;
-            if (len > 1) { state.previewHeroIdx = (state.previewHeroIdx + 1) % len; refreshAll(); }
+        // Step 8 Preview interactions (Swipeable Photo Carousel)
+        function updateHeroDotsOnly() {
+            const dotsEl = document.getElementById('app-hero-dots');
+            dotsEl.querySelectorAll('.app-carousel-dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === state.previewHeroIdx);
+            });
+        }
+
+        function scrollPreviewHeroTo(idx) {
+            const track = document.getElementById('app-hero-track');
+            const len = getSelectedGalleryItems().length;
+            if (len === 0) return;
+            state.previewHeroIdx = ((idx % len) + len) % len;
+            track.scrollTo({ left: state.previewHeroIdx * track.clientWidth, behavior: 'smooth' });
+            updateHeroDotsOnly();
+        }
+
+        const heroTrackEl = document.getElementById('app-hero-track');
+        heroTrackEl.addEventListener('scroll', () => {
+            const w = heroTrackEl.clientWidth;
+            if (w > 0) {
+                const idx = Math.round(heroTrackEl.scrollLeft / w);
+                if (idx !== state.previewHeroIdx) {
+                    state.previewHeroIdx = idx;
+                    updateHeroDotsOnly();
+                }
+            }
+        }, { passive: true });
+
+        // Also allow desktop mouse drag swiping in addition to mobile touch swipe
+        let mouseDragStartX = null;
+        heroTrackEl.addEventListener('mousedown', e => { mouseDragStartX = e.clientX; });
+        heroTrackEl.addEventListener('mouseup', e => {
+            if (mouseDragStartX === null) return;
+            const diff = mouseDragStartX - e.clientX;
+            mouseDragStartX = null;
+            if (Math.abs(diff) > 35) {
+                scrollPreviewHeroTo(state.previewHeroIdx + (diff > 0 ? 1 : -1));
+            }
         });
 
+        document.getElementById('app-hero-prev').addEventListener('click', () => {
+            scrollPreviewHeroTo(state.previewHeroIdx - 1);
+        });
+        document.getElementById('app-hero-next').addEventListener('click', () => {
+            scrollPreviewHeroTo(state.previewHeroIdx + 1);
+        });
         document.getElementById('mode-btn-detail').addEventListener('click', () => {
             document.getElementById('mode-btn-detail').classList.add('active');
             document.getElementById('mode-btn-card').classList.remove('active');
@@ -3606,10 +4021,9 @@ ${rawText || '(See attached screenshots)'}`;
             document.getElementById('app-bottom-bar').style.display = 'none';
             document.getElementById('phone-statusbar').classList.remove('light-text');
         });
-
         document.getElementById('app-btn-chat').addEventListener('click', () => {
-            const name = document.getElementById('field-businessName').value.trim() || 'this vendor';
-            alert(`💬 In the MajlisHub app, tapping Chat opens in-app messaging with ${name}.`);
+            const name = document.getElementById('field-businessName').value.trim() || 'your business';
+            alert(`💬 In the MajlisHub app, couples tap Chat to message ${name} directly.`);
         });
         document.getElementById('app-btn-quote').addEventListener('click', () => {
             const obj = buildListingObject();
@@ -3629,125 +4043,7 @@ ${rawText || '(See attached screenshots)'}`;
         });
         document.getElementById('btn-demo-submit-quote').addEventListener('click', () => {
             document.getElementById('phone-quote-modal').classList.remove('open');
-            alert('✅ In the MajlisHub app, this sends the formatted enquiry directly to the vendor chat!');
-        });
-
-        // Copy & Download JSON
-        document.getElementById('btn-copy-json').addEventListener('click', () => {
-            navigator.clipboard.writeText(document.getElementById('json-output').innerText).then(() => {
-                alert('✅ Firestore listing JSON copied to clipboard!');
-            });
-        });
-        document.getElementById('btn-download-json').addEventListener('click', () => {
-            const obj = buildListingObject();
-            const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `${(obj.businessName || 'majlishub-listing').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
-            a.click();
-        });
-
-        // Admin Firestore Integration (Preserved)
-        async function loadPendingVendorsForAdmin() {
-            const sel = document.getElementById('select-target-vendor');
-            sel.innerHTML = '<option value="">Fetching vendors & listings from Firestore...</option>';
-            try {
-                const [vRes, lRes] = await Promise.all([
-                    fetch(`${FIRESTORE_BASE}/vendors?pageSize=500&key=${API_KEY}`),
-                    fetch(`${FIRESTORE_BASE}:runQuery?key=${API_KEY}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'listings', allDescendants: true }] } })
-                    })
-                ]);
-                const vendors = (await vRes.json()).documents || [];
-                const listings = (await lRes.json()).filter(x => x.document).map(x => x.document);
-                const vendorsWithListings = new Set();
-                listings.forEach(doc => {
-                    const m = doc.name.match(/vendors\/([^/]+)\/listings/);
-                    if (m) vendorsWithListings.add(m[1]);
-                    if (doc.fields?.vendorId?.stringValue) vendorsWithListings.add(doc.fields.vendorId.stringValue);
-                });
-                const pending = vendors.map(v => ({
-                    id: v.name.split('/').pop(),
-                    name: v.fields?.displayName?.stringValue || v.fields?.businessName?.stringValue || 'Unnamed Vendor',
-                    email: v.fields?.email?.stringValue || '',
-                    hasListing: vendorsWithListings.has(v.name.split('/').pop())
-                })).sort((a, b) => Number(a.hasListing) - Number(b.hasListing));
-
-                state.pendingVendors = pending;
-                sel.innerHTML = `<option value="">-- Choose Vendor (${pending.filter(v => !v.hasListing).length} pending) --</option>` +
-                    pending.map(v => `<option value="${escapeHtml(v.id)}">${v.hasListing ? '[Has Listing] ' : '⏳ [Pending] '}${escapeHtml(v.name)} (${escapeHtml(v.email || v.id)})</option>`).join('');
-            } catch (err) {
-                sel.innerHTML = `<option value="">Failed to load vendors: ${escapeHtml(err.message)}</option>`;
-            }
-        }
-
-        document.getElementById('btn-unlock-admin').addEventListener('click', () => {
-            const isAlreadyAuth = sessionStorage.getItem('majlis_analytics_auth') === 'true';
-            if (!isAlreadyAuth) {
-                const u = prompt('Enter Admin Username:');
-                if (u === null) return;
-                const p = prompt('Enter Admin Password:');
-                if (u !== ADMIN_USER || p !== ADMIN_PASS) { alert('Invalid admin credentials.'); return; }
-                sessionStorage.setItem('majlis_analytics_auth', 'true');
-            }
-            document.getElementById('admin-publish-box').style.display = 'block';
-            document.getElementById('btn-unlock-admin').innerText = '🔓 Admin Unlocked';
-            loadPendingVendorsForAdmin();
-        });
-
-        if (sessionStorage.getItem('majlis_analytics_auth') === 'true') {
-            document.getElementById('admin-publish-box').style.display = 'block';
-            document.getElementById('btn-unlock-admin').innerText = '🔓 Admin Unlocked';
-            loadPendingVendorsForAdmin();
-        }
-
-        function toFirestoreVal(val) {
-            if (val === null || val === undefined) return { nullValue: null };
-            if (typeof val === 'boolean') return { booleanValue: val };
-            if (typeof val === 'number') return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
-            if (typeof val === 'string') return { stringValue: val };
-            if (Array.isArray(val)) return { arrayValue: { values: val.map(toFirestoreVal) } };
-            if (typeof val === 'object') {
-                const fields = {};
-                Object.entries(val).forEach(([k, v]) => { fields[k] = toFirestoreVal(v); });
-                return { mapValue: { fields } };
-            }
-            return { stringValue: String(val) };
-        }
-
-        document.getElementById('btn-publish-firestore').addEventListener('click', async () => {
-            const vendorId = document.getElementById('select-target-vendor').value;
-            const status = document.getElementById('select-publish-status').value;
-            const pubBanner = document.getElementById('publish-result-banner');
-
-            if (!vendorId) { alert('Please select a target vendor account first.'); return; }
-            const obj = buildListingObject();
-            if (!obj.businessName) { alert('Business Name is required.'); return; }
-
-            obj.vendorId = vendorId;
-            obj.status = status;
-
-            const fields = {};
-            Object.entries(obj).forEach(([k, v]) => { fields[k] = toFirestoreVal(v); });
-            fields.createdAt = { timestampValue: new Date().toISOString() };
-
-            try {
-                const url = `${FIRESTORE_BASE}/vendors/${encodeURIComponent(vendorId)}/listings/listing%201?key=${API_KEY}`;
-                const res = await fetch(url, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ fields })
-                });
-                if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-                pubBanner.className = 'status-banner success';
-                pubBanner.innerHTML = `✅ Saved listing to <code>vendors/${escapeHtml(vendorId)}/listings/listing 1</code> with status <b>${escapeHtml(status)}</b>!`;
-                loadPendingVendorsForAdmin();
-            } catch (err) {
-                pubBanner.className = 'status-banner error';
-                pubBanner.innerHTML = `❌ Failed to save to Firestore: ${escapeHtml(err.message)}`;
-            }
+            alert('✅ In the MajlisHub app, this sends the couple\'s enquiry directly to your chat!');
         });
 
         // Initial Bootstrap
