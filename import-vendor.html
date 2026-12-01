@@ -1289,6 +1289,110 @@
             box-shadow: 0 24px 60px rgba(0,0,0,0.2);
             position: relative;
         }
+
+        /* Media Zoom Button & Full-Screen Swipeable Photo Lightbox */
+        .media-zoom-btn {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(0, 0, 0, 0.65);
+            color: white;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 3;
+        }
+
+        .app-hero-slide, .app-showcase-item {
+            cursor: zoom-in;
+        }
+
+        .lightbox-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.94);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .lightbox-backdrop.open {
+            display: flex;
+        }
+
+        .lightbox-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            color: white;
+            z-index: 5;
+        }
+
+        .lightbox-track {
+            flex: 1;
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .lightbox-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .lightbox-slide {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            scroll-snap-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 48px;
+        }
+
+        .lightbox-slide img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .lightbox-nav-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.18);
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .lightbox-nav-btn.prev { left: 12px; }
+        .lightbox-nav-btn.next { right: 12px; }
+
+        .lightbox-caption {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.84rem;
+            padding: 10px 16px 18px;
+        }
     </style>
 </head>
 <body>
@@ -1388,26 +1492,8 @@
                 </label>
             </div>
 
-            <div class="form-row-2">
-                <div>
-                    <label class="field-label" for="field-businessName">Business Name <span class="req-star">*</span></label>
-                    <input type="text" id="field-businessName" class="input-std" placeholder="e.g. Fa Kitchen">
-                </div>
-                <div>
-                    <label class="field-label">Business Logo / Avatar (Optional)</label>
-                    <div class="logo-upload-row">
-                        <div class="logo-preview-circle" id="logo-preview-box">🏪</div>
-                        <div style="flex: 1;">
-                            <input type="file" id="logo-file-input" accept="image/*" style="display: none;">
-                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <button type="button" class="btn-outline" id="btn-upload-logo" style="padding: 7px 12px; font-size: 0.8rem;">📁 Upload Logo</button>
-                                <button type="button" class="btn-outline" id="btn-clear-logo" style="padding: 7px 10px; font-size: 0.8rem; display: none;">Remove</button>
-                            </div>
-                            <input type="text" id="field-logoUrl" class="input-std" placeholder="Or paste logo image URL" style="margin-top: 6px; margin-bottom: 0; padding: 6px 10px; font-size: 0.78rem;">
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <label class="field-label" for="field-businessName">Business Name <span class="req-star">*</span></label>
+            <input type="text" id="field-businessName" class="input-std" placeholder="e.g. Fa Kitchen">
 
             <div class="form-row-2">
                 <div>
@@ -1525,14 +1611,7 @@
                 <span id="blocked-dates-count-badge" style="font-size: 0.8rem; font-weight: 700; color: var(--biz-blue);">No dates blocked</span>
             </div>
 
-            <label class="field-label" for="field-availabilityStatus">Current Booking Availability</label>
-            <select id="field-availabilityStatus" class="select-std" style="max-width: 320px;">
-                <option value="Available">Available</option>
-                <option value="Limited">Limited</option>
-                <option value="Fully Booked">Fully Booked</option>
-            </select>
-
-            <label class="field-label">Block Fully Booked Dates (Tap any date on the calendar to mark unavailable)</label>
+            <label class="field-label">Block Dates (Tap any date on the calendar to mark unavailable)</label>
             <div class="cal-box" id="editor-calendar"></div>
 
             <div class="step-nav-footer">
@@ -1609,11 +1688,11 @@
 
             <div class="form-row-2">
                 <div>
-                    <label class="field-label" for="field-website">Website / Linktree (Optional)</label>
+                    <label class="field-label" for="field-website">Website</label>
                     <input type="text" id="field-website" class="input-std" placeholder="https://...">
                 </div>
                 <div>
-                    <label class="field-label" for="field-instagram">Threads Username</label>
+                    <label class="field-label" for="field-instagram">Instagram Username</label>
                     <input type="text" id="field-instagram" class="input-std" placeholder="username (without @)">
                 </div>
             </div>
@@ -1949,6 +2028,18 @@
         </div>
     </div>
 
+    <!-- ENLARGEABLE & SWIPEABLE PHOTO LIGHTBOX -->
+    <div class="lightbox-backdrop" id="photo-lightbox">
+        <div class="lightbox-topbar">
+            <span id="lightbox-counter" style="font-weight: 700; font-size: 0.92rem;">1 / 1</span>
+            <button type="button" id="btn-close-lightbox" style="border: none; background: rgba(255,255,255,0.16); color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 1.15rem; cursor: pointer;">✕</button>
+        </div>
+        <button type="button" class="lightbox-nav-btn prev" id="lightbox-prev">‹</button>
+        <div class="lightbox-track" id="lightbox-track"></div>
+        <button type="button" class="lightbox-nav-btn next" id="lightbox-next">›</button>
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+
     <footer>
         <div class="footer-links">
             <a href="/privacy">Privacy Policy</a>
@@ -2118,9 +2209,10 @@
             authMode: 'signin',   // 'signin' | 'signup'
             pendingDraftSave: false,
             categoryData: { ...DEFAULT_CATEGORIES },
-            logoFile: null,
             extractedImages: [], // { url, file?, selected, label }
             showcasePhotos: [],  // { url, thumbnailUrl, file?, tags: [] }
+            lightboxItems: [],   // { url, caption }
+            lightboxIdx: 0,
             pricing: [],         // { service, price, unit, description }
             customHighlights: [],
             selectedHighlights: [],
@@ -2197,6 +2289,30 @@
             const r = storageRef(storage, path);
             await uploadBytes(r, blob, { contentType: blob.type || 'image/jpeg' });
             return await getDownloadURL(r);
+        }
+
+        function isOwnFirebaseStorageUrl(url) {
+            return typeof url === 'string' &&
+                /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/wedmadegood\.(appspot\.com|firebasestorage\.app)\//i.test(url);
+        }
+
+        async function fetchRemoteImageAsBlob(url) {
+            const candidates = [
+                url,
+                `https://wsrv.nl/?url=${encodeURIComponent(url)}&output=jpg`,
+                `https://corsproxy.io/?url=${encodeURIComponent(url)}`
+            ];
+            for (const target of candidates) {
+                try {
+                    const res = await fetch(target, { mode: 'cors', referrerPolicy: 'no-referrer' });
+                    if (!res.ok) continue;
+                    const blob = await res.blob();
+                    if (blob && blob.size > 0 && (!blob.type || blob.type.startsWith('image/'))) {
+                        return blob;
+                    }
+                } catch (_) {}
+            }
+            throw new Error('Could not download an imported photo for Firebase Storage upload. Please upload the photo from your device instead.');
         }
 
         // --- VENDOR AUTHENTICATION & ACCOUNT BINDING ---
@@ -2895,18 +3011,45 @@
             document.getElementById('qf-options-wrap').style.display = f.type === 'dropdown' ? 'block' : 'none';
         }
 
-        // --- MEDIA & BROWSER IMAGE UPLOAD ---
-        function renderLogoPreview() {
-            const box = document.getElementById('logo-preview-box');
-            const url = document.getElementById('field-logoUrl').value.trim();
-            const clearBtn = document.getElementById('btn-clear-logo');
-            if (url) {
-                box.innerHTML = `<img src="${escapeHtml(url)}" referrerpolicy="no-referrer" alt="Logo" onerror="this.parentElement.innerHTML='🏪'">`;
-                clearBtn.style.display = 'inline-flex';
-            } else {
-                box.innerHTML = '🏪';
-                clearBtn.style.display = 'none';
-            }
+        // --- MEDIA, LIGHTBOX & BROWSER IMAGE UPLOAD ---
+        function openLightbox(items, startIdx = 0) {
+            if (!items || items.length === 0) return;
+            state.lightboxItems = items;
+            state.lightboxIdx = Math.max(0, Math.min(items.length - 1, startIdx));
+            const modal = document.getElementById('photo-lightbox');
+            const track = document.getElementById('lightbox-track');
+            track.innerHTML = items.map((it, i) => `
+                <div class="lightbox-slide">
+                    <img src="${escapeHtml(it.url)}" referrerpolicy="no-referrer" alt="Photo ${i + 1}" draggable="false">
+                </div>
+            `).join('');
+            modal.classList.add('open');
+            document.getElementById('lightbox-prev').style.display = items.length > 1 ? 'block' : 'none';
+            document.getElementById('lightbox-next').style.display = items.length > 1 ? 'block' : 'none';
+            updateLightboxMeta();
+            requestAnimationFrame(() => {
+                track.scrollLeft = state.lightboxIdx * track.clientWidth;
+            });
+        }
+
+        function updateLightboxMeta() {
+            const total = state.lightboxItems.length;
+            const cur = state.lightboxItems[state.lightboxIdx];
+            document.getElementById('lightbox-counter').innerText = `${state.lightboxIdx + 1} / ${total}`;
+            document.getElementById('lightbox-caption').innerText = cur?.caption || '';
+        }
+
+        function scrollLightboxTo(idx) {
+            const total = state.lightboxItems.length;
+            if (total === 0) return;
+            state.lightboxIdx = ((idx % total) + total) % total;
+            const track = document.getElementById('lightbox-track');
+            track.scrollTo({ left: state.lightboxIdx * track.clientWidth, behavior: 'smooth' });
+            updateLightboxMeta();
+        }
+
+        function closeLightbox() {
+            document.getElementById('photo-lightbox').classList.remove('open');
         }
 
         async function handleGalleryFilesUpload(fileList) {
@@ -2959,7 +3102,7 @@
                 let coverMarked = false;
                 grid.innerHTML = state.extractedImages.map((img, i) => {
                     let badge = img.selected ? `✓ ${img.label}` : img.label;
-                    if (img.selected && img.label !== 'Logo' && !coverMarked) {
+                    if (img.selected && !coverMarked) {
                         badge = '★ Cover';
                         coverMarked = true;
                     }
@@ -2967,9 +3110,18 @@
                         <div class="media-thumb ${img.selected ? 'selected' : ''}" data-idx="${i}" title="Tap to select or unselect">
                             <img src="${escapeHtml(img.url)}" referrerpolicy="no-referrer" alt="${escapeHtml(img.label)}" onerror="this.style.opacity='0.25'">
                             <span class="media-tag">${escapeHtml(badge)}</span>
+                            <button type="button" class="media-zoom-btn" data-zoom-idx="${i}" title="Enlarge & scroll photos">🔍</button>
                         </div>
                     `;
                 }).join('');
+
+                grid.querySelectorAll('.media-zoom-btn').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        e.stopPropagation();
+                        const idx = parseInt(btn.dataset.zoomIdx, 10);
+                        openLightbox(state.extractedImages.map(x => ({ url: x.url, caption: x.label })), idx);
+                    });
+                });
 
                 grid.querySelectorAll('.media-thumb').forEach(el => {
                     el.addEventListener('click', () => {
@@ -2983,10 +3135,7 @@
         }
 
         function getSelectedGalleryItems() {
-            const nonLogo = state.extractedImages.filter(i => i.selected && i.label !== 'Logo');
-            if (nonLogo.length > 0) return nonLogo;
-            const logoUrl = document.getElementById('field-logoUrl').value.trim();
-            return logoUrl ? [{ url: logoUrl, file: state.logoFile }] : [];
+            return state.extractedImages.filter(i => i.selected);
         }
 
         function renderShowcaseEditor() {
@@ -2997,7 +3146,7 @@
             }
             container.innerHTML = state.showcasePhotos.map((sp, idx) => `
                 <div class="showcase-card-row" data-idx="${idx}">
-                    <img src="${escapeHtml(sp.url)}" referrerpolicy="no-referrer" alt="Showcase ${idx + 1}" onerror="this.style.opacity='0.3'">
+                    <img src="${escapeHtml(sp.url)}" class="sc-zoom-img" data-idx="${idx}" referrerpolicy="no-referrer" alt="Showcase ${idx + 1}" style="cursor: zoom-in;" title="Tap to enlarge & scroll" onerror="this.style.opacity='0.3'">
                     <div style="flex: 1;">
                         <div style="display: flex; gap: 6px; margin-bottom: 8px;">
                             <input type="text" class="input-std sc-tag-input" placeholder="Add tag (e.g. Pelamin, Catering)" style="margin-bottom: 0; padding: 7px 10px; font-size: 0.82rem;">
@@ -3013,6 +3162,16 @@
                     </div>
                 </div>
             `).join('');
+
+            container.querySelectorAll('.sc-zoom-img').forEach(img => {
+                img.addEventListener('click', () => {
+                    const idx = parseInt(img.dataset.idx, 10);
+                    openLightbox(state.showcasePhotos.map(s => ({
+                        url: s.url,
+                        caption: (s.tags || []).map(t => `#${t}`).join(' ')
+                    })), idx);
+                });
+            });
 
             container.querySelectorAll('.showcase-card-row').forEach(row => {
                 const idx = parseInt(row.dataset.idx, 10);
@@ -3043,10 +3202,10 @@
             });
         }
 
-        function buildListingObject(resolvedImageUrls = null, resolvedShowcase = null, resolvedLogoUrl = null) {
+        function buildListingObject(resolvedImageUrls = null, resolvedShowcase = null) {
             const isActive = document.getElementById('field-isActive').checked;
             const businessName = document.getElementById('field-businessName').value.trim();
-            const logoUrl = resolvedLogoUrl !== null ? resolvedLogoUrl : (document.getElementById('field-logoUrl').value.trim() || null);
+            const logoUrl = null;
             const category = document.getElementById('field-category').value;
             const subRaw = document.getElementById('field-subCategory').value;
             const subCategory = subRaw === 'Other' ? document.getElementById('field-otherSubCat').value.trim() : subRaw;
@@ -3058,7 +3217,7 @@
             const contactEmail = document.getElementById('field-contactEmail').value.trim();
             const website = document.getElementById('field-website').value.trim();
             const instagram = document.getElementById('field-instagram').value.trim().replace(/^@/, '');
-            const availabilityStatus = document.getElementById('field-availabilityStatus').value;
+            const availabilityStatus = 'Available';
             const isHalal = document.getElementById('field-isHalal').checked;
             const imageUrls = resolvedImageUrls || getSelectedGalleryItems().map(i => i.url);
             const showcasePhotos = resolvedShowcase || state.showcasePhotos.map(sp => ({
@@ -3110,7 +3269,6 @@
 
         function refreshAll() {
             renderStepper();
-            renderLogoPreview();
             const obj = buildListingObject();
 
             // 1. Update App Detail Preview (Swipeable Photo Carousel)
@@ -3127,10 +3285,17 @@
                 heroTrack.style.display = 'flex';
                 heroEmpty.style.display = 'none';
                 heroTrack.innerHTML = imgs.map((u, i) => `
-                    <div class="app-hero-slide">
+                    <div class="app-hero-slide" data-idx="${i}" title="Tap to enlarge">
                         <img src="${escapeHtml(u)}" referrerpolicy="no-referrer" alt="Photo ${i + 1}" draggable="false">
                     </div>
                 `).join('');
+                heroTrack.querySelectorAll('.app-hero-slide').forEach(slide => {
+                    slide.addEventListener('click', () => {
+                        if (didHeroDrag) { didHeroDrag = false; return; }
+                        const idx = parseInt(slide.dataset.idx, 10) || 0;
+                        openLightbox(imgs.map((url, k) => ({ url, caption: `Cover Photo ${k + 1} of ${imgs.length}` })), idx);
+                    });
+                });
                 heroTrack.scrollLeft = state.previewHeroIdx * heroTrack.clientWidth;
             } else {
                 heroTrack.style.display = 'none';
@@ -3182,12 +3347,21 @@
             const scRow = document.getElementById('app-showcase-row');
             if (obj.showcasePhotos.length > 0) {
                 scSec.style.display = 'block';
-                scRow.innerHTML = obj.showcasePhotos.map(sp => `
-                    <div class="app-showcase-item">
+                scRow.innerHTML = obj.showcasePhotos.map((sp, idx) => `
+                    <div class="app-showcase-item" data-idx="${idx}" title="Tap to enlarge">
                         <img src="${escapeHtml(sp.url)}" referrerpolicy="no-referrer" alt="Showcase" onerror="this.style.opacity='0.25'">
                         ${sp.tags && sp.tags.length > 0 ? `<div class="app-showcase-tag">#${escapeHtml(sp.tags[0])}</div>` : ''}
                     </div>
                 `).join('');
+                scRow.querySelectorAll('.app-showcase-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const idx = parseInt(item.dataset.idx, 10) || 0;
+                        openLightbox(obj.showcasePhotos.map((p, k) => ({
+                            url: p.url,
+                            caption: p.tags && p.tags.length > 0 ? `#${p.tags.join(' #')}` : `Showcase Photo ${k + 1} of ${obj.showcasePhotos.length}`
+                        })), idx);
+                    });
+                });
             } else {
                 scSec.style.display = 'none';
             }
@@ -3501,8 +3675,6 @@
         function applyExtractedToForm(parsed, logoUrl = '', postImages = []) {
             document.getElementById('field-businessName').value = parsed.businessName || '';
             document.getElementById('field-instagram').value = parsed.instagram || '';
-            state.logoFile = null;
-            document.getElementById('field-logoUrl').value = logoUrl || '';
 
             const cat = parsed.category && state.categoryData[parsed.category] ? parsed.category : Object.keys(state.categoryData)[0];
             populateCategoryDropdown(cat, parsed.subCategory || '');
@@ -3549,12 +3721,14 @@
             // Preserve locally uploaded files if user already uploaded any
             const localUploads = state.extractedImages.filter(i => i.file);
             state.extractedImages = [...localUploads];
-            if (logoUrl) state.extractedImages.push({ url: logoUrl, selected: true, label: 'Logo' });
             (postImages || []).slice(0, 8).forEach((url, idx) => {
                 if (url !== logoUrl) {
                     state.extractedImages.push({ url, selected: idx < 4, label: `Imported ${idx + 1}` });
                 }
             });
+            if (logoUrl) {
+                state.extractedImages.push({ url: logoUrl, selected: (postImages || []).length === 0, label: 'Profile Pic' });
+            }
             renderMediaGrids();
 
             if (state.showcasePhotos.length === 0) {
@@ -3679,10 +3853,9 @@
 
             try {
                 const selectedGallery = getSelectedGalleryItems();
-                const galleryUploads = selectedGallery.filter(i => i.file).length;
-                const showcaseUploads = state.showcasePhotos.filter(sp => sp.file).length;
-                const logoUpload = state.logoFile ? 1 : 0;
-                const totalUploads = galleryUploads + showcaseUploads + logoUpload;
+                const galleryToUpload = selectedGallery.filter(i => i.file || (i.url && !isOwnFirebaseStorageUrl(i.url)));
+                const showcaseToUpload = state.showcasePhotos.filter(sp => sp.file || (sp.url && !isOwnFirebaseStorageUrl(sp.url)));
+                const totalUploads = galleryToUpload.length + showcaseToUpload.length;
                 let doneUploads = 0;
 
                 const tickProgress = (label) => {
@@ -3692,68 +3865,87 @@
                     progBar.style.width = `${pct}%`;
                 };
 
-                let finalLogoUrl = document.getElementById('field-logoUrl').value.trim() || null;
-                if (state.logoFile) {
-                    tickProgress('Uploading your business logo...');
-                    finalLogoUrl = await uploadBlobToStorage(
-                        `vendors/${user.uid}/logo/logo_${Date.now()}.jpg`,
-                        state.logoFile
-                    );
-                    doneUploads++;
-                }
-
+                // 1. Ensure ALL Gallery / Cover Photos are saved in Firebase Storage
                 const finalImageUrls = [];
                 for (let i = 0; i < selectedGallery.length; i++) {
                     const item = selectedGallery[i];
-                    if (item.file) {
-                        tickProgress(`Uploading your listing photo ${i + 1} of ${selectedGallery.length}...`);
-                        const url = await uploadBlobToStorage(
-                            `vendors/${user.uid}/listings/${Date.now()}_${i}.jpg`,
-                            item.file
-                        );
-                        finalImageUrls.push(url);
-                        doneUploads++;
-                    } else if (item.url && !item.url.startsWith('blob:')) {
+                    if (isOwnFirebaseStorageUrl(item.url)) {
                         finalImageUrls.push(item.url);
+                        continue;
                     }
+                    tickProgress(`Saving listing photo ${i + 1} of ${selectedGallery.length} to Firebase Storage...`);
+                    let imgBlob = item.file;
+                    if (!imgBlob && item.url && !item.url.startsWith('blob:')) {
+                        const rawImg = await fetchRemoteImageAsBlob(item.url);
+                        imgBlob = (await compressImageFile(rawImg, 1400, 0.85)).blob;
+                    }
+                    if (!imgBlob) continue;
+                    const uploadedUrl = await uploadBlobToStorage(
+                        `vendors/${user.uid}/listings/${Date.now()}_${i}.jpg`,
+                        imgBlob
+                    );
+                    item.url = uploadedUrl;
+                    item.file = null;
+                    finalImageUrls.push(uploadedUrl);
+                    doneUploads++;
                 }
 
+                // 2. Ensure ALL Showcase Photos + Thumbnails are saved in Firebase Storage
                 const finalShowcase = [];
                 for (let i = 0; i < state.showcasePhotos.length; i++) {
                     const sp = state.showcasePhotos[i];
-                    if (sp.file) {
-                        tickProgress(`Uploading your portfolio photo ${i + 1} of ${state.showcasePhotos.length}...`);
-                        const ts = Date.now();
-                        const url = await uploadBlobToStorage(
-                            `vendors/${user.uid}/listings/${docIdToSave}/showcase_${ts}_${i}.jpg`,
-                            sp.file
-                        );
-                        let thumbnailUrl = url;
-                        if (sp.thumbFile) {
-                            thumbnailUrl = await uploadBlobToStorage(
-                                `vendors/${user.uid}/listings/${docIdToSave}/thumbnail_${ts}_${i}.jpg`,
-                                sp.thumbFile
-                            );
-                        }
-                        finalShowcase.push({
-                            url,
-                            thumbnailUrl,
-                            aspectRatio: sp.aspectRatio || 1,
-                            tags: sp.tags || []
-                        });
-                        doneUploads++;
-                    } else if (sp.url && !sp.url.startsWith('blob:')) {
+                    if (isOwnFirebaseStorageUrl(sp.url) && isOwnFirebaseStorageUrl(sp.thumbnailUrl || sp.url)) {
                         finalShowcase.push({
                             url: sp.url,
                             thumbnailUrl: sp.thumbnailUrl || sp.url,
                             aspectRatio: sp.aspectRatio || 1,
                             tags: sp.tags || []
                         });
+                        continue;
                     }
+                    tickProgress(`Saving portfolio photo ${i + 1} of ${state.showcasePhotos.length} to Firebase Storage...`);
+                    let origBlob = sp.file;
+                    let thumbBlob = sp.thumbFile;
+                    let aspectRatio = sp.aspectRatio || 1;
+
+                    if (!origBlob && sp.url && !sp.url.startsWith('blob:')) {
+                        const rawSc = await fetchRemoteImageAsBlob(sp.url);
+                        const compressedOrig = await compressImageFile(rawSc, 1400, 0.85);
+                        origBlob = compressedOrig.blob;
+                        aspectRatio = compressedOrig.aspectRatio;
+                        thumbBlob = (await compressImageFile(rawSc, 400, 0.75)).blob;
+                    }
+                    if (!origBlob) continue;
+                    if (!thumbBlob) {
+                        thumbBlob = (await compressImageFile(origBlob, 400, 0.75)).blob;
+                    }
+
+                    const ts = Date.now();
+                    const uploadedUrl = await uploadBlobToStorage(
+                        `vendors/${user.uid}/listings/${docIdToSave}/showcase_${ts}_${i}.jpg`,
+                        origBlob
+                    );
+                    const uploadedThumbUrl = await uploadBlobToStorage(
+                        `vendors/${user.uid}/listings/${docIdToSave}/thumbnail_${ts}_${i}.jpg`,
+                        thumbBlob
+                    );
+                    sp.url = uploadedUrl;
+                    sp.thumbnailUrl = uploadedThumbUrl;
+                    sp.aspectRatio = aspectRatio;
+                    sp.file = null;
+                    sp.thumbFile = null;
+
+                    finalShowcase.push({
+                        url: uploadedUrl,
+                        thumbnailUrl: uploadedThumbUrl,
+                        aspectRatio,
+                        tags: sp.tags || []
+                    });
+                    doneUploads++;
                 }
 
                 tickProgress(asDraft ? 'Saving draft to your MajlisHub account...' : 'Publishing listing to your MajlisHub account...');
-                const payload = buildListingObject(finalImageUrls, finalShowcase, finalLogoUrl);
+                const payload = buildListingObject(finalImageUrls, finalShowcase);
                 if (asDraft) {
                     payload.status = 'Draft';
                     if (!payload.businessName) payload.businessName = 'Untitled Draft';
@@ -3791,6 +3983,9 @@
                 progBar.style.width = '100%';
 
                 await verifyVendorRoleAndLoadListings(user);
+                renderMediaGrids();
+                renderShowcaseEditor();
+                refreshAll();
                 updateAuthUI();
 
                 if (state.currentStep !== 7) goToStep(7);
@@ -3825,25 +4020,8 @@
             const handle = linkCheck.valid ? linkCheck.handle : document.getElementById('field-instagram').value.trim();
             const firstLine = rawText.split('\n')[0] || handle;
             const structured = parseMalaysianVendorHeuristics(rawText, handle, firstLine.slice(0, 40), []);
-            applyExtractedToForm(structured, document.getElementById('field-logoUrl').value.trim(), []);
+            applyExtractedToForm(structured, '', []);
             setStatus('✅ Auto-filled your details from your bio! Check Steps 1–7 and preview in Step 8.', 'success');
-        });
-
-        // Logo Upload
-        const logoInput = document.getElementById('logo-file-input');
-        document.getElementById('btn-upload-logo').addEventListener('click', () => logoInput.click());
-        document.getElementById('btn-clear-logo').addEventListener('click', () => {
-            state.logoFile = null;
-            document.getElementById('field-logoUrl').value = '';
-            refreshAll();
-        });
-        logoInput.addEventListener('change', async (e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            const { blob } = await compressImageFile(f, 600, 0.85);
-            state.logoFile = blob;
-            document.getElementById('field-logoUrl').value = URL.createObjectURL(blob);
-            refreshAll();
         });
 
         // Gallery Dropzone & Upload Button
@@ -3955,8 +4133,8 @@
             refreshAll();
         });
 
-        ['field-businessName', 'field-logoUrl', 'field-otherSubCat', 'field-location', 'field-coordinates',
-         'field-isHalal', 'field-availabilityStatus', 'field-whatsapp', 'field-contactEmail',
+        ['field-businessName', 'field-otherSubCat', 'field-location', 'field-coordinates',
+         'field-isHalal', 'field-whatsapp', 'field-contactEmail',
          'field-website', 'field-instagram', 'field-policy'].forEach(id => {
             const el = document.getElementById(id);
             el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', refreshAll);
@@ -3992,12 +4170,14 @@
         }, { passive: true });
 
         // Also allow desktop mouse drag swiping in addition to mobile touch swipe
+        var didHeroDrag = false;
         let mouseDragStartX = null;
-        heroTrackEl.addEventListener('mousedown', e => { mouseDragStartX = e.clientX; });
+        heroTrackEl.addEventListener('mousedown', e => { mouseDragStartX = e.clientX; didHeroDrag = false; });
         heroTrackEl.addEventListener('mouseup', e => {
             if (mouseDragStartX === null) return;
             const diff = mouseDragStartX - e.clientX;
             mouseDragStartX = null;
+            if (Math.abs(diff) > 10) didHeroDrag = true;
             if (Math.abs(diff) > 35) {
                 scrollPreviewHeroTo(state.previewHeroIdx + (diff > 0 ? 1 : -1));
             }
@@ -4008,6 +4188,44 @@
         });
         document.getElementById('app-hero-next').addEventListener('click', () => {
             scrollPreviewHeroTo(state.previewHeroIdx + 1);
+        });
+
+        // Photo Lightbox interactions (swipe, buttons, keyboard)
+        const lbModal = document.getElementById('photo-lightbox');
+        const lbTrack = document.getElementById('lightbox-track');
+        document.getElementById('btn-close-lightbox').addEventListener('click', closeLightbox);
+        lbModal.addEventListener('click', e => {
+            if (e.target === lbModal || e.target === lbTrack || e.target.classList?.contains('lightbox-slide')) {
+                closeLightbox();
+            }
+        });
+        document.getElementById('lightbox-prev').addEventListener('click', () => scrollLightboxTo(state.lightboxIdx - 1));
+        document.getElementById('lightbox-next').addEventListener('click', () => scrollLightboxTo(state.lightboxIdx + 1));
+        lbTrack.addEventListener('scroll', () => {
+            const w = lbTrack.clientWidth;
+            if (w > 0) {
+                const idx = Math.round(lbTrack.scrollLeft / w);
+                if (idx !== state.lightboxIdx && idx >= 0 && idx < state.lightboxItems.length) {
+                    state.lightboxIdx = idx;
+                    updateLightboxMeta();
+                }
+            }
+        }, { passive: true });
+        let lbDragStartX = null;
+        lbTrack.addEventListener('mousedown', e => { lbDragStartX = e.clientX; });
+        lbTrack.addEventListener('mouseup', e => {
+            if (lbDragStartX === null) return;
+            const diff = lbDragStartX - e.clientX;
+            lbDragStartX = null;
+            if (Math.abs(diff) > 35) {
+                scrollLightboxTo(state.lightboxIdx + (diff > 0 ? 1 : -1));
+            }
+        });
+        document.addEventListener('keydown', e => {
+            if (!lbModal.classList.contains('open')) return;
+            if (e.key === 'Escape') closeLightbox();
+            else if (e.key === 'ArrowLeft') scrollLightboxTo(state.lightboxIdx - 1);
+            else if (e.key === 'ArrowRight') scrollLightboxTo(state.lightboxIdx + 1);
         });
         document.getElementById('mode-btn-detail').addEventListener('click', () => {
             document.getElementById('mode-btn-detail').classList.add('active');
