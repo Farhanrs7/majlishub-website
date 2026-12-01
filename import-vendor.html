@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>MajlisHub | Quick Listing</title>
-    <meta name="description" content="Create my MajlisHub vendor listing from my Threads profile, upload my photos, preview how it looks in the app, and publish to my account.">
+    <meta name="description" content="Paste your Threads profile link, upload your photos, preview how your listing looks in the app, and save or publish to your MajlisHub vendor account.">
 
     <link rel="icon" type="image/png" href="assets/app_logo.png">
     <link rel="icon" type="image/svg+xml" href="assets/MajlisHubLogoSVG.svg">
@@ -1309,42 +1309,27 @@
             <div class="beta-pill">✨ MajlisHub Business Portal</div>
             <h1>Quick Listing</h1>
             <p>
-                I want to import my <b>Threads</b> profile, upload my photos, preview how my listing will appear in the MajlisHub app, and publish it straight to my vendor account.
+                Paste your <b>Threads</b> profile link to auto-fill your details, upload your photos, preview how your listing will look in the MajlisHub app, and save a draft or publish straight to your vendor account.
             </p>
-        </div>
-
-        <!-- ACCOUNT STATUS BAR -->
-        <div class="account-bar" id="account-bar">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 1.25rem;" id="account-bar-icon">👤</span>
-                <div>
-                    <strong style="font-size: 0.92rem; display: block;" id="account-bar-title">Sign in to save my listing to the MajlisHub app</strong>
-                    <span style="font-size: 0.78rem; color: var(--text-muted);" id="account-bar-sub">I'll log in or create a free vendor account so my listing shows up when I open the app.</span>
-                </div>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button type="button" class="btn-biz" id="btn-open-auth-modal" style="padding: 9px 18px; font-size: 0.84rem;">Log In / Sign Up</button>
-                <button type="button" class="btn-outline" id="btn-sign-out" style="display: none;">Sign Out</button>
-            </div>
         </div>
 
         <!-- IMPORT FROM THREADS ONLY -->
         <div class="card-box">
             <div class="card-title-row">
-                <h2>🧵 Import From My Threads Profile</h2>
+                <h2>🧵 Import From Your Threads Profile</h2>
             </div>
             <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
-                I can paste my Threads profile link below to auto-fill my business name, bio, location, WhatsApp, packages, and photos — or skip this and fill in the steps below.
+                Paste your Threads profile link below to auto-fill your business name, bio, location, WhatsApp, packages, and photos — or skip this and fill in the steps below.
             </p>
 
             <form id="extract-form">
                 <div class="extract-input-row">
                     <div class="url-input-wrap">
                         <span class="url-input-icon">🧵</span>
-                        <input type="text" id="profile-url-input" placeholder="Paste my Threads profile link (https://www.threads.com/@...)" required>
+                        <input type="text" id="profile-url-input" placeholder="Paste your Threads profile link (https://www.threads.com/@...)" required>
                     </div>
                     <button type="submit" id="btn-extract" class="btn-gradient">
-                        <span id="extract-btn-label">⚡ Import My Threads Profile</span>
+                        <span id="extract-btn-label">⚡ Import Your Threads Profile</span>
                     </button>
                 </div>
             </form>
@@ -1354,14 +1339,14 @@
             <!-- Optional Threads Bio Paste Assist (if Threads account is private) -->
             <div id="fallback-panel" class="fallback-panel">
                 <div style="margin-bottom: 8px;">
-                    <strong style="color: #92400E; font-size: 0.92rem;">📋 Paste My Threads Bio Instead (Optional)</strong>
+                    <strong style="color: #92400E; font-size: 0.92rem;">📋 Paste Your Threads Bio Instead (Optional)</strong>
                 </div>
                 <p style="font-size: 0.82rem; color: #78350F; margin-bottom: 10px;">
-                    My Threads profile couldn't be read automatically (it may be private). I can paste my Threads bio or package details below to auto-fill, or fill Step 1 directly.
+                    Your Threads profile couldn't be read automatically (it may be private). Paste your Threads bio or package details below to auto-fill, or fill in Step 1 directly.
                 </p>
-                <textarea id="raw-bio-textarea" class="textarea-std" rows="3" placeholder="Paste my Threads bio, location, prices, and WhatsApp number..."></textarea>
+                <textarea id="raw-bio-textarea" class="textarea-std" rows="3" placeholder="Paste your Threads bio, location, prices, and WhatsApp number..."></textarea>
                 <button type="button" id="btn-parse-manual" class="btn-gradient" style="padding: 10px 18px; font-size: 0.85rem;">
-                    ✨ Auto-Fill From My Bio
+                    ✨ Auto-Fill From Your Bio
                 </button>
             </div>
         </div>
@@ -1371,10 +1356,11 @@
             <div class="progress-top-row">
                 <div>
                     <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;" id="wizard-step-counter">Step 1 of 8</span>
-                    <h2 style="margin: 2px 0 0; font-size: 1.25rem;" id="wizard-step-title">1. Business Information</h2>
+                    <h2 style="margin: 2px 0 0; font-size: 1.25rem;" id="wizard-step-title">1. Your Business Information</h2>
                 </div>
-                <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span id="wizard-pct-label" style="font-weight: 800; color: var(--biz-blue); font-size: 0.96rem;">0% Completed</span>
+                    <button type="button" class="btn-outline" id="btn-top-save-draft">💾 Save Draft</button>
                     <button type="button" class="btn-outline" id="btn-jump-preview" style="border-color: var(--app-pink); color: var(--app-pink);">📱 Preview & Publish</button>
                 </div>
             </div>
@@ -1387,7 +1373,7 @@
         <!-- STEP 1: BUSINESS INFORMATION -->
         <section class="card-box step-panel active" data-step="0">
             <div class="card-title-row">
-                <h2>1️⃣ My Business Information</h2>
+                <h2>1️⃣ Your Business Information</h2>
                 <span style="font-size: 0.8rem; color: var(--text-muted);">Step 1 of 7</span>
             </div>
 
@@ -1478,7 +1464,7 @@
                 <input type="file" id="gallery-file-input" accept="image/*" multiple style="display: none;">
                 <div style="font-size: 1.5rem; margin-bottom: 4px;">📸</div>
                 <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-dark);">Drag & drop photos here, or use the Upload Photos button</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">JPG, PNG or WebP • First selected photo becomes my Cover Photo</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">JPG, PNG or WebP • First selected photo becomes your Cover Photo</div>
             </div>
             <div id="step1-media-grid" class="media-grid"></div>
 
@@ -1491,7 +1477,7 @@
         <!-- STEP 2: ABOUT YOUR BUSINESS & HIGHLIGHTS -->
         <section class="card-box step-panel" data-step="1">
             <div class="card-title-row">
-                <h2>2️⃣ About My Business</h2>
+                <h2>2️⃣ About Your Business</h2>
                 <span style="font-size: 0.8rem; color: var(--text-muted);">Step 2 of 7</span>
             </div>
 
@@ -1518,7 +1504,7 @@
         <!-- STEP 3: SERVICES & PACKAGES -->
         <section class="card-box step-panel" data-step="2">
             <div class="card-title-row">
-                <h2>3️⃣ My Services & Packages <span class="req-star">*</span></h2>
+                <h2>3️⃣ Your Services & Packages <span class="req-star">*</span></h2>
                 <button type="button" id="btn-add-pricing" class="btn-outline">+ Add Package</button>
             </div>
             <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;">
@@ -1535,7 +1521,7 @@
         <!-- STEP 4: AVAILABILITY -->
         <section class="card-box step-panel" data-step="3">
             <div class="card-title-row">
-                <h2>4️⃣ My Availability & Blocked Dates</h2>
+                <h2>4️⃣ Your Availability & Blocked Dates</h2>
                 <span id="blocked-dates-count-badge" style="font-size: 0.8rem; font-weight: 700; color: var(--biz-blue);">No dates blocked</span>
             </div>
 
@@ -1558,7 +1544,7 @@
         <!-- STEP 5: GET QUOTE FORM -->
         <section class="card-box step-panel" data-step="4">
             <div class="card-title-row">
-                <h2>5️⃣ My Customer Quote Form <span class="req-star">*</span></h2>
+                <h2>5️⃣ Your Customer Quote Form <span class="req-star">*</span></h2>
                 <button type="button" id="btn-add-quote-field" class="btn-outline">+ Add Question</button>
             </div>
             <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;">
@@ -1606,7 +1592,7 @@
         <!-- STEP 6: BUSINESS DETAILS -->
         <section class="card-box step-panel" data-step="5">
             <div class="card-title-row">
-                <h2>6️⃣ My Contact & Booking Policies</h2>
+                <h2>6️⃣ Your Contact & Booking Policies</h2>
                 <span style="font-size: 0.8rem; color: var(--text-muted);">Step 6 of 7</span>
             </div>
 
@@ -1650,7 +1636,7 @@
         <!-- STEP 7: PORTFOLIO & SHOWCASE PHOTOS -->
         <section class="card-box step-panel" data-step="6">
             <div class="card-title-row">
-                <h2>7️⃣ My Portfolio Showcase <span class="req-star">*</span></h2>
+                <h2>7️⃣ Your Portfolio Showcase <span class="req-star">*</span></h2>
                 <span style="font-size: 0.8rem; color: var(--text-muted);">Step 7 of 7</span>
             </div>
 
@@ -1684,7 +1670,7 @@
                 <!-- LEFT: IN-APP MOBILE PREVIEW -->
                 <div class="card-box" style="padding: 20px;">
                     <div class="card-title-row" style="margin-bottom: 10px;">
-                        <h2>📱 How Couples Will See My Listing</h2>
+                        <h2>📱 How Couples Will See Your Listing</h2>
                         <span style="font-size: 0.75rem; color: #059669; font-weight: 700;">App Preview</span>
                     </div>
 
@@ -1853,7 +1839,7 @@
                 <div>
                     <div class="card-box">
                         <div class="card-title-row">
-                            <h2>✅ My Listing Checklist</h2>
+                            <h2>✅ Your Listing Checklist</h2>
                             <span id="review-ready-badge" style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #FEF3C7; color: #92400E;">Checking...</span>
                         </div>
                         <div id="review-checklist-rows"></div>
@@ -1861,24 +1847,27 @@
 
                     <div class="card-box">
                         <div class="card-title-row">
-                            <h2>🚀 Save & Publish to My MajlisHub Account</h2>
+                            <h2>🚀 Save Draft or Publish to Your MajlisHub Account</h2>
                         </div>
 
                         <!-- Shown when user is NOT signed in -->
                         <div id="publish-auth-gate">
                             <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
-                                Log in or create a free MajlisHub vendor account to bind this listing to your profile. Once saved, it will appear immediately when you sign into the MajlisHub app.
+                                Log in or create a free MajlisHub vendor account to save a draft or publish this listing to your profile. Once saved, it will show up automatically when you log into the MajlisHub app.
                             </p>
                             <button type="button" class="btn-gradient" id="btn-gate-open-auth" style="width: 100%; padding: 14px;">
-                                🔐 Log In / Sign Up to Publish Listing
+                                🔐 Log In / Sign Up to Save Draft or Publish
                             </button>
                         </div>
 
                         <!-- Shown when user IS signed in -->
                         <div id="publish-signed-in-panel" style="display: none;">
-                            <div style="padding: 12px 14px; background: #F0FDF9; border: 1px solid #A7F3D0; border-radius: 12px; margin-bottom: 14px; font-size: 0.84rem;">
-                                <div>✅ Binding listing to: <strong id="bound-account-email"></strong></div>
-                                <div id="bound-listings-summary" style="font-size: 0.78rem; color: #065F46; margin-top: 4px;">Checking existing listings...</div>
+                            <div style="padding: 12px 14px; background: #F0FDF9; border: 1px solid #A7F3D0; border-radius: 12px; margin-bottom: 14px; font-size: 0.84rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <div>
+                                    <div>✅ Signed in as: <strong id="bound-account-email"></strong></div>
+                                    <div id="bound-listings-summary" style="font-size: 0.78rem; color: #065F46; margin-top: 4px;">Checking your existing listings...</div>
+                                </div>
+                                <button type="button" class="btn-outline" id="btn-sign-out" style="padding: 6px 12px; font-size: 0.78rem;">Sign Out</button>
                             </div>
 
                             <div id="target-listing-slot-wrap" style="display: none;">
@@ -1888,7 +1877,7 @@
 
                             <div id="publish-progress-wrap" style="display: none; margin-bottom: 14px;">
                                 <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">
-                                    <span id="publish-progress-label">Uploading photos...</span>
+                                    <span id="publish-progress-label">Uploading your photos...</span>
                                     <span id="publish-progress-pct">0%</span>
                                 </div>
                                 <div class="progress-bar-track" style="margin-bottom: 0;">
@@ -1896,9 +1885,14 @@
                                 </div>
                             </div>
 
-                            <button type="button" id="btn-publish-listing" class="btn-gradient" style="width: 100%; padding: 14px;">
-                                🚀 Publish Listing to My MajlisHub Account
-                            </button>
+                            <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px;">
+                                <button type="button" id="btn-save-draft" class="btn-outline" style="padding: 13px 16px; font-size: 0.9rem; justify-content: center; border-color: var(--biz-blue); color: var(--biz-blue);">
+                                    💾 Save Draft
+                                </button>
+                                <button type="button" id="btn-publish-listing" class="btn-gradient" style="padding: 13px 16px;">
+                                    🚀 Publish Listing
+                                </button>
+                            </div>
                             <div id="publish-result-banner" class="status-banner"></div>
                         </div>
                     </div>
@@ -2107,14 +2101,14 @@
         const PAYMENT_OPTIONS = ["Bank Transfer", "Cash", "DuitNow", "Invoice"];
 
         const STEPS = [
-            { title: "Business Info", full: "1. My Business Information" },
-            { title: "About", full: "2. About My Business" },
-            { title: "Packages", full: "3. My Services & Packages" },
-            { title: "Availability", full: "4. My Availability" },
-            { title: "Quote Form", full: "5. My Customer Quote Form" },
-            { title: "Details", full: "6. My Contact & Policies" },
-            { title: "Portfolio", full: "7. My Portfolio Showcase" },
-            { title: "Preview & Publish", full: "8. Preview & Publish My Listing" }
+            { title: "Business Info", full: "1. Your Business Information" },
+            { title: "About", full: "2. About Your Business" },
+            { title: "Packages", full: "3. Your Services & Packages" },
+            { title: "Availability", full: "4. Your Availability" },
+            { title: "Quote Form", full: "5. Your Customer Quote Form" },
+            { title: "Details", full: "6. Your Contact & Policies" },
+            { title: "Portfolio", full: "7. Your Portfolio Showcase" },
+            { title: "Preview & Publish", full: "8. Preview & Publish Your Listing" }
         ];
 
         const state = {
@@ -2122,6 +2116,7 @@
             currentUser: null,
             existingListings: [], // { id, businessName }
             authMode: 'signin',   // 'signin' | 'signup'
+            pendingDraftSave: false,
             categoryData: { ...DEFAULT_CATEGORIES },
             logoFile: null,
             extractedImages: [], // { url, file?, selected, label }
@@ -2276,20 +2271,10 @@
 
         function updateAuthUI() {
             const user = state.currentUser;
-            const bar = document.getElementById('account-bar');
-            const authBtn = document.getElementById('btn-open-auth-modal');
-            const signOutBtn = document.getElementById('btn-sign-out');
             const gate = document.getElementById('publish-auth-gate');
             const signedPanel = document.getElementById('publish-signed-in-panel');
 
             if (user) {
-                bar.classList.add('signed-in');
-                document.getElementById('account-bar-icon').innerText = '✅';
-                document.getElementById('account-bar-title').innerText = `Signed in as ${user.displayName || user.email}`;
-                document.getElementById('account-bar-sub').innerText = `Bound to your MajlisHub vendor account (${user.email || 'Vendor'})`;
-                authBtn.style.display = 'none';
-                signOutBtn.style.display = 'inline-flex';
-
                 gate.style.display = 'none';
                 signedPanel.style.display = 'block';
                 document.getElementById('bound-account-email').innerText = user.email || user.uid;
@@ -2297,7 +2282,7 @@
                 const count = state.existingListings.length;
                 document.getElementById('bound-listings-summary').innerText =
                     count === 0
-                        ? 'You have 0 listings in the app. Publishing will create your first listing!'
+                        ? 'You have 0 listings in the app. Saving or publishing will create your first listing!'
                         : `You currently have ${count} of 3 listings in the app.`;
 
                 const slotWrap = document.getElementById('target-listing-slot-wrap');
@@ -2325,13 +2310,6 @@
                     refreshAll();
                 }
             } else {
-                bar.classList.remove('signed-in');
-                document.getElementById('account-bar-icon').innerText = '👤';
-                document.getElementById('account-bar-title').innerText = 'Sign in to save my listing to the MajlisHub app';
-                document.getElementById('account-bar-sub').innerText = "I'll log in or create a free vendor account so my listing shows up when I open the app.";
-                authBtn.style.display = 'inline-flex';
-                signOutBtn.style.display = 'none';
-
                 gate.style.display = 'block';
                 signedPanel.style.display = 'none';
             }
@@ -2353,9 +2331,11 @@
             updateAuthUI();
         });
 
-        document.getElementById('btn-open-auth-modal').addEventListener('click', () => openAuthModal('signin'));
         document.getElementById('btn-gate-open-auth').addEventListener('click', () => openAuthModal('signup'));
-        document.getElementById('btn-close-auth-modal').addEventListener('click', closeAuthModal);
+        document.getElementById('btn-close-auth-modal').addEventListener('click', () => {
+            state.pendingDraftSave = false;
+            closeAuthModal();
+        });
         document.getElementById('tab-signin').addEventListener('click', () => setAuthMode('signin'));
         document.getElementById('tab-signup').addEventListener('click', () => setAuthMode('signup'));
         document.getElementById('btn-sign-out').addEventListener('click', () => signOut(auth));
@@ -2369,6 +2349,10 @@
                 state.currentUser = cred.user;
                 updateAuthUI();
                 closeAuthModal();
+                if (state.pendingDraftSave) {
+                    state.pendingDraftSave = false;
+                    await saveListingToAccount(true);
+                }
             } catch (err) {
                 showAuthError(err.message || 'Google sign-in failed.');
             }
@@ -2392,13 +2376,22 @@
                     state.currentUser = cred.user;
                     updateAuthUI();
                     closeAuthModal();
-                    alert('✅ Vendor account created! We also sent a verification email so you can log into the MajlisHub mobile app anytime.');
+                    if (state.pendingDraftSave) {
+                        state.pendingDraftSave = false;
+                        await saveListingToAccount(true);
+                    } else {
+                        alert('✅ Vendor account created! We also sent a verification email so you can log into the MajlisHub mobile app anytime.');
+                    }
                 } else {
                     const cred = await signInWithEmailAndPassword(auth, email, password);
                     await verifyVendorRoleAndLoadListings(cred.user);
                     state.currentUser = cred.user;
                     updateAuthUI();
                     closeAuthModal();
+                    if (state.pendingDraftSave) {
+                        state.pendingDraftSave = false;
+                        await saveListingToAccount(true);
+                    }
                 }
             } catch (err) {
                 let msg = err.message || 'Authentication failed.';
@@ -2425,7 +2418,7 @@
         // --- STRICT THREADS LINK PARSER (THREADS ONLY) ---
         function parseSocialLinkOnly(raw) {
             const input = (raw || '').trim();
-            if (!input) return { valid: false, error: 'Please paste my Threads profile link.' };
+            if (!input) return { valid: false, error: 'Please paste your Threads profile link.' };
 
             const normalized = /^https?:\/\//i.test(input) ? input : `https://${input}`;
             let urlObj;
@@ -2442,7 +2435,7 @@
 
             const parts = urlObj.pathname.split('/').filter(Boolean);
             if (parts.length === 0) {
-                return { valid: false, error: 'Please include the Threads username in the link (e.g. threads.com/@username).' };
+                return { valid: false, error: 'Please include your Threads username in the link (e.g. threads.com/@username).' };
             }
 
             const atSeg = parts.find(p => p.startsWith('@'));
@@ -2960,7 +2953,7 @@
             ['step1-media-grid', 'step7-media-grid'].forEach(gridId => {
                 const grid = document.getElementById(gridId);
                 if (state.extractedImages.length === 0) {
-                    grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Upload photos using the button above or import from my Threads profile.</div>`;
+                    grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Upload your photos using the button above or import from your Threads profile.</div>`;
                     return;
                 }
                 let coverMarked = false;
@@ -3625,62 +3618,66 @@
                         extracted.bio || (extracted.postsText || '').slice(0, 400)
                     );
                     applyExtractedToForm(structured, extracted.logoUrl, extracted.postImages);
-                    setStatus(`✅ Imported details from my Threads profile <b>@${escapeHtml(handle)}</b>! Review Steps 1–7 below, upload any extra photos, and preview my listing in Step 8.`, 'success');
+                    setStatus(`✅ Imported details from your Threads profile <b>@${escapeHtml(handle)}</b>! Review Steps 1–7 below, upload any extra photos, and preview your listing in Step 8.`, 'success');
                 } else {
                     document.getElementById('field-instagram').value = handle;
                     refreshAll();
                     fallbackPanel.classList.add('visible');
-                    setStatus(`⚠️ Saved my handle <b>@${escapeHtml(handle)}</b>, but that Threads profile appears private or unavailable. I can paste my Threads bio below or fill Step 1 directly.`, 'warning');
+                    setStatus(`⚠️ Saved your handle <b>@${escapeHtml(handle)}</b>, but that Threads profile appears private or unavailable. Paste your Threads bio below or fill in Step 1 directly.`, 'warning');
                 }
             } catch (fatal) {
-                setStatus(`Could not import that Threads link right now (${escapeHtml(fatal.message)}). I can still fill in my details below!`, 'error');
+                setStatus(`Could not import that Threads link right now (${escapeHtml(fatal.message)}). You can still fill in your details below!`, 'error');
             } finally {
                 btnExtract.disabled = false;
-                extractBtnLabel.innerHTML = `⚡ Import My Threads Profile`;
+                extractBtnLabel.innerHTML = `⚡ Import Your Threads Profile`;
             }
         }
 
-        // --- PUBLISH TO VENDOR ACCOUNT (FIRESTORE + STORAGE) ---
-        document.getElementById('btn-publish-listing').addEventListener('click', async () => {
+        // --- SAVE DRAFT OR PUBLISH TO VENDOR ACCOUNT (FIRESTORE + STORAGE) ---
+        async function saveListingToAccount(asDraft = false) {
             const user = state.currentUser;
             const pubBanner = document.getElementById('publish-result-banner');
             if (!user) {
-                openAuthModal('signup');
+                state.pendingDraftSave = asDraft;
+                openAuthModal('signin');
                 return;
             }
 
-            // Validate required steps
-            const incomplete = [];
-            for (let i = 0; i < 7; i++) {
-                if (!isSectionComplete(i)) {
-                    incomplete.push(`${STEPS[i].full}: ${getMissingForSection(i).join(', ')}`);
+            if (!asDraft) {
+                const incomplete = [];
+                for (let i = 0; i < 7; i++) {
+                    if (!isSectionComplete(i)) {
+                        incomplete.push(`${STEPS[i].full}: ${getMissingForSection(i).join(', ')}`);
+                    }
+                }
+                if (incomplete.length > 0) {
+                    pubBanner.className = 'status-banner warning';
+                    pubBanner.innerHTML = `Please complete these required items before publishing (or click <b>Save Draft</b> to finish later):<br>• ${incomplete.map(escapeHtml).join('<br>• ')}`;
+                    return;
                 }
             }
-            if (incomplete.length > 0) {
-                pubBanner.className = 'status-banner warning';
-                pubBanner.innerHTML = `Please complete these required items before publishing:<br>• ${incomplete.map(escapeHtml).join('<br>• ')}`;
-                return;
-            }
 
-            // Determine docIdToSave (respecting 3-listing limit)
             let docIdToSave = 'listing 1';
             if (state.existingListings.length > 0) {
                 const slotSel = document.getElementById('select-listing-slot');
                 docIdToSave = slotSel.value || 'listing 1';
             }
 
-            const btn = document.getElementById('btn-publish-listing');
+            const btnPub = document.getElementById('btn-publish-listing');
+            const btnDraft = document.getElementById('btn-save-draft');
+            const btnTopDraft = document.getElementById('btn-top-save-draft');
             const progWrap = document.getElementById('publish-progress-wrap');
             const progLabel = document.getElementById('publish-progress-label');
             const progPct = document.getElementById('publish-progress-pct');
             const progBar = document.getElementById('publish-progress-bar');
 
-            btn.disabled = true;
+            btnPub.disabled = true;
+            btnDraft.disabled = true;
+            btnTopDraft.disabled = true;
             pubBanner.style.display = 'none';
             progWrap.style.display = 'block';
 
             try {
-                // Count total uploads needed
                 const selectedGallery = getSelectedGalleryItems();
                 const galleryUploads = selectedGallery.filter(i => i.file).length;
                 const showcaseUploads = state.showcasePhotos.filter(sp => sp.file).length;
@@ -3695,7 +3692,6 @@
                     progBar.style.width = `${pct}%`;
                 };
 
-                // 1. Upload Logo if local file
                 let finalLogoUrl = document.getElementById('field-logoUrl').value.trim() || null;
                 if (state.logoFile) {
                     tickProgress('Uploading your business logo...');
@@ -3706,12 +3702,11 @@
                     doneUploads++;
                 }
 
-                // 2. Upload Gallery / Cover Photos if local files
                 const finalImageUrls = [];
                 for (let i = 0; i < selectedGallery.length; i++) {
                     const item = selectedGallery[i];
                     if (item.file) {
-                        tickProgress(`Uploading listing photo ${i + 1} of ${selectedGallery.length}...`);
+                        tickProgress(`Uploading your listing photo ${i + 1} of ${selectedGallery.length}...`);
                         const url = await uploadBlobToStorage(
                             `vendors/${user.uid}/listings/${Date.now()}_${i}.jpg`,
                             item.file
@@ -3723,12 +3718,11 @@
                     }
                 }
 
-                // 3. Upload Showcase Photos + Thumbnails if local files
                 const finalShowcase = [];
                 for (let i = 0; i < state.showcasePhotos.length; i++) {
                     const sp = state.showcasePhotos[i];
                     if (sp.file) {
-                        tickProgress(`Uploading portfolio photo ${i + 1} of ${state.showcasePhotos.length}...`);
+                        tickProgress(`Uploading your portfolio photo ${i + 1} of ${state.showcasePhotos.length}...`);
                         const ts = Date.now();
                         const url = await uploadBlobToStorage(
                             `vendors/${user.uid}/listings/${docIdToSave}/showcase_${ts}_${i}.jpg`,
@@ -3758,13 +3752,16 @@
                     }
                 }
 
-                tickProgress('Saving listing to your MajlisHub account...');
+                tickProgress(asDraft ? 'Saving draft to your MajlisHub account...' : 'Publishing listing to your MajlisHub account...');
                 const payload = buildListingObject(finalImageUrls, finalShowcase, finalLogoUrl);
+                if (asDraft) {
+                    payload.status = 'Draft';
+                    if (!payload.businessName) payload.businessName = 'Untitled Draft';
+                }
                 payload.id = docIdToSave;
                 payload.vendorId = user.uid;
                 payload.createdAt = serverTimestamp();
 
-                // Save custom subcategory to vendor_types_detail if "Other"
                 if (document.getElementById('field-subCategory').value === 'Other' && payload.subCategory && payload.category) {
                     try {
                         const existingSubs = state.categoryData[payload.category] || [];
@@ -3776,10 +3773,8 @@
                     } catch (_) {}
                 }
 
-                // Write listing document
                 await setDoc(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
 
-                // Update parent vendor profile so mobile app skips onboarding and shows listing immediately
                 await setDoc(doc(db, 'vendors', user.uid), {
                     email: user.email || payload.contactEmail || '',
                     displayName: payload.businessName || user.displayName || '',
@@ -3791,22 +3786,31 @@
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 
-                progLabel.innerText = 'Published!';
+                progLabel.innerText = asDraft ? 'Draft Saved!' : 'Published!';
                 progPct.innerText = '100%';
                 progBar.style.width = '100%';
 
                 await verifyVendorRoleAndLoadListings(user);
                 updateAuthUI();
 
+                if (state.currentStep !== 7) goToStep(7);
                 pubBanner.className = 'status-banner success';
-                pubBanner.innerHTML = `🎉 <b>Your listing is live on your MajlisHub account!</b><br>Open the MajlisHub mobile app and log in with <b>${escapeHtml(user.email || 'your account')}</b> to view and manage <b>${escapeHtml(payload.businessName)}</b>.`;
+                pubBanner.innerHTML = asDraft
+                    ? `💾 <b>Draft saved to your MajlisHub account!</b><br>Log into the MajlisHub app with <b>${escapeHtml(user.email || 'your account')}</b> anytime to finish editing and publish <b>${escapeHtml(payload.businessName)}</b>.`
+                    : `🎉 <b>Your listing is live on your MajlisHub account!</b><br>Open the MajlisHub mobile app and log in with <b>${escapeHtml(user.email || 'your account')}</b> to view and manage <b>${escapeHtml(payload.businessName)}</b>.`;
             } catch (err) {
                 pubBanner.className = 'status-banner error';
-                pubBanner.innerHTML = `❌ Could not publish listing: ${escapeHtml(err.message)}`;
+                pubBanner.innerHTML = `❌ Could not save listing: ${escapeHtml(err.message)}`;
             } finally {
-                btn.disabled = false;
+                btnPub.disabled = false;
+                btnDraft.disabled = false;
+                btnTopDraft.disabled = false;
             }
-        });
+        }
+
+        document.getElementById('btn-publish-listing').addEventListener('click', () => saveListingToAccount(false));
+        document.getElementById('btn-save-draft').addEventListener('click', () => saveListingToAccount(true));
+        document.getElementById('btn-top-save-draft').addEventListener('click', () => saveListingToAccount(true));
 
         // --- FORM & UPLOAD EVENT WIRING ---
         document.getElementById('extract-form').addEventListener('submit', e => {
