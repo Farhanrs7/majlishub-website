@@ -761,16 +761,16 @@
                     <span>🔒 Admin Portal</span>
                 </div>
                 <h2>Analytics Login</h2>
-                <p>Sign in to view real-time registrations, customer counts, and growth visualizations.</p>
+                <p>Sign in with your authorized Firebase Admin account (<code>admin@majlishub.my</code>) to view real-time metrics.</p>
 
                 <div id="login-error" class="login-alert">
-                    Invalid username or password. Please try again.
+                    Invalid email or password, or unauthorized account.
                 </div>
 
                 <form id="admin-login-form" class="login-form">
                     <div class="form-group">
-                        <label for="username">Username</label>
-                        <input type="text" id="username" class="form-control" placeholder="Enter admin username" autocomplete="username" required>
+                        <label for="admin-email">Admin Email</label>
+                        <input type="email" id="admin-email" class="form-control" placeholder="admin@majlishub.my" autocomplete="email" required>
                     </div>
 
                     <div class="form-group">
@@ -778,7 +778,7 @@
                         <input type="password" id="password" class="form-control" placeholder="Enter password" autocomplete="current-password" required>
                     </div>
 
-                    <button type="submit" class="submit-btn" style="margin-top: 10px;">
+                    <button type="submit" id="btn-login-submit" class="submit-btn" style="margin-top: 10px;">
                         Sign In to Analytics
                     </button>
                 </form>
@@ -1205,16 +1205,34 @@
 
     <!-- Firebase JS & Analytics Logic -->
     <script type="module">
-        // Firebase Configuration
-        const FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/wedmadegood/databases/(default)/documents";
-        const API_KEY = "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        // Admin Credentials
-        const ADMIN_USER = "admin";
-        const ADMIN_PASS = "admin123";
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
+            authDomain: "wedmadegood.firebaseapp.com",
+            projectId: "wedmadegood",
+            storageBucket: "wedmadegood.appspot.com",
+            messagingSenderId: "557493417789",
+            appId: "1:557493417789:web:461094e671d0b355aab754"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const auth = getAuth(fbApp);
+
+        const FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/wedmadegood/databases/(default)/documents";
+        const API_KEY = firebaseConfig.apiKey;
+        const ALLOWED_ADMIN_EMAIL = "admin@majlishub.my";
 
         // State Store
         let state = {
+            idToken: null,
             rawCustomers: [],
             rawVendors: [],
             rawListings: [],
@@ -1245,6 +1263,7 @@
         const dashboardSection = document.getElementById('dashboard-section');
         const loginForm = document.getElementById('admin-login-form');
         const loginError = document.getElementById('login-error');
+        const btnLoginSubmit = document.getElementById('btn-login-submit');
         const dashLoader = document.getElementById('dash-loader');
         const dashContent = document.getElementById('dash-content');
         const lastUpdatedLabel = document.getElementById('dash-last-updated');
@@ -1252,39 +1271,65 @@
         const btnRefresh = document.getElementById('btn-refresh');
         const btnExportCsv = document.getElementById('btn-export-csv');
 
-        // Check Authentication Status
-        function checkAuth() {
-            const isAuth = sessionStorage.getItem('majlis_analytics_auth') === 'true';
-            if (isAuth) {
+        // Monitor Firebase Auth state (Admin email only)
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const email = (user.email || '').toLowerCase();
+                if (email !== ALLOWED_ADMIN_EMAIL) {
+                    await signOut(auth);
+                    state.idToken = null;
+                    loginError.style.display = 'block';
+                    loginError.innerText = `Access denied for ${user.email}. Only ${ALLOWED_ADMIN_EMAIL} is authorized.`;
+                    loginSection.style.display = 'flex';
+                    dashboardSection.style.display = 'none';
+                    return;
+                }
+                state.idToken = await user.getIdToken();
+                loginError.style.display = 'none';
                 loginSection.style.display = 'none';
                 dashboardSection.style.display = 'block';
                 loadAnalyticsData();
             } else {
+                state.idToken = null;
                 loginSection.style.display = 'flex';
                 dashboardSection.style.display = 'none';
             }
-        }
+        });
 
-        // Handle Login Submission
-        loginForm.addEventListener('submit', (e) => {
+        // Handle Login Submission via Firebase Auth
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const u = document.getElementById('username').value.trim();
-            const p = document.getElementById('password').value;
+            const email = document.getElementById('admin-email').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
 
-            if (u === ADMIN_USER && p === ADMIN_PASS) {
-                loginError.style.display = 'none';
-                sessionStorage.setItem('majlis_analytics_auth', 'true');
-                checkAuth();
-            } else {
+            if (email !== ALLOWED_ADMIN_EMAIL) {
                 loginError.style.display = 'block';
-                loginError.innerText = "Invalid credentials. Please enter admin & admin123.";
+                loginError.innerText = `Only ${ALLOWED_ADMIN_EMAIL} is authorized to access analytics.`;
+                return;
+            }
+
+            loginError.style.display = 'none';
+            btnLoginSubmit.disabled = true;
+            btnLoginSubmit.innerText = 'Signing in...';
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (err) {
+                loginError.style.display = 'block';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    loginError.innerText = 'Invalid email or password. Make sure admin@majlishub.my exists in Firebase Auth.';
+                } else {
+                    loginError.innerText = err.message || 'Sign in failed.';
+                }
+            } finally {
+                btnLoginSubmit.disabled = false;
+                btnLoginSubmit.innerText = 'Sign In to Analytics';
             }
         });
 
         // Handle Logout
-        btnLogout.addEventListener('click', () => {
-            sessionStorage.removeItem('majlis_analytics_auth');
-            checkAuth();
+        btnLogout.addEventListener('click', async () => {
+            await signOut(auth);
         });
 
         // Handle Refresh
@@ -1301,14 +1346,21 @@
             return `${local[0]}***${local[local.length - 1]}@${domain}`;
         }
 
-        // Fetch All Documents from a Collection
+        // Get Fresh Firebase Auth Header
+        async function getAuthHeaders() {
+            const token = auth.currentUser ? await auth.currentUser.getIdToken() : state.idToken;
+            return token ? { 'Authorization': `Bearer ${token}` } : {};
+        }
+
+        // Fetch All Documents from a Collection (Authenticated)
         async function fetchCollection(collectionName) {
             let documents = [];
             let pageToken = '';
+            const headers = await getAuthHeaders();
             do {
                 let url = `${FIRESTORE_BASE}/${collectionName}?pageSize=500&key=${API_KEY}`;
                 if (pageToken) url += `&pageToken=${encodeURIComponent(pageToken)}`;
-                const res = await fetch(url);
+                const res = await fetch(url, { headers });
                 if (!res.ok) throw new Error(`HTTP ${res.status} on ${collectionName}`);
                 const data = await res.json();
                 if (data.documents && data.documents.length) {
@@ -1323,6 +1375,7 @@
         async function fetchListings() {
             try {
                 const url = `${FIRESTORE_BASE}:runQuery?key=${API_KEY}`;
+                const headers = await getAuthHeaders();
                 const body = {
                     structuredQuery: {
                         from: [{ collectionId: 'listings', allDescendants: true }],
@@ -1337,7 +1390,7 @@
                 };
                 const res = await fetch(url, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...headers },
                     body: JSON.stringify(body)
                 });
                 if (res.ok) {
@@ -2301,8 +2354,7 @@
         const btnExportPending = document.getElementById('btn-export-pending-csv');
         if (btnExportPending) btnExportPending.addEventListener('click', exportPendingVendorsCsv);
 
-        // Run Init
-        checkAuth();
+        // Auth state is initialized automatically via onAuthStateChanged(auth, ...)
     </script>
 </body>
 </html>
