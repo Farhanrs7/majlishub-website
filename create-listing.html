@@ -236,19 +236,6 @@
             cursor: not-allowed;
         }
 
-        .fallback-panel {
-            margin-top: 16px;
-            padding: 18px;
-            background: #FFFBF5;
-            border: 1px solid #FDE68A;
-            border-radius: 16px;
-            display: none;
-        }
-
-        .fallback-panel.visible {
-            display: block;
-        }
-
         .field-label {
             display: block;
             font-size: 0.76rem;
@@ -1451,20 +1438,6 @@
             </form>
 
             <div id="extract-status-banner" class="status-banner"></div>
-
-            <!-- Optional Threads Bio Paste Assist (if Threads account is private) -->
-            <div id="fallback-panel" class="fallback-panel">
-                <div style="margin-bottom: 8px;">
-                    <strong style="color: #92400E; font-size: 0.92rem;">📋 Paste Your Threads Bio Instead (Optional)</strong>
-                </div>
-                <p style="font-size: 0.82rem; color: #78350F; margin-bottom: 10px;">
-                    Your Threads profile couldn't be read automatically (it may be private). Paste your Threads bio or package details below to auto-fill, or fill in Step 1 directly.
-                </p>
-                <textarea id="raw-bio-textarea" class="textarea-std" rows="3" placeholder="Paste your Threads bio, location, prices, and WhatsApp number..."></textarea>
-                <button type="button" id="btn-parse-manual" class="btn-gradient" style="padding: 10px 18px; font-size: 0.85rem;">
-                    ✨ Auto-Fill From Your Bio
-                </button>
-            </div>
         </div>
 
         <!-- WIZARD PROGRESS & STEP RAIL -->
@@ -2258,7 +2231,6 @@
         const btnExtract = document.getElementById('btn-extract');
         const extractBtnLabel = document.getElementById('extract-btn-label');
         const statusBanner = document.getElementById('extract-status-banner');
-        const fallbackPanel = document.getElementById('fallback-panel');
 
         function setStatus(msg, type = 'warning') {
             statusBanner.className = `status-banner ${type}`;
@@ -3787,7 +3759,6 @@
             btnExtract.disabled = true;
             extractBtnLabel.innerHTML = `<span class="spinner-sm"></span> Importing...`;
             statusBanner.style.display = 'none';
-            fallbackPanel.classList.remove('visible');
 
             const { handle } = linkInfo;
             let extracted = null;
@@ -3830,8 +3801,7 @@
                 } else {
                     document.getElementById('field-instagram').value = handle;
                     refreshAll();
-                    fallbackPanel.classList.add('visible');
-                    setStatus(`⚠️ Saved your handle <b>@${escapeHtml(handle)}</b>, but that Threads profile appears private or unavailable. Paste your Threads bio below or fill in Step 1 directly.`, 'warning');
+                    setStatus(`⚠️ Threads profile <b>@${escapeHtml(handle)}</b> is unavailable or private. Please fill in your listing details manually in the steps below.`, 'warning');
                 }
             } catch (fatal) {
                 setStatus(`Could not import that Threads link right now (${escapeHtml(fatal.message)}). You can still fill in your details below!`, 'error');
@@ -4052,17 +4022,6 @@
         document.getElementById('extract-form').addEventListener('submit', e => {
             e.preventDefault();
             runExtraction(profileInput.value);
-        });
-
-        document.getElementById('btn-parse-manual').addEventListener('click', () => {
-            const rawText = document.getElementById('raw-bio-textarea').value.trim();
-            if (!rawText) { alert('Please paste your bio text first.'); return; }
-            const linkCheck = parseSocialLinkOnly(profileInput.value);
-            const handle = linkCheck.valid ? linkCheck.handle : document.getElementById('field-instagram').value.trim();
-            const firstLine = rawText.split('\n')[0] || handle;
-            const structured = parseMalaysianVendorHeuristics(rawText, handle, firstLine.slice(0, 40), []);
-            applyExtractedToForm(structured, '', []);
-            setStatus('✅ Auto-filled your details from your bio! Check Steps 1–7 and preview in Step 8.', 'success');
         });
 
         // Gallery Dropzone & Upload Button
