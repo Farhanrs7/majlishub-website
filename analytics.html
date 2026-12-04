@@ -103,6 +103,55 @@
             border: 1px solid rgba(229, 57, 53, 0.3);
         }
 
+        .btn-google {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            border: 1.5px solid var(--neutral-border);
+            background: #FFFFFF;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 0.94rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn-google:hover:not(:disabled) {
+            border-color: #D0C5BE;
+            background: #FAF8F5;
+            transform: translateY(-1px);
+        }
+
+        .btn-google:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--neutral-border);
+        }
+
         /* Dashboard Header */
         .dash-topbar {
             display: flex;
@@ -767,6 +816,13 @@
                     Invalid email or password, or unauthorized account.
                 </div>
 
+                <button type="button" class="btn-google" id="btn-google-signin">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; height: 18px;">
+                    <span>Continue with Google</span>
+                </button>
+
+                <div class="auth-divider">OR WITH EMAIL</div>
+
                 <form id="admin-login-form" class="login-form">
                     <div class="form-group">
                         <label for="admin-email">Admin Email</label>
@@ -1209,6 +1265,8 @@
         import {
             getAuth,
             signInWithEmailAndPassword,
+            signInWithPopup,
+            GoogleAuthProvider,
             onAuthStateChanged,
             signOut
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -1293,6 +1351,34 @@
                 state.idToken = null;
                 loginSection.style.display = 'flex';
                 dashboardSection.style.display = 'none';
+            }
+        });
+
+        // Handle Google Sign-In Submission
+        const btnGoogleSignin = document.getElementById('btn-google-signin');
+        btnGoogleSignin.addEventListener('click', async () => {
+            loginError.style.display = 'none';
+            btnGoogleSignin.disabled = true;
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({
+                    prompt: 'select_account',
+                    login_hint: ALLOWED_ADMIN_EMAIL
+                });
+                const cred = await signInWithPopup(auth, provider);
+                const email = (cred.user?.email || '').toLowerCase();
+                if (email !== ALLOWED_ADMIN_EMAIL) {
+                    await signOut(auth);
+                    loginError.style.display = 'block';
+                    loginError.innerText = `Access denied for ${cred.user?.email}. Only ${ALLOWED_ADMIN_EMAIL} is authorized.`;
+                }
+            } catch (err) {
+                if (err.code !== 'auth/popup-closed-by-user') {
+                    loginError.style.display = 'block';
+                    loginError.innerText = err.message || 'Google sign-in failed.';
+                }
+            } finally {
+                btnGoogleSignin.disabled = false;
             }
         });
 
