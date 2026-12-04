@@ -118,34 +118,46 @@
         }
 
         .url-input-wrap {
-            position: relative;
+            display: flex;
+            align-items: center;
             flex: 1;
             min-width: 260px;
-        }
-
-        .url-input-wrap input {
-            width: 100%;
-            padding: 14px 18px 14px 44px;
             border-radius: 14px;
             border: 1.5px solid var(--neutral-border);
-            font-size: 0.94rem;
-            font-family: inherit;
-            outline: none;
-            transition: all 0.2s;
             background: white;
+            overflow: hidden;
+            transition: all 0.2s;
         }
 
-        .url-input-wrap input:focus {
+        .url-input-wrap:focus-within {
             border-color: var(--accent-pink);
             box-shadow: 0 0 0 4px rgba(255, 64, 129, 0.12);
         }
 
-        .url-input-icon {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 1.1rem;
+        .url-prefix {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 10px 14px 15px;
+            background: #FAF8F5;
+            border-right: 1px solid var(--neutral-border);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .url-input-wrap input {
+            width: 100%;
+            flex: 1;
+            min-width: 110px;
+            padding: 14px 16px 14px 12px;
+            border: none;
+            font-size: 0.94rem;
+            font-family: inherit;
+            outline: none;
+            background: transparent;
         }
 
         .btn-gradient {
@@ -1423,14 +1435,14 @@
                 <h2>🧵 Import From Your Threads Profile</h2>
             </div>
             <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
-                Paste your Threads profile link below to auto-fill your business name, bio, location, WhatsApp, packages, and photos — or skip this and fill in the steps below.
+                Enter your Threads username below to auto-fill your business name, bio, location, WhatsApp, packages, and photos — or skip this and fill in the steps below.
             </p>
 
             <form id="extract-form">
                 <div class="extract-input-row">
                     <div class="url-input-wrap">
-                        <span class="url-input-icon">🧵</span>
-                        <input type="text" id="profile-url-input" placeholder="Paste your Threads profile link (https://www.threads.com/@...)" required>
+                        <span class="url-prefix">🧵 https://www.threads.com/@</span>
+                        <input type="text" id="profile-url-input" placeholder="your_threads_username" autocomplete="off" required>
                     </div>
                     <button type="submit" id="btn-extract" class="btn-gradient">
                         <span id="extract-btn-label">⚡ Import Your Threads Profile</span>
@@ -2531,27 +2543,49 @@
             }
         });
 
-        // --- STRICT THREADS LINK PARSER (THREADS ONLY) ---
+        // --- THREADS USERNAME / LINK PARSER (THREADS ONLY) ---
+        function extractThreadsUsernameFromInput(raw) {
+            const input = (raw || '').trim();
+            if (!input) return '';
+            const threadsUrlMatch = input.match(/^(?:https?:\/\/)?(?:www\.)?threads\.(?:com|net)\/@?([^/?#]+)/i);
+            if (threadsUrlMatch) {
+                return threadsUrlMatch[1].replace(/^@/, '').trim();
+            }
+            if (input.startsWith('@') && !input.includes('/') && !input.includes(' ')) {
+                return input.slice(1).trim();
+            }
+            return input;
+        }
+
         function parseSocialLinkOnly(raw) {
             const input = (raw || '').trim();
-            if (!input) return { valid: false, error: 'Please paste your Threads profile link.' };
+            if (!input) return { valid: false, error: 'Please enter your Threads username.' };
+
+            // Support direct username input (e.g. "fakitchen0" or "@fakitchen0")
+            if (!input.includes('/') && !/^https?:\/\//i.test(input) && !/\.(com|net|org|my|co)\b/i.test(input)) {
+                const handle = input.replace(/^@/, '');
+                if (!handle || !/^[a-zA-Z0-9._]+$/.test(handle)) {
+                    return { valid: false, error: 'Please enter a valid Threads username (letters, numbers, dots, or underscores).' };
+                }
+                return { valid: true, platform: 'threads', handle, url: `https://www.threads.com/@${handle}` };
+            }
 
             const normalized = /^https?:\/\//i.test(input) ? input : `https://${input}`;
             let urlObj;
             try {
                 urlObj = new URL(normalized);
             } catch (_) {
-                return { valid: false, error: 'Please enter a valid Threads profile link (threads.com or threads.net).' };
+                return { valid: false, error: 'Please enter a valid Threads username or profile link (threads.com or threads.net).' };
             }
 
             const host = urlObj.hostname.toLowerCase().replace(/^www\./, '');
             if (host !== 'threads.com' && host !== 'threads.net') {
-                return { valid: false, error: 'Only Threads profile links (threads.com or threads.net) are supported.' };
+                return { valid: false, error: 'Only Threads usernames or profile links (threads.com or threads.net) are supported.' };
             }
 
             const parts = urlObj.pathname.split('/').filter(Boolean);
             if (parts.length === 0) {
-                return { valid: false, error: 'Please include your Threads username in the link (e.g. threads.com/@username).' };
+                return { valid: false, error: 'Please include your Threads username (e.g. fakitchen0).' };
             }
 
             const atSeg = parts.find(p => p.startsWith('@'));
@@ -2561,7 +2595,7 @@
                 return { valid: false, error: 'Could not read a valid Threads username from that link.' };
             }
 
-            return { valid: true, platform: 'threads', handle, url: normalized };
+            return { valid: true, platform: 'threads', handle, url: `https://www.threads.com/@${handle}` };
         }
 
         // --- LOAD CATEGORIES FROM FIRESTORE ---
@@ -4008,6 +4042,13 @@
         document.getElementById('btn-top-save-draft').addEventListener('click', () => saveListingToAccount(true));
 
         // --- FORM & UPLOAD EVENT WIRING ---
+        profileInput.addEventListener('input', () => {
+            const cleaned = extractThreadsUsernameFromInput(profileInput.value);
+            if (cleaned !== profileInput.value && cleaned) {
+                profileInput.value = cleaned;
+            }
+        });
+
         document.getElementById('extract-form').addEventListener('submit', e => {
             e.preventDefault();
             runExtraction(profileInput.value);
