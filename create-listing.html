@@ -2533,8 +2533,9 @@
             const input = (raw || '').trim();
             if (!input) return { valid: false, error: 'Please enter your Threads username.' };
 
-            // Support direct username input (e.g. "fakitchen0" or "@fakitchen0")
-            if (!input.includes('/') && !/^https?:\/\//i.test(input) && !/\.(com|net|org|my|co)\b/i.test(input)) {
+            // Support direct username input (including handles with dots like "majlishub.my")
+            const looksLikeUrl = input.includes('/') || /^https?:\/\//i.test(input) || /^(www\.|(instagram|threads|facebook|tiktok)\.(com|net)$)/i.test(input);
+            if (!looksLikeUrl) {
                 const handle = input.replace(/^@/, '');
                 if (!handle || !/^[a-zA-Z0-9._]+$/.test(handle)) {
                     return { valid: false, error: 'Please enter a valid Threads username (letters, numbers, dots, or underscores).' };
