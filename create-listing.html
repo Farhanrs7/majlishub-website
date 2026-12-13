@@ -2042,7 +2042,8 @@
             createUserWithEmailAndPassword,
             sendEmailVerification,
             sendPasswordResetEmail,
-            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
             GoogleAuthProvider,
             updateProfile,
             signOut
@@ -2440,21 +2441,27 @@
         document.getElementById('btn-sign-out').addEventListener('click', () => signOut(auth));
 
         document.getElementById('btn-google-signin').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-google-signin');
             document.getElementById('auth-error-banner').style.display = 'none';
+            btn.disabled = true;
             try {
                 const provider = new GoogleAuthProvider();
-                const cred = await signInWithPopup(auth, provider);
-                await verifyVendorRoleAndLoadListings(cred.user);
-                state.currentUser = cred.user;
-                updateAuthUI();
-                closeAuthModal();
-                if (state.pendingDraftSave) {
-                    state.pendingDraftSave = false;
-                    await saveListingToAccount(true);
-                }
+                provider.setCustomParameters({ prompt: 'select_account' });
+                await signInWithRedirect(auth, provider);
             } catch (err) {
                 showAuthError(err.message || 'Google sign-in failed.');
+                btn.disabled = false;
             }
+        });
+
+        getRedirectResult(auth).then(async (cred) => {
+            if (!cred?.user) return;
+            await verifyVendorRoleAndLoadListings(cred.user);
+            state.currentUser = cred.user;
+            updateAuthUI();
+            closeAuthModal();
+        }).catch((err) => {
+            if (err?.message) showAuthError(err.message);
         });
 
         document.getElementById('vendor-auth-form').addEventListener('submit', async (e) => {
