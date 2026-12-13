@@ -1392,6 +1392,29 @@
             font-size: 0.84rem;
             padding: 10px 16px 18px;
         }
+        /* Mobile viewport & zoom stability */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        @media (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+            .importer-page {
+                padding: 18px 14px 64px;
+            }
+            .url-prefix {
+                font-size: 0.78rem;
+                padding-right: 6px;
+            }
+            .phone-frame {
+                width: 100%;
+                max-width: 340px;
+            }
+        }
     </style>
 </head>
 <body>
