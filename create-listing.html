@@ -1408,37 +1408,47 @@
     </header>
 
     <main class="importer-page" style="display: block;">
-        <div class="hero-banner">
+        <!-- FIRST-TIME VISITOR INTRO SCREEN -->
+        <section id="listing-intro-screen" style="min-height: 62vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 680px; margin: 0 auto; padding: 32px 12px;">
             <div class="beta-pill">MajlisHub Business Portal</div>
-            <h1>Create Listing</h1>
-            <p>
-                Paste your <b>Threads</b> profile link to auto-fill your details, upload your photos, preview how your listing will look in the MajlisHub app, and save a draft or publish straight to your vendor account.
+            <h1 style="font-size: clamp(2rem, 4vw, 2.75rem); margin-bottom: 14px;">Create Listing</h1>
+            <p style="font-size: 1.02rem; line-height: 1.7; color: var(--text-muted); margin-bottom: 28px;">
+                Welcome to MajlisHub. Set up your vendor listing in a few simple steps — share your services, upload your best photos, preview exactly how couples will see your business in the app, and save a draft or publish whenever you're ready.
             </p>
-        </div>
+            <button type="button" id="btn-start-create-listing" class="btn-gradient" style="padding: 14px 32px; font-size: 1rem;">
+                Start Create Listing
+            </button>
+        </section>
 
-        <!-- IMPORT FROM THREADS ONLY -->
-        <div class="card-box">
-            <div class="card-title-row">
-                <h2>Import From Your Threads Profile</h2>
-            </div>
-            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
-                Enter your Threads username below to auto-fill your business name, bio, location, WhatsApp, packages, and photos — or skip this and fill in the steps below.
-            </p>
-
-            <form id="extract-form">
-                <div class="extract-input-row">
-                    <div class="url-input-wrap">
-                        <span class="url-prefix">https://www.threads.com/@</span>
-                        <input type="text" id="profile-url-input" placeholder="your_threads_username" autocomplete="off" required>
+        <div id="listing-builder-shell" style="display: none;">
+            <!-- OPTIONAL: IMPORT FROM THREADS -->
+            <div class="card-box" id="threads-import-card" style="padding: 18px 22px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div>
+                        <h2 style="margin: 0 0 4px; font-size: 1.05rem;">Have a Threads profile? (Optional)</h2>
+                        <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
+                            You can auto-fill your details from Threads, or skip this and key in everything manually below.
+                        </p>
                     </div>
-                    <button type="submit" id="btn-extract" class="btn-gradient">
-                        <span id="extract-btn-label">Import Your Threads Profile</span>
-                    </button>
+                    <button type="button" class="btn-outline" id="btn-toggle-threads-import">Import from Threads</button>
                 </div>
-            </form>
 
-            <div id="extract-status-banner" class="status-banner"></div>
-        </div>
+                <div id="threads-import-body" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #EFEAE4;">
+                    <form id="extract-form">
+                        <div class="extract-input-row">
+                            <div class="url-input-wrap">
+                                <span class="url-prefix">https://www.threads.com/@</span>
+                                <input type="text" id="profile-url-input" placeholder="your_threads_username" autocomplete="off" required>
+                            </div>
+                            <button type="submit" id="btn-extract" class="btn-gradient">
+                                <span id="extract-btn-label">Import Your Threads Profile</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="extract-status-banner" class="status-banner"></div>
+                </div>
+            </div>
 
         <!-- WIZARD PROGRESS & STEP RAIL -->
         <div class="wizard-progress-card">
@@ -1966,6 +1976,7 @@
                 </div>
             </div>
         </section>
+        </div>
     </main>
 
     <!-- VENDOR LOGIN / SIGNUP MODAL -->
@@ -2456,6 +2467,7 @@
 
         getRedirectResult(auth).then(async (cred) => {
             if (!cred?.user) return;
+            enterListingBuilder();
             await verifyVendorRoleAndLoadListings(cred.user);
             state.currentUser = cred.user;
             updateAuthUI();
@@ -4273,6 +4285,25 @@
         document.getElementById('btn-demo-submit-quote').addEventListener('click', () => {
             document.getElementById('phone-quote-modal').classList.remove('open');
             alert('In the MajlisHub app, this sends the couple\'s enquiry directly to your chat.');
+        });
+
+        // Intro Screen & Optional Threads Import Toggle
+        function enterListingBuilder() {
+            const intro = document.getElementById('listing-intro-screen');
+            const shell = document.getElementById('listing-builder-shell');
+            if (intro) intro.style.display = 'none';
+            if (shell) shell.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('btn-start-create-listing').addEventListener('click', enterListingBuilder);
+
+        document.getElementById('btn-toggle-threads-import').addEventListener('click', () => {
+            const body = document.getElementById('threads-import-body');
+            const btn = document.getElementById('btn-toggle-threads-import');
+            const isOpen = body.style.display !== 'none';
+            body.style.display = isOpen ? 'none' : 'block';
+            btn.innerText = isOpen ? 'Import from Threads' : 'Hide Threads Import';
         });
 
         // Initial Bootstrap
