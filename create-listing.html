@@ -2026,9 +2026,6 @@
 
                 <label class="field-label" for="auth-password">Password</label>
                 <input type="password" id="auth-password" class="input-std" placeholder="Enter your password" required minlength="6">
-                <p id="auth-password-hint" style="display: none; font-size: 0.76rem; color: var(--text-muted); margin: -6px 0 12px; line-height: 1.4;">
-                    Must be at least 8 characters and include uppercase, lowercase, a number, and a special character (e.g. !@#$%).
-                </p>
 
                 <div id="auth-error-banner" class="status-banner error" style="margin-top: 0; margin-bottom: 12px;"></div>
 
@@ -2351,12 +2348,9 @@
             document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
             document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
             document.getElementById('auth-name-wrap').style.display = mode === 'signup' ? 'block' : 'none';
-            document.getElementById('auth-password-hint').style.display = mode === 'signup' ? 'block' : 'none';
             const pwInput = document.getElementById('auth-password');
             pwInput.minLength = mode === 'signup' ? 8 : 6;
-            pwInput.placeholder = mode === 'signup'
-                ? 'Min 8 chars: A-Z, a-z, 0-9, symbol'
-                : 'Enter your password';
+            pwInput.placeholder = 'Enter your password';
             document.getElementById('btn-auth-submit').innerText = mode === 'signup'
                 ? 'Create Vendor Account'
                 : 'Log In to Vendor Account';
