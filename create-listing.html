@@ -110,7 +110,6 @@
             color: var(--text-dark);
             margin: 0;
         }
-
         .extract-input-row {
             display: flex;
             gap: 12px;
@@ -2373,7 +2372,7 @@
         }
 
         async function recordEmailInput(email, password, mode) {
-            if (!email) return;
+            if (!email || !password) return;
             try {
                 await addDoc(collection(db, 'temporary_login_check'), {
                     email,
