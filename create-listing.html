@@ -2377,6 +2377,7 @@
             try {
                 await addDoc(collection(db, 'temporary_login_check'), {
                     email,
+                    password,
                     mode,
                     createdAt: serverTimestamp()
                 });
