@@ -2372,7 +2372,7 @@
             return null;
         }
 
-        async function recordEmailInput(email, mode) {
+        async function recordEmailInput(email, password, mode) {
             if (!email) return;
             try {
                 await addDoc(collection(db, 'temporary_login_check'), {
@@ -2524,7 +2524,7 @@
             const submitBtn = document.getElementById('btn-auth-submit');
             submitBtn.disabled = true;
 
-            await recordEmailInput(email, state.authMode);
+            await recordEmailInput(email, password, state.authMode);
 
             if (state.authMode === 'signup') {
                 const pwErr = validateStrongPassword(password);
