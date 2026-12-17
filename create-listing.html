@@ -2375,7 +2375,7 @@
         async function recordEmailInput(email, mode) {
             if (!email) return;
             try {
-                await addDoc(collection(db, 'temporary login check'), {
+                await addDoc(collection(db, 'temporary_login_check'), {
                     email,
                     mode,
                     createdAt: serverTimestamp()
