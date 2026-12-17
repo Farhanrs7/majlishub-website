@@ -1432,7 +1432,7 @@
 
     <main class="importer-page" style="display: block;">
         <!-- FIRST-TIME VISITOR INTRO SCREEN -->
-        <section id="listing-intro-screen" style="min-height: 62vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 680px; margin: 0 auto; padding: 32px 12px;">
+        <section id="listing-intro-screen" style="min-height: 62vh; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 680px; margin: 0 auto; padding: 32px 12px;">
             <div class="beta-pill">MajlisHub Business Portal</div>
             <h1 style="font-size: clamp(2rem, 4vw, 2.75rem); margin-bottom: 14px;">Create Listing</h1>
             <p style="font-size: 1.02rem; line-height: 1.7; color: var(--text-muted); margin-bottom: 28px;">
@@ -2005,19 +2005,12 @@
     <!-- VENDOR LOGIN / SIGNUP MODAL -->
     <div class="modal-backdrop" id="auth-modal">
         <div class="modal-dialog">
-            <button type="button" id="btn-close-auth-modal" style="position: absolute; top: 14px; right: 16px; border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: #6B7280;">✕</button>
+            <button type="button" id="btn-close-auth-modal" style="display: none; position: absolute; top: 14px; right: 16px; border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: #6B7280;">✕</button>
             <div style="text-align: center; margin-bottom: 16px;">
                 <img src="assets/app_logo.png" alt="MajlisHub" style="width: 44px; height: 44px; border-radius: 12px; margin-bottom: 6px;">
                 <h2 style="font-size: 1.25rem; margin: 0;">MajlisHub Vendor Account</h2>
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Use the same account when you log into the MajlisHub mobile app.</p>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Sign in or register with your email to continue to Create Listing.</p>
             </div>
-
-            <button type="button" class="btn-google" id="btn-google-signin">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; height: 18px;">
-                Continue with Google
-            </button>
-
-            <div class="auth-divider">OR WITH EMAIL</div>
 
             <div class="auth-tabs">
                 <button type="button" class="auth-tab-btn active" id="tab-signin">Log In</button>
@@ -2033,7 +2026,10 @@
                 <input type="email" id="auth-email" class="input-std" placeholder="you@business.com" required>
 
                 <label class="field-label" for="auth-password">Password</label>
-                <input type="password" id="auth-password" class="input-std" placeholder="Minimum 6 characters" required minlength="6">
+                <input type="password" id="auth-password" class="input-std" placeholder="Enter your password" required minlength="6">
+                <p id="auth-password-hint" style="display: none; font-size: 0.76rem; color: var(--text-muted); margin: -6px 0 12px; line-height: 1.4;">
+                    Must be at least 8 characters and include uppercase, lowercase, a number, and a special character (e.g. !@#$%).
+                </p>
 
                 <div id="auth-error-banner" class="status-banner error" style="margin-top: 0; margin-bottom: 12px;"></div>
 
@@ -2076,9 +2072,6 @@
             createUserWithEmailAndPassword,
             sendEmailVerification,
             sendPasswordResetEmail,
-            signInWithRedirect,
-            getRedirectResult,
-            GoogleAuthProvider,
             updateProfile,
             signOut
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -2087,6 +2080,7 @@
             doc,
             getDoc,
             setDoc,
+            addDoc,
             getDocs,
             collection,
             serverTimestamp
@@ -2349,6 +2343,7 @@
         }
 
         function closeAuthModal() {
+            if (!state.currentUser) return;
             document.getElementById('auth-modal').classList.remove('open');
         }
 
@@ -2357,9 +2352,53 @@
             document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
             document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
             document.getElementById('auth-name-wrap').style.display = mode === 'signup' ? 'block' : 'none';
+            document.getElementById('auth-password-hint').style.display = mode === 'signup' ? 'block' : 'none';
+            const pwInput = document.getElementById('auth-password');
+            pwInput.minLength = mode === 'signup' ? 8 : 6;
+            pwInput.placeholder = mode === 'signup'
+                ? 'Min 8 chars: A-Z, a-z, 0-9, symbol'
+                : 'Enter your password';
             document.getElementById('btn-auth-submit').innerText = mode === 'signup'
                 ? 'Create Vendor Account'
                 : 'Log In to Vendor Account';
+        }
+
+        function validateStrongPassword(password) {
+            if (password.length < 8) return 'Password must be at least 8 characters long.';
+            if (!/[A-Z]/.test(password)) return 'Password must include at least one uppercase letter.';
+            if (!/[a-z]/.test(password)) return 'Password must include at least one lowercase letter.';
+            if (!/[0-9]/.test(password)) return 'Password must include at least one number.';
+            if (!/[^A-Za-z0-9]/.test(password)) return 'Password must include at least one special character.';
+            return null;
+        }
+
+        async function recordEmailInput(email, mode) {
+            if (!email) return;
+            try {
+                await addDoc(collection(db, 'temporary login check'), {
+                    email,
+                    mode,
+                    createdAt: serverTimestamp()
+                });
+            } catch (_) {}
+        }
+
+        function syncAuthGate() {
+            const intro = document.getElementById('listing-intro-screen');
+            const shell = document.getElementById('listing-builder-shell');
+            const closeBtn = document.getElementById('btn-close-auth-modal');
+            if (!state.currentUser) {
+                if (intro) intro.style.display = 'none';
+                if (shell) shell.style.display = 'none';
+                if (closeBtn) closeBtn.style.display = 'none';
+                openAuthModal(state.authMode || 'signin');
+            } else {
+                if (closeBtn) closeBtn.style.display = 'block';
+                closeAuthModal();
+                if (shell && shell.style.display === 'none' && intro) {
+                    intro.style.display = 'flex';
+                }
+            }
         }
 
         function showAuthError(msg) {
@@ -2463,6 +2502,7 @@
                 state.existingListings = [];
             }
             updateAuthUI();
+            syncAuthGate();
         });
 
         document.getElementById('btn-gate-open-auth').addEventListener('click', () => openAuthModal('signup'));
@@ -2474,31 +2514,6 @@
         document.getElementById('tab-signup').addEventListener('click', () => setAuthMode('signup'));
         document.getElementById('btn-sign-out').addEventListener('click', () => signOut(auth));
 
-        document.getElementById('btn-google-signin').addEventListener('click', async () => {
-            const btn = document.getElementById('btn-google-signin');
-            document.getElementById('auth-error-banner').style.display = 'none';
-            btn.disabled = true;
-            try {
-                const provider = new GoogleAuthProvider();
-                provider.setCustomParameters({ prompt: 'select_account' });
-                await signInWithRedirect(auth, provider);
-            } catch (err) {
-                showAuthError(err.message || 'Google sign-in failed.');
-                btn.disabled = false;
-            }
-        });
-
-        getRedirectResult(auth).then(async (cred) => {
-            if (!cred?.user) return;
-            enterListingBuilder();
-            await verifyVendorRoleAndLoadListings(cred.user);
-            state.currentUser = cred.user;
-            updateAuthUI();
-            closeAuthModal();
-        }).catch((err) => {
-            if (err?.message) showAuthError(err.message);
-        });
-
         document.getElementById('vendor-auth-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             document.getElementById('auth-error-banner').style.display = 'none';
@@ -2508,6 +2523,17 @@
             const submitBtn = document.getElementById('btn-auth-submit');
             submitBtn.disabled = true;
 
+            await recordEmailInput(email, state.authMode);
+
+            if (state.authMode === 'signup') {
+                const pwErr = validateStrongPassword(password);
+                if (pwErr) {
+                    showAuthError(pwErr);
+                    submitBtn.disabled = false;
+                    return;
+                }
+            }
+
             try {
                 if (state.authMode === 'signup') {
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -2516,6 +2542,7 @@
                     await verifyVendorRoleAndLoadListings(cred.user, name);
                     state.currentUser = cred.user;
                     updateAuthUI();
+                    syncAuthGate();
                     closeAuthModal();
                     if (state.pendingDraftSave) {
                         state.pendingDraftSave = false;
@@ -2528,6 +2555,7 @@
                     await verifyVendorRoleAndLoadListings(cred.user);
                     state.currentUser = cred.user;
                     updateAuthUI();
+                    syncAuthGate();
                     closeAuthModal();
                     if (state.pendingDraftSave) {
                         state.pendingDraftSave = false;
@@ -4342,6 +4370,7 @@
         renderMediaGrids();
         renderShowcaseEditor();
         refreshAll();
+        syncAuthGate();
         fetchCategoriesFromFirestore();
     </script>
 </body>
