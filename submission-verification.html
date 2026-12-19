@@ -398,6 +398,16 @@
                             <button type="button" class="btn-approve" data-action="Verified">Verify & Approve</button>
                             <button type="button" class="btn-reject" data-action="Rejected">Reject</button>
                         </div>
+                        ${sub.source === 'campaign' && sub.campaign?.eligibleForVoucher ? `
+                            <div class="sub-actions" style="background: #FFFDF7; padding: 10px 12px; border-radius: 10px; border: 1px solid #FDE68A;">
+                                <span class="status-pill" style="background: ${sub.campaign?.voucherSent ? '#D1FAE5' : '#FEF3C7'}; color: ${sub.campaign?.voucherSent ? '#065F46' : '#92400E'};">
+                                    ${sub.campaign?.voucherSent ? 'Voucher Sent' : 'Voucher Pending'}
+                                </span>
+                                <input type="text" class="note-input voucher-code-input" placeholder="TNG Reload PIN / Ref..." value="${escapeHtml(sub.campaign?.voucherCode || '')}">
+                                <button type="button" class="btn-secondary btn-voucher-sent">${sub.campaign?.voucherSent ? 'Update Voucher' : 'Mark Voucher Sent'}</button>
+                                <button type="button" class="btn-secondary btn-copy-dm">Copy DM</button>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
             }).join('');
@@ -414,6 +424,52 @@
                 const sub = allSubmissions.find(s => s.id === subId);
                 const noteInput = card.querySelector('.note-input');
                 const releaseClaimCb = card.querySelector('.release-claim-cb');
+                const voucherInput = card.querySelector('.voucher-code-input');
+                const voucherBtn = card.querySelector('.btn-voucher-sent');
+                const copyDmBtn = card.querySelector('.btn-copy-dm');
+
+                if (voucherBtn && voucherInput) {
+                    voucherBtn.addEventListener('click', async () => {
+                        const voucherCode = voucherInput.value.trim();
+                        voucherBtn.disabled = true;
+                        try {
+                            const nextCampaign = {
+                                ...(sub.campaign || {}),
+                                voucherSent: true,
+                                voucherCode
+                            };
+                            await setDoc(doc(db, 'listing_submissions', subId), {
+                                campaign: nextCampaign,
+                                updatedAt: serverTimestamp()
+                            }, { merge: true });
+                            if (sub?.vendorId && sub?.listingId) {
+                                await setDoc(doc(db, 'vendors', sub.vendorId, 'listings', sub.listingId), {
+                                    campaign: nextCampaign,
+                                    updatedAt: serverTimestamp()
+                                }, { merge: true });
+                            }
+                            await loadSubmissions();
+                        } catch (err) {
+                            alert('Could not update voucher status: ' + (err.message || err));
+                            voucherBtn.disabled = false;
+                        }
+                    });
+                }
+
+                if (copyDmBtn && voucherInput) {
+                    copyDmBtn.addEventListener('click', async () => {
+                        const pin = voucherInput.value.trim();
+                        const code = sub.listingShortId || sub.verificationCode || '';
+                        const biz = sub.businessName || 'there';
+                        const msg = pin
+                            ? `Hi ${biz}! Your listing (${code}) is verified and live on MajlisHub. Here is your RM10 Touch 'n Go Reload PIN: ${pin} (Redeem in TNG eWallet -> Reload -> TNG eWallet Reload PIN).`
+                            : `Hi ${biz}! Your listing (${code}) is verified and live on MajlisHub. We have sent your RM10 Touch 'n Go reward!`;
+                        try { await navigator.clipboard.writeText(msg); } catch (_) {}
+                        const prev = copyDmBtn.innerText;
+                        copyDmBtn.innerText = 'Copied!';
+                        setTimeout(() => { copyDmBtn.innerText = prev; }, 2000);
+                    });
+                }
                 card.querySelectorAll('button[data-action]').forEach(btn => {
                     btn.addEventListener('click', async () => {
                         const nextStatus = btn.dataset.action;
