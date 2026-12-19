@@ -1432,7 +1432,7 @@
 
     <main class="importer-page" style="display: block;">
         <!-- FIRST-TIME VISITOR INTRO SCREEN -->
-        <section id="listing-intro-screen" style="min-height: 62vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 680px; margin: 0 auto; padding: 32px 12px;">
+        <section id="listing-intro-screen" style="min-height: 62vh; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 680px; margin: 0 auto; padding: 32px 12px;">
             <div class="beta-pill">MajlisHub Business Portal</div>
             <h1 style="font-size: clamp(2rem, 4vw, 2.75rem); margin-bottom: 14px;">Create Listing</h1>
             <p style="font-size: 1.02rem; line-height: 1.7; color: var(--text-muted); margin-bottom: 28px;">
@@ -1946,16 +1946,6 @@
                             <h2>Save Draft or Publish to Your MajlisHub Account</h2>
                         </div>
 
-                        <!-- Shown when user is NOT signed in -->
-                        <div id="publish-auth-gate">
-                            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
-                                Log in or create a free MajlisHub vendor account to save a draft or publish this listing to your profile. Once saved, it will show up automatically when you log into the MajlisHub app.
-                            </p>
-                            <button type="button" class="btn-gradient" id="btn-gate-open-auth" style="width: 100%; padding: 14px;">
-                                Log In / Sign Up to Save Draft or Publish
-                            </button>
-                        </div>
-
                         <!-- Shown when user IS signed in -->
                         <div id="publish-signed-in-panel" style="display: none;">
                             <div style="padding: 12px 14px; background: #F0FDF9; border: 1px solid #A7F3D0; border-radius: 12px; margin-bottom: 14px; font-size: 0.84rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -2349,7 +2339,26 @@
         }
 
         function closeAuthModal() {
+            if (!state.currentUser) return;
             document.getElementById('auth-modal').classList.remove('open');
+        }
+
+        function syncAuthGate() {
+            const intro = document.getElementById('listing-intro-screen');
+            const shell = document.getElementById('listing-builder-shell');
+            const closeBtn = document.getElementById('btn-close-auth-modal');
+            if (!state.currentUser) {
+                if (intro) intro.style.display = 'none';
+                if (shell) shell.style.display = 'none';
+                if (closeBtn) closeBtn.style.display = 'none';
+                openAuthModal(state.authMode || 'signin');
+            } else {
+                if (closeBtn) closeBtn.style.display = 'block';
+                closeAuthModal();
+                if (shell && shell.style.display === 'none' && intro) {
+                    intro.style.display = 'flex';
+                }
+            }
         }
 
         function setAuthMode(mode) {
@@ -2405,11 +2414,9 @@
 
         function updateAuthUI() {
             const user = state.currentUser;
-            const gate = document.getElementById('publish-auth-gate');
             const signedPanel = document.getElementById('publish-signed-in-panel');
 
             if (user) {
-                gate.style.display = 'none';
                 signedPanel.style.display = 'block';
                 document.getElementById('bound-account-email').innerText = user.email || user.uid;
 
@@ -2444,7 +2451,6 @@
                     refreshAll();
                 }
             } else {
-                gate.style.display = 'block';
                 signedPanel.style.display = 'none';
             }
         }
@@ -2463,9 +2469,9 @@
                 state.existingListings = [];
             }
             updateAuthUI();
+            syncAuthGate();
         });
 
-        document.getElementById('btn-gate-open-auth').addEventListener('click', () => openAuthModal('signup'));
         document.getElementById('btn-close-auth-modal').addEventListener('click', () => {
             state.pendingDraftSave = false;
             closeAuthModal();
@@ -2490,10 +2496,10 @@
 
         getRedirectResult(auth).then(async (cred) => {
             if (!cred?.user) return;
-            enterListingBuilder();
             await verifyVendorRoleAndLoadListings(cred.user);
             state.currentUser = cred.user;
             updateAuthUI();
+            syncAuthGate();
             closeAuthModal();
         }).catch((err) => {
             if (err?.message) showAuthError(err.message);
@@ -2516,6 +2522,7 @@
                     await verifyVendorRoleAndLoadListings(cred.user, name);
                     state.currentUser = cred.user;
                     updateAuthUI();
+                    syncAuthGate();
                     closeAuthModal();
                     if (state.pendingDraftSave) {
                         state.pendingDraftSave = false;
@@ -2528,6 +2535,7 @@
                     await verifyVendorRoleAndLoadListings(cred.user);
                     state.currentUser = cred.user;
                     updateAuthUI();
+                    syncAuthGate();
                     closeAuthModal();
                     if (state.pendingDraftSave) {
                         state.pendingDraftSave = false;
@@ -4342,6 +4350,7 @@
         renderMediaGrids();
         renderShowcaseEditor();
         refreshAll();
+        syncAuthGate();
         fetchCategoriesFromFirestore();
     </script>
 </body>
