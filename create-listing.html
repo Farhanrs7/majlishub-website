@@ -2015,50 +2015,6 @@
         </div>
     </main>
 
-    <!-- VENDOR LOGIN / SIGNUP MODAL -->
-    <div class="modal-backdrop" id="auth-modal">
-        <div class="modal-dialog">
-            <button type="button" id="btn-close-auth-modal" style="position: absolute; top: 14px; right: 16px; border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: #6B7280;">✕</button>
-            <div style="text-align: center; margin-bottom: 16px;">
-                <img src="assets/app_logo.png" alt="MajlisHub" style="width: 44px; height: 44px; border-radius: 12px; margin-bottom: 6px;">
-                <h2 style="font-size: 1.25rem; margin: 0;">MajlisHub Vendor Account</h2>
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Use the same email you'll use to log into the MajlisHub iOS app.</p>
-            </div>
-
-            <button type="button" class="btn-google" id="btn-google-signin">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; height: 18px;">
-                Continue with Google
-            </button>
-
-            <div class="auth-divider">OR WITH EMAIL</div>
-
-            <div class="auth-tabs">
-                <button type="button" class="auth-tab-btn active" id="tab-signin">Log In</button>
-                <button type="button" class="auth-tab-btn" id="tab-signup">Create Account</button>
-            </div>
-
-            <form id="vendor-auth-form">
-                <div id="auth-name-wrap" style="display: none;">
-                    <label class="field-label" for="auth-name">Your Name / Business Name</label>
-                    <input type="text" id="auth-name" class="input-std" placeholder="e.g. Fa Kitchen">
-                </div>
-                <label class="field-label" for="auth-email">Email Address</label>
-                <input type="email" id="auth-email" class="input-std" placeholder="you@business.com" required>
-
-                <label class="field-label" for="auth-password">Password</label>
-                <input type="password" id="auth-password" class="input-std" placeholder="Minimum 6 characters" required minlength="6">
-
-                <div id="auth-error-banner" class="status-banner error" style="margin-top: 0; margin-bottom: 12px;"></div>
-
-                <button type="submit" class="btn-biz" id="btn-auth-submit" style="width: 100%; padding: 12px;">Log In to Vendor Account</button>
-
-                <div style="text-align: center; margin-top: 10px;">
-                    <button type="button" id="btn-forgot-password" style="border: none; background: transparent; color: var(--biz-blue); font-size: 0.8rem; font-weight: 600; cursor: pointer;">Forgot password?</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- SUBMISSION VERIFICATION CODE POPUP -->
     <div class="modal-backdrop" id="submission-code-modal">
         <div class="modal-dialog" style="text-align: center;">
@@ -2102,19 +2058,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import {
-            getAuth,
-            onAuthStateChanged,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            sendEmailVerification,
-            sendPasswordResetEmail,
-            signInWithRedirect,
-            getRedirectResult,
-            GoogleAuthProvider,
-            updateProfile,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { initHeaderAuth } from "./auth-header.js";
         import {
             getFirestore,
             doc,
@@ -2481,58 +2426,21 @@
             throw new Error('Could not download an imported photo for Firebase Storage upload. Please upload the photo from your device instead.');
         }
 
-        // --- VENDOR AUTHENTICATION & ACCOUNT BINDING ---
+        // --- VENDOR AUTHENTICATION & ACCOUNT BINDING (Shared Header Component) ---
+        let headerAuth = null;
         function openAuthModal(mode = 'signin') {
-            setAuthMode(mode);
-            document.getElementById('auth-error-banner').style.display = 'none';
-            const prefillEmail = document.getElementById('field-contactEmail').value.trim();
-            if (prefillEmail && !document.getElementById('auth-email').value) {
-                document.getElementById('auth-email').value = prefillEmail;
-            }
-            const prefillBiz = document.getElementById('field-businessName').value.trim();
-            if (prefillBiz && !document.getElementById('auth-name').value) {
-                document.getElementById('auth-name').value = prefillBiz;
-            }
-            document.getElementById('auth-modal').classList.add('open');
-        }
-
-        function closeAuthModal() {
-            if (!state.currentUser) return;
-            document.getElementById('auth-modal').classList.remove('open');
+            if (headerAuth) headerAuth.openAuthModal(mode);
         }
 
         function syncAuthGate() {
             const intro = document.getElementById('listing-intro-screen');
             const shell = document.getElementById('listing-builder-shell');
-            const closeBtn = document.getElementById('btn-close-auth-modal');
             if (!state.currentUser) {
                 if (intro) intro.style.display = 'none';
                 if (shell) shell.style.display = 'none';
-                if (closeBtn) closeBtn.style.display = 'none';
-                openAuthModal(state.authMode || 'signin');
-            } else {
-                if (closeBtn) closeBtn.style.display = 'block';
-                closeAuthModal();
-                if (shell && shell.style.display === 'none' && intro) {
-                    intro.style.display = 'flex';
-                }
+            } else if (shell && shell.style.display === 'none' && intro) {
+                intro.style.display = 'flex';
             }
-        }
-
-        function setAuthMode(mode) {
-            state.authMode = mode;
-            document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
-            document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
-            document.getElementById('auth-name-wrap').style.display = mode === 'signup' ? 'block' : 'none';
-            document.getElementById('btn-auth-submit').innerText = mode === 'signup'
-                ? 'Create Vendor Account'
-                : 'Log In to Vendor Account';
-        }
-
-        function showAuthError(msg) {
-            const el = document.getElementById('auth-error-banner');
-            el.innerText = msg;
-            el.style.display = 'block';
         }
 
         async function verifyVendorRoleAndLoadListings(user, fallbackName = '') {
@@ -2687,117 +2595,37 @@
             }
         }
 
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                try {
-                    await verifyVendorRoleAndLoadListings(user);
-                    state.currentUser = user;
-                } catch (err) {
-                    state.currentUser = null;
-                    alert(err.message);
-                }
-            } else {
-                state.currentUser = null;
-                state.existingListings = [];
-            }
-            updateAuthUI();
-            syncAuthGate();
-            if (state.currentUser) {
-                await syncCampaignPresenceAndClaim(state.currentUser);
-            }
-        });
-
-        document.getElementById('btn-close-auth-modal').addEventListener('click', () => {
-            state.pendingDraftSave = false;
-            closeAuthModal();
-        });
-        document.getElementById('tab-signin').addEventListener('click', () => setAuthMode('signin'));
-        document.getElementById('tab-signup').addEventListener('click', () => setAuthMode('signup'));
-        document.getElementById('btn-sign-out').addEventListener('click', () => signOut(auth));
-
-        document.getElementById('btn-google-signin').addEventListener('click', async () => {
-            const btn = document.getElementById('btn-google-signin');
-            document.getElementById('auth-error-banner').style.display = 'none';
-            btn.disabled = true;
-            try {
-                const provider = new GoogleAuthProvider();
-                provider.setCustomParameters({ prompt: 'select_account' });
-                await signInWithRedirect(auth, provider);
-            } catch (err) {
-                showAuthError(err.message || 'Google sign-in failed.');
-                btn.disabled = false;
-            }
-        });
-
-        getRedirectResult(auth).then(async (cred) => {
-            if (!cred?.user) return;
-            await verifyVendorRoleAndLoadListings(cred.user);
-            state.currentUser = cred.user;
-            updateAuthUI();
-            syncAuthGate();
-            closeAuthModal();
-        }).catch((err) => {
-            if (err?.message) showAuthError(err.message);
-        });
-
-        document.getElementById('vendor-auth-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            document.getElementById('auth-error-banner').style.display = 'none';
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const name = document.getElementById('auth-name').value.trim();
-            const submitBtn = document.getElementById('btn-auth-submit');
-            submitBtn.disabled = true;
-
-            try {
-                if (state.authMode === 'signup') {
-                    const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    if (name) await updateProfile(cred.user, { displayName: name });
-                    try { await sendEmailVerification(cred.user); } catch (_) {}
-                    await verifyVendorRoleAndLoadListings(cred.user, name);
-                    state.currentUser = cred.user;
-                    updateAuthUI();
-                    syncAuthGate();
-                    closeAuthModal();
-                    if (state.pendingDraftSave) {
-                        state.pendingDraftSave = false;
-                        await saveListingToAccount(true);
-                    } else {
-                        alert('Vendor account created. We also sent a verification email so you can log into the MajlisHub mobile app anytime.');
+        headerAuth = initHeaderAuth({
+            auth,
+            forceLogin: true,
+            allowSignup: true,
+            title: 'MajlisHub Vendor Account',
+            subtitle: "Use the same email you'll use to log into the MajlisHub iOS app.",
+            onBeforeSignup: async (user, name) => {
+                await verifyVendorRoleAndLoadListings(user, name);
+            },
+            onAuthChange: async (user) => {
+                if (user) {
+                    try {
+                        await verifyVendorRoleAndLoadListings(user);
+                        state.currentUser = user;
+                    } catch (err) {
+                        state.currentUser = null;
+                        alert(err.message);
                     }
                 } else {
-                    const cred = await signInWithEmailAndPassword(auth, email, password);
-                    await verifyVendorRoleAndLoadListings(cred.user);
-                    state.currentUser = cred.user;
-                    updateAuthUI();
-                    syncAuthGate();
-                    closeAuthModal();
-                    if (state.pendingDraftSave) {
-                        state.pendingDraftSave = false;
-                        await saveListingToAccount(true);
-                    }
+                    state.currentUser = null;
+                    state.existingListings = [];
                 }
-            } catch (err) {
-                let msg = err.message || 'Authentication failed.';
-                if (err.code === 'auth/email-already-in-use') msg = 'An account with this email already exists. Switch to Log In instead.';
-                else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') msg = 'Invalid email or password.';
-                else if (err.code === 'auth/weak-password') msg = 'Password must be at least 6 characters.';
-                showAuthError(msg);
-            } finally {
-                submitBtn.disabled = false;
+                updateAuthUI();
+                syncAuthGate();
+                if (state.currentUser) {
+                    await syncCampaignPresenceAndClaim(state.currentUser);
+                }
             }
         });
 
-        document.getElementById('btn-forgot-password').addEventListener('click', async () => {
-            const email = document.getElementById('auth-email').value.trim();
-            if (!email) { showAuthError('Enter your email address above first to reset your password.'); return; }
-            try {
-                await sendPasswordResetEmail(auth, email);
-                alert('Password reset email sent! Check your inbox.');
-            } catch (err) {
-                showAuthError(err.message);
-            }
-        });
+        document.getElementById('btn-sign-out').addEventListener('click', () => signOut(auth));
 
         // --- THREADS USERNAME / LINK PARSER (THREADS ONLY) ---
         function extractThreadsUsernameFromInput(raw) {

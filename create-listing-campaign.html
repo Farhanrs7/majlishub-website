@@ -17,9 +17,9 @@
             -webkit-text-size-adjust: 100%;
         }
         .campaign-page {
-            max-width: 1100px;
+            max-width: 1180px;
             margin: 0 auto;
-            padding: 28px 20px 80px;
+            padding: 32px 24px 80px;
             width: 100%;
         }
         .webview-banner {
@@ -63,11 +63,11 @@
             background: #fff;
             border: 1px solid #EDE7DF;
             border-radius: 16px;
-            padding: 18px 22px;
-            margin-bottom: 26px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
         }
         .rule-item strong {
@@ -84,8 +84,16 @@
         }
         .cat-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 16px;
+        }
+        @media (max-width: 1080px) {
+            .cat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .rules-card {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
         }
         .cat-card {
             background: #fff;
@@ -158,9 +166,36 @@
             cursor: pointer;
             font-family: inherit;
         }
-        @media (max-width: 768px) {
+        @media (max-width: 680px) {
+            header {
+                padding: 14px 16px;
+                gap: 8px;
+            }
+            .nav-links {
+                gap: 10px;
+                font-size: 0.82rem;
+            }
             .campaign-page {
-                padding: 20px 14px 64px;
+                padding: 18px 14px 64px;
+            }
+            .campaign-hero {
+                margin-bottom: 20px;
+            }
+            .campaign-hero p {
+                font-size: 0.9rem;
+            }
+            .rules-card {
+                grid-template-columns: 1fr;
+                padding: 16px;
+                gap: 12px;
+                margin-bottom: 20px;
+            }
+            .cat-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .cat-card {
+                padding: 16px;
             }
         }
     </style>
@@ -227,11 +262,13 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import {
             getFirestore,
             collection,
             onSnapshot
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initHeaderAuth } from "./auth-header.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
@@ -243,7 +280,15 @@
         };
 
         const fbApp = initializeApp(firebaseConfig);
+        const auth = getAuth(fbApp);
         const db = getFirestore(fbApp);
+
+        initHeaderAuth({
+            auth,
+            forceLogin: false,
+            allowSignup: true,
+            title: 'MajlisHub Vendor Account'
+        });
 
         const CAMPAIGN_CATEGORIES = [
             { id: "Venues", label: "Venues", desc: "Indoor halls, garden venues & event spaces" },

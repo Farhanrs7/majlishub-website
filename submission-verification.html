@@ -195,22 +195,13 @@
     </header>
 
     <main class="verify-page">
-        <!-- ADMIN SIGN IN GATE -->
-        <section id="admin-login-view" class="auth-card" style="display: none;">
-            <h1 style="font-size: 1.35rem; margin: 0 0 6px;">Admin Verification Portal</h1>
-            <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0 0 18px;">
-                Sign in with an authorized MajlisHub admin account to review and verify vendor submissions.
+        <!-- ADMIN SIGN IN PROMPT (uses shared top-right Sign In modal) -->
+        <section id="admin-login-view" class="auth-card" style="display: none; text-align: center;">
+            <h1 style="font-size: 1.35rem; margin: 0 0 8px;">Admin Verification Portal</h1>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 18px;">
+                Sign in with <strong>admin@majlishub.my</strong> to review and verify vendor submissions.
             </p>
-            <button type="button" class="btn-google-admin" id="btn-admin-google">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; height: 18px;">
-                Continue with Google
-            </button>
-            <form id="admin-login-form">
-                <input type="email" id="admin-email" class="field-in" placeholder="admin@majlishub.my" required>
-                <input type="password" id="admin-password" class="field-in" placeholder="Password" required>
-                <div id="admin-login-err" style="display: none; color: #B91C1C; font-size: 0.82rem; margin-bottom: 10px;"></div>
-                <button type="submit" class="btn-gradient" style="width: 100%; padding: 11px;">Sign In</button>
-            </form>
+            <button type="button" class="btn-gradient" id="btn-open-admin-signin" style="width: 100%; padding: 12px;">Sign In</button>
         </section>
 
         <!-- ACCESS DENIED -->
@@ -258,15 +249,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import {
-            getAuth,
-            onAuthStateChanged,
-            signInWithEmailAndPassword,
-            signInWithRedirect,
-            getRedirectResult,
-            GoogleAuthProvider,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import {
             getFirestore,
             doc,
@@ -278,6 +261,7 @@
             collection,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initHeaderAuth } from "./auth-header.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
@@ -471,66 +455,43 @@
             });
         });
 
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                currentAdmin = null;
-                showView('admin-login-view');
-                return;
-            }
-            try {
-                const ok = await isUserAdmin(user);
-                if (!ok) {
+        const headerAuth = initHeaderAuth({
+            auth,
+            forceLogin: false,
+            allowSignup: false,
+            loginHint: ALLOWED_ADMIN_EMAIL,
+            allowedEmail: ALLOWED_ADMIN_EMAIL,
+            title: 'Admin Verification Portal',
+            subtitle: 'Sign in with admin@majlishub.my to review vendor submissions.',
+            onAuthChange: async (user) => {
+                if (!user) {
+                    currentAdmin = null;
+                    showView('admin-login-view');
+                    return;
+                }
+                try {
+                    const ok = await isUserAdmin(user);
+                    if (!ok) {
+                        currentAdmin = null;
+                        document.getElementById('denied-email').innerText = user.email || '-';
+                        document.getElementById('denied-uid').innerText = user.uid;
+                        showView('admin-denied-view');
+                        return;
+                    }
+                    currentAdmin = user;
+                    document.getElementById('admin-signed-email').innerText = user.email || user.uid;
+                    showView('admin-dashboard-view');
+                    await loadSubmissions();
+                } catch (err) {
                     currentAdmin = null;
                     document.getElementById('denied-email').innerText = user.email || '-';
                     document.getElementById('denied-uid').innerText = user.uid;
                     showView('admin-denied-view');
-                    return;
                 }
-                currentAdmin = user;
-                document.getElementById('admin-signed-email').innerText = user.email || user.uid;
-                showView('admin-dashboard-view');
-                await loadSubmissions();
-            } catch (err) {
-                currentAdmin = null;
-                document.getElementById('denied-email').innerText = user.email || '-';
-                document.getElementById('denied-uid').innerText = user.uid;
-                showView('admin-denied-view');
             }
         });
 
-        getRedirectResult(auth).catch(err => {
-            if (err?.message) {
-                const el = document.getElementById('admin-login-err');
-                el.innerText = err.message;
-                el.style.display = 'block';
-            }
-        });
-
-        document.getElementById('btn-admin-google').addEventListener('click', async () => {
-            const provider = new GoogleAuthProvider();
-            provider.setCustomParameters({
-                prompt: 'select_account',
-                login_hint: ALLOWED_ADMIN_EMAIL
-            });
-            await signInWithRedirect(auth, provider);
-        });
-
-        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const errEl = document.getElementById('admin-login-err');
-            errEl.style.display = 'none';
-            try {
-                await signInWithEmailAndPassword(
-                    auth,
-                    document.getElementById('admin-email').value.trim(),
-                    document.getElementById('admin-password').value
-                );
-            } catch (err) {
-                errEl.innerText = err.message || 'Sign in failed.';
-                errEl.style.display = 'block';
-            }
-        });
-
+        document.getElementById('btn-open-admin-signin').addEventListener('click', () => headerAuth.openAuthModal('signin'));
         document.getElementById('btn-refresh-list').addEventListener('click', loadSubmissions);
         document.getElementById('btn-admin-signout').addEventListener('click', () => signOut(auth));
         document.getElementById('btn-denied-signout').addEventListener('click', () => signOut(auth));
