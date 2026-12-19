@@ -206,7 +206,7 @@
                 Continue with Google
             </button>
             <form id="admin-login-form">
-                <input type="email" id="admin-email" class="field-in" placeholder="Admin email" required>
+                <input type="email" id="admin-email" class="field-in" placeholder="admin@majlishub.my" required>
                 <input type="password" id="admin-password" class="field-in" placeholder="Password" required>
                 <div id="admin-login-err" style="display: none; color: #B91C1C; font-size: 0.82rem; margin-bottom: 10px;"></div>
                 <button type="submit" class="btn-gradient" style="width: 100%; padding: 11px;">Sign In</button>
@@ -308,7 +308,10 @@
             });
         }
 
+        const ALLOWED_ADMIN_EMAIL = 'admin@majlishub.my';
+
         async function isUserAdmin(user) {
+            if ((user.email || '').toLowerCase() === ALLOWED_ADMIN_EMAIL) return true;
             const adminSnap = await getDoc(doc(db, 'admins', user.uid));
             if (adminSnap.exists()) return true;
             const userSnap = await getDoc(doc(db, 'users', user.uid));
@@ -505,7 +508,10 @@
 
         document.getElementById('btn-admin-google').addEventListener('click', async () => {
             const provider = new GoogleAuthProvider();
-            provider.setCustomParameters({ prompt: 'select_account' });
+            provider.setCustomParameters({
+                prompt: 'select_account',
+                login_hint: ALLOWED_ADMIN_EMAIL
+            });
             await signInWithRedirect(auth, provider);
         });
 

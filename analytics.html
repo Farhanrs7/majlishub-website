@@ -1265,7 +1265,8 @@
         import {
             getAuth,
             signInWithEmailAndPassword,
-            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
             GoogleAuthProvider,
             onAuthStateChanged,
             signOut
@@ -1274,7 +1275,7 @@
         // Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
-            authDomain: "wedmadegood.firebaseapp.com",
+            authDomain: "auth.majlishub.my",
             projectId: "wedmadegood",
             storageBucket: "wedmadegood.appspot.com",
             messagingSenderId: "557493417789",
@@ -1365,20 +1366,18 @@
                     prompt: 'select_account',
                     login_hint: ALLOWED_ADMIN_EMAIL
                 });
-                const cred = await signInWithPopup(auth, provider);
-                const email = (cred.user?.email || '').toLowerCase();
-                if (email !== ALLOWED_ADMIN_EMAIL) {
-                    await signOut(auth);
-                    loginError.style.display = 'block';
-                    loginError.innerText = `Access denied for ${cred.user?.email}. Only ${ALLOWED_ADMIN_EMAIL} is authorized.`;
-                }
+                await signInWithRedirect(auth, provider);
             } catch (err) {
-                if (err.code !== 'auth/popup-closed-by-user') {
-                    loginError.style.display = 'block';
-                    loginError.innerText = err.message || 'Google sign-in failed.';
-                }
-            } finally {
+                loginError.style.display = 'block';
+                loginError.innerText = err.message || 'Google sign-in failed.';
                 btnGoogleSignin.disabled = false;
+            }
+        });
+
+        getRedirectResult(auth).catch((err) => {
+            if (err?.message) {
+                loginError.style.display = 'block';
+                loginError.innerText = err.message;
             }
         });
 
