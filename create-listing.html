@@ -1441,6 +1441,7 @@
             <button type="button" id="btn-start-create-listing" class="btn-gradient" style="padding: 14px 32px; font-size: 1rem;">
                 Start Create Listing
             </button>
+            <div id="intro-submission-status-wrap" style="display: none; width: 100%; max-width: 560px; margin-top: 26px; text-align: left;"></div>
         </section>
 
         <div id="listing-builder-shell" style="display: none;">
@@ -1943,7 +1944,7 @@
 
                     <div class="card-box">
                         <div class="card-title-row">
-                            <h2>Save Draft or Publish to Your MajlisHub Account</h2>
+                            <h2>Save Draft or Submit for Verification</h2>
                         </div>
 
                         <!-- Shown when user IS signed in -->
@@ -1954,6 +1955,14 @@
                                     <div id="bound-listings-summary" style="font-size: 0.78rem; color: #065F46; margin-top: 4px;">Checking your existing listings...</div>
                                 </div>
                                 <button type="button" class="btn-outline" id="btn-sign-out" style="padding: 6px 12px; font-size: 0.78rem;">Sign Out</button>
+                            </div>
+
+                            <div id="submission-status-box" style="display: none; padding: 12px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; margin-bottom: 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                    <strong style="font-size: 0.84rem; color: var(--text-dark);">Your Submission Status</strong>
+                                    <button type="button" class="btn-outline" id="btn-refresh-submission-status" style="padding: 4px 10px; font-size: 0.74rem;">Refresh Status</button>
+                                </div>
+                                <div id="submission-status-list"></div>
                             </div>
 
                             <div id="target-listing-slot-wrap" style="display: none;">
@@ -1976,7 +1985,7 @@
                                     Save Draft
                                 </button>
                                 <button type="button" id="btn-publish-listing" class="btn-gradient" style="padding: 13px 16px;">
-                                    Publish Listing
+                                    Submit for Verification
                                 </button>
                             </div>
                             <div id="publish-result-banner" class="status-banner"></div>
@@ -2406,10 +2415,53 @@
 
             // Load vendor's existing listings (max 3 per vendor in app)
             const listSnap = await getDocs(collection(db, 'vendors', user.uid, 'listings'));
-            state.existingListings = listSnap.docs.map(d => ({
-                id: d.id,
-                businessName: d.data().businessName || 'Untitled Listing'
-            }));
+            state.existingListings = listSnap.docs.map(d => {
+                const data = d.data() || {};
+                return {
+                    id: d.id,
+                    businessName: data.businessName || 'Untitled Listing',
+                    status: data.status || 'Active',
+                    verificationStatus: data.verificationStatus || '',
+                    adminNote: data.adminNote || ''
+                };
+            });
+        }
+
+        function renderSubmissionStatusRows(items) {
+            return items.map(item => {
+                const vStatus = (item.verificationStatus || '').toLowerCase();
+                const docStatus = (item.status || '').toLowerCase();
+                let badgeLabel = 'Pending Verification';
+                let badgeBg = '#FEF3C7';
+                let badgeColor = '#92400E';
+                if (vStatus === 'verified' || docStatus === 'active') {
+                    badgeLabel = 'Verified & Live';
+                    badgeBg = '#D1FAE5';
+                    badgeColor = '#065F46';
+                } else if (vStatus === 'rejected' || docStatus === 'rejected') {
+                    badgeLabel = 'Needs Changes';
+                    badgeBg = '#FEE2E2';
+                    badgeColor = '#991B1B';
+                } else if (vStatus === 'pending') {
+                    badgeLabel = 'Pending Verification';
+                } else if (docStatus === 'draft') {
+                    badgeLabel = 'Draft';
+                    badgeBg = '#E5E7EB';
+                    badgeColor = '#374151';
+                }
+                const noteHtml = item.adminNote
+                    ? `<div style="font-size: 0.76rem; color: #7F1D1D; margin-top: 4px;">Admin note: ${escapeHtml(item.adminNote)}</div>`
+                    : '';
+                return `
+                    <div style="padding: 8px 10px; background: white; border: 1px solid #E5E7EB; border-radius: 8px; margin-bottom: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-dark);">${escapeHtml(item.businessName)} <span style="font-weight: 500; color: var(--text-muted);">(${escapeHtml(item.id)})</span></span>
+                            <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: ${badgeBg}; color: ${badgeColor}; white-space: nowrap;">${escapeHtml(badgeLabel)}</span>
+                        </div>
+                        ${noteHtml}
+                    </div>
+                `;
+            }).join('');
         }
 
         function updateAuthUI() {
@@ -2423,8 +2475,34 @@
                 const count = state.existingListings.length;
                 document.getElementById('bound-listings-summary').innerText =
                     count === 0
-                        ? 'You have 0 listings in the app. Saving or publishing will create your first listing!'
+                        ? 'You have 0 listings in the app. Saving or submitting will create your first listing!'
                         : `You currently have ${count} of 3 listings in the app.`;
+
+                const statusBox = document.getElementById('submission-status-box');
+                const statusList = document.getElementById('submission-status-list');
+                const introStatusWrap = document.getElementById('intro-submission-status-wrap');
+                if (count > 0) {
+                    const rowsHtml = renderSubmissionStatusRows(state.existingListings);
+                    if (statusBox && statusList) {
+                        statusBox.style.display = 'block';
+                        statusList.innerHTML = rowsHtml;
+                    }
+                    if (introStatusWrap) {
+                        introStatusWrap.style.display = 'block';
+                        introStatusWrap.innerHTML = `
+                            <div class="card-box" style="padding: 16px 18px; margin-bottom: 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <strong style="font-size: 0.9rem;">Your Submission Status</strong>
+                                    <span style="font-size: 0.74rem; color: var(--text-muted);">${escapeHtml(user.email || '')}</span>
+                                </div>
+                                ${rowsHtml}
+                            </div>
+                        `;
+                    }
+                } else {
+                    if (statusBox) statusBox.style.display = 'none';
+                    if (introStatusWrap) introStatusWrap.style.display = 'none';
+                }
 
                 const slotWrap = document.getElementById('target-listing-slot-wrap');
                 const slotSel = document.getElementById('select-listing-slot');
@@ -3998,11 +4076,16 @@
                     doneUploads++;
                 }
 
-                tickProgress(asDraft ? 'Saving draft to your MajlisHub account...' : 'Publishing listing to your MajlisHub account...');
+                tickProgress(asDraft ? 'Saving draft to your MajlisHub account...' : 'Submitting listing for verification...');
                 const payload = buildListingObject(finalImageUrls, finalShowcase);
                 if (asDraft) {
                     payload.status = 'Draft';
+                    payload.verificationStatus = 'draft';
                     if (!payload.businessName) payload.businessName = 'Untitled Draft';
+                } else {
+                    payload.status = 'Draft';
+                    payload.verificationStatus = 'pending';
+                    payload.submittedAt = serverTimestamp();
                 }
                 payload.id = docIdToSave;
                 payload.vendorId = user.uid;
@@ -4021,6 +4104,31 @@
 
                 await setDoc(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
 
+                if (!asDraft) {
+                    await setDoc(doc(db, 'listing_submissions', `${user.uid}__${docIdToSave}`), {
+                        vendorId: user.uid,
+                        vendorEmail: user.email || payload.contactEmail || '',
+                        listingId: docIdToSave,
+                        businessName: payload.businessName || '',
+                        category: payload.category || '',
+                        subCategory: payload.subCategory || '',
+                        location: payload.location || '',
+                        whatsapp: payload.whatsapp || '',
+                        contactEmail: payload.contactEmail || '',
+                        website: payload.website || '',
+                        instagram: payload.instagram || '',
+                        about: payload.about || '',
+                        ImageUrl: payload.ImageUrl || [],
+                        showcasePhotos: payload.showcasePhotos || [],
+                        pricing: payload.pricing || [],
+                        status: 'Pending',
+                        verificationStatus: 'pending',
+                        adminNote: '',
+                        submittedAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
+
                 await setDoc(doc(db, 'vendors', user.uid), {
                     email: user.email || payload.contactEmail || '',
                     displayName: payload.businessName || user.displayName || '',
@@ -4032,7 +4140,7 @@
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 
-                progLabel.innerText = asDraft ? 'Draft Saved!' : 'Published!';
+                progLabel.innerText = asDraft ? 'Draft Saved!' : 'Submitted for Verification!';
                 progPct.innerText = '100%';
                 progBar.style.width = '100%';
 
@@ -4045,8 +4153,8 @@
                 if (state.currentStep !== 7) goToStep(7);
                 pubBanner.className = 'status-banner success';
                 pubBanner.innerHTML = asDraft
-                    ? `<b>Draft saved to your MajlisHub account.</b><br>Log into the MajlisHub app with <b>${escapeHtml(user.email || 'your account')}</b> anytime to finish editing and publish <b>${escapeHtml(payload.businessName)}</b>.`
-                    : `<b>Your listing is live on your MajlisHub account.</b><br>Open the MajlisHub mobile app and log in with <b>${escapeHtml(user.email || 'your account')}</b> to view and manage <b>${escapeHtml(payload.businessName)}</b>.`;
+                    ? `<b>Draft saved to your MajlisHub account.</b><br>You can finish editing and submit <b>${escapeHtml(payload.businessName)}</b> for verification anytime.`
+                    : `<b>Submitted for verification.</b><br><b>${escapeHtml(payload.businessName)}</b> is now pending admin review. You can monitor your submission status right above.`;
             } catch (err) {
                 pubBanner.className = 'status-banner error';
                 pubBanner.innerHTML = `Could not save listing: ${escapeHtml(err.message)}`;
@@ -4060,6 +4168,19 @@
         document.getElementById('btn-publish-listing').addEventListener('click', () => saveListingToAccount(false));
         document.getElementById('btn-save-draft').addEventListener('click', () => saveListingToAccount(true));
         document.getElementById('btn-top-save-draft').addEventListener('click', () => saveListingToAccount(true));
+        document.getElementById('btn-refresh-submission-status').addEventListener('click', async () => {
+            if (!state.currentUser) return;
+            const btn = document.getElementById('btn-refresh-submission-status');
+            btn.disabled = true;
+            btn.innerText = 'Refreshing...';
+            try {
+                await verifyVendorRoleAndLoadListings(state.currentUser);
+                updateAuthUI();
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Refresh Status';
+            }
+        });
 
         // --- FORM & UPLOAD EVENT WIRING ---
         profileInput.addEventListener('input', () => {
