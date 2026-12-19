@@ -273,6 +273,8 @@
             getDoc,
             getDocs,
             setDoc,
+            deleteDoc,
+            runTransaction,
             collection,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -355,7 +357,8 @@
                                 </div>
                                 <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
                                     Vendor: <strong>${escapeHtml(sub.vendorEmail || sub.vendorId)}</strong> (${escapeHtml(sub.listingId || 'listing 1')}) • Submitted: ${escapeHtml(submittedDate)}
-                                    ${sub.verificationCode ? ` • Code: <strong>${escapeHtml(sub.verificationCode)}</strong>` : ''}
+                                    ${(sub.listingShortId || sub.verificationCode) ? ` • Code: <strong>${escapeHtml(sub.listingShortId || sub.verificationCode)}</strong>` : ''}
+                                    ${sub.source === 'campaign' ? ` • <strong style="color:#BE185D;">RM10 TNG CAMPAIGN</strong>` : ''}
                                 </div>
                             </div>
                             <span class="status-pill status-${escapeHtml(status)}">${escapeHtml(status)}</span>
@@ -365,6 +368,7 @@
 
                         <div style="font-size: 0.8rem; color: #374151; display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px;">
                             ${sub.whatsapp ? `<span>WhatsApp: <strong>${escapeHtml(sub.whatsapp)}</strong></span>` : ''}
+                            ${sub.threadsHandle ? `<span>Threads: <strong>@${escapeHtml(sub.threadsHandle)}</strong></span>` : ''}
                             ${sub.instagram ? `<span>Instagram: <strong>@${escapeHtml(sub.instagram)}</strong></span>` : ''}
                             ${sub.website ? `<span>Website: <strong>${escapeHtml(sub.website)}</strong></span>` : ''}
                         </div>
@@ -377,6 +381,7 @@
 
                         <div class="sub-actions">
                             <input type="text" class="note-input" placeholder="Optional admin note for vendor..." value="${escapeHtml(sub.adminNote || '')}">
+                            ${sub.source === 'campaign' ? `<label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#374151;"><input type="checkbox" class="release-claim-cb" checked> Release TNG claim on reject</label>` : ''}
                             <button type="button" class="btn-approve" data-action="Verified">Verify & Approve</button>
                             <button type="button" class="btn-reject" data-action="Rejected">Reject</button>
                         </div>
@@ -395,6 +400,7 @@
                 const subId = card.dataset.subId;
                 const sub = allSubmissions.find(s => s.id === subId);
                 const noteInput = card.querySelector('.note-input');
+                const releaseClaimCb = card.querySelector('.release-claim-cb');
                 card.querySelectorAll('button[data-action]').forEach(btn => {
                     btn.addEventListener('click', async () => {
                         const nextStatus = btn.dataset.action;
@@ -402,6 +408,24 @@
                         btn.disabled = true;
                         try {
                             const isVerified = nextStatus === 'Verified';
+                            const wasPendingCampaign = (sub?.status || 'Pending') === 'Pending' && sub?.source === 'campaign' && sub?.campaign?.eligibleForVoucher;
+
+                            if (wasPendingCampaign && sub?.category) {
+                                const slotRef = doc(db, 'campaign_slots', sub.category);
+                                await runTransaction(db, async (tx) => {
+                                    const sSnap = await tx.get(slotRef);
+                                    if (!sSnap.exists()) return;
+                                    const sd = sSnap.data() || {};
+                                    const p = Math.max(0, Number(sd.pendingCount || 0) - 1);
+                                    const a = isVerified ? Number(sd.approvedCount || 0) + 1 : Number(sd.approvedCount || 0);
+                                    tx.set(slotRef, { pendingCount: p, approvedCount: a }, { merge: true });
+                                });
+                            }
+
+                            if (!isVerified && sub?.source === 'campaign' && releaseClaimCb?.checked && sub?.vendorId) {
+                                try { await deleteDoc(doc(db, 'campaign_claims', sub.vendorId)); } catch (_) {}
+                            }
+
                             await setDoc(doc(db, 'listing_submissions', subId), {
                                 status: nextStatus,
                                 verificationStatus: isVerified ? 'verified' : 'rejected',

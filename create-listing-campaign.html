@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MajlisHub | RM10 TNG Founding Vendor Campaign</title>
+    <meta name="description" content="Join MajlisHub's 100 Founding Vendor Campaign — 10 RM10 Touch 'n Go vouchers per wedding category. First to submit wins.">
+    <link rel="icon" type="image/png" href="assets/app_logo.png">
+    <link rel="icon" type="image/svg+xml" href="assets/MajlisHubLogoSVG.svg">
+    <link rel="apple-touch-icon" href="assets/app_logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+        .campaign-page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 20px 80px;
+            width: 100%;
+        }
+        .webview-banner {
+            display: none;
+            background: #FFFBEB;
+            border: 1px solid #F59E0B;
+            color: #92400E;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+        .campaign-hero {
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto 28px;
+        }
+        .campaign-pill {
+            display: inline-block;
+            background: rgba(233, 30, 99, 0.1);
+            color: #BE185D;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .campaign-hero h1 {
+            font-size: clamp(1.8rem, 4vw, 2.65rem);
+            margin: 0 0 12px;
+            line-height: 1.2;
+        }
+        .campaign-hero p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.65;
+            margin: 0;
+        }
+        .rules-card {
+            background: #fff;
+            border: 1px solid #EDE7DF;
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 26px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+        .rule-item strong {
+            display: block;
+            font-size: 0.88rem;
+            margin-bottom: 3px;
+            color: var(--text-dark);
+        }
+        .rule-item span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            display: block;
+        }
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .cat-card {
+            background: #fff;
+            border: 1px solid #EDE7DF;
+            border-radius: 16px;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+        }
+        .cat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+            border-color: #E91E63;
+        }
+        .cat-card h2 {
+            font-size: 1.08rem;
+            margin: 0 0 6px;
+            color: var(--text-dark);
+        }
+        .slot-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+        .badge-open {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .badge-demand {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .badge-full {
+            background: #F3F4F6;
+            color: #374151;
+        }
+        .demand-warn {
+            font-size: 0.78rem;
+            color: #92400E;
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-radius: 10px;
+            padding: 8px 10px;
+            line-height: 1.4;
+        }
+        .cat-cta {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #E91E63;
+        }
+        .btn-copy-url {
+            margin-top: 8px;
+            border: 1px solid #D97706;
+            background: #fff;
+            color: #92400E;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        @media (max-width: 768px) {
+            .campaign-page {
+                padding: 20px 14px 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/" class="logo-container">
+            <img src="assets/app_logo.png" alt="MajlisHub Logo" class="logo-white">
+            <span>MajlisHub</span>
+        </a>
+        <nav class="nav-links">
+            <a href="/create-listing">Standard Listing</a>
+            <a href="/privacy">Privacy</a>
+        </nav>
+    </header>
+
+    <main class="campaign-page">
+        <div id="webview-warning" class="webview-banner">
+            <strong>Open in Safari or Chrome to continue smoothly</strong><br>
+            You appear to be viewing this page inside an in-app browser (such as Threads, Instagram, or Facebook), which can block Google Sign-In. Tap the menu (•••) and choose <b>Open in Browser</b>, or copy this link into Safari/Chrome.<br>
+            <button type="button" class="btn-copy-url" id="btn-copy-campaign-link">Copy Campaign Link</button>
+        </div>
+
+        <section class="campaign-hero">
+            <div class="campaign-pill">100 Founding Vendors • RM10 TNG Campaign</div>
+            <h1>Claim Your RM10 Touch 'n Go Voucher</h1>
+            <p>
+                List your wedding service on MajlisHub for free. The first <strong>10 verified vendors in each of our 10 wedding categories</strong> receive an RM10 Touch 'n Go eWallet voucher.
+            </p>
+        </section>
+
+        <section class="rules-card">
+            <div class="rule-item">
+                <strong>10 Slots Per Category</strong>
+                <span>100 RM10 TNG vouchers total across 10 wedding categories (1 claim per vendor account).</span>
+            </div>
+            <div class="rule-item">
+                <strong>First-to-Submit Wins</strong>
+                <span>Opening a form does not reserve a slot — the first vendor to submit claims the slot.</span>
+            </div>
+            <div class="rule-item">
+                <strong>Daily Batch Review</strong>
+                <span>Submissions are verified in daily batches. Once approved, your listing goes live and your voucher is sent.</span>
+            </div>
+        </section>
+
+        <section>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+                <h2 style="margin: 0; font-size: 1.2rem;">Choose Your Category</h2>
+                <span style="font-size: 0.8rem; color: var(--text-muted);" id="live-summary-text">Loading live slot availability...</span>
+            </div>
+            <div class="cat-grid" id="campaign-cat-grid"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-links">
+            <a href="/privacy">Privacy Policy</a>
+            <a href="delete-account.html">Delete Account</a>
+            <a href="mailto:majlishub.my@gmail.com">Contact Us</a>
+        </div>
+        <p class="footer-copyright">&copy; 2026 MajlisHub. All rights reserved.</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
+            authDomain: "auth.majlishub.my",
+            projectId: "wedmadegood",
+            storageBucket: "wedmadegood.appspot.com",
+            messagingSenderId: "557493417789",
+            appId: "1:557493417789:web:461094e671d0b355aab754"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const db = getFirestore(fbApp);
+
+        const CAMPAIGN_CATEGORIES = [
+            { id: "Venues", label: "Venues", desc: "Indoor halls, garden venues & event spaces" },
+            { id: "Catering", label: "Catering", desc: "Wedding buffets, live stations & desserts" },
+            { id: "Decoration", label: "Decoration", desc: "Pelamin, dais, floral & hantaran styling" },
+            { id: "Photography & Video", label: "Photography & Video", desc: "Wedding photography, cinematography & reels" },
+            { id: "Makeup Artist", label: "Makeup Artist", desc: "Bridal makeup, hairdo & hijab styling" },
+            { id: "Henna Artist", label: "Henna Artist", desc: "Bridal henna & family henna services" },
+            { id: "Event Attire", label: "Event Attire", desc: "Bridal gowns, baju pengantin & accessories" },
+            { id: "Cake, Desserts, Sweets", label: "Cake, Desserts, Sweets", desc: "Wedding cakes, dessert tables & kuih" },
+            { id: "Photobooth", label: "Photobooth", desc: "Instant print, 360 & mirror photobooths" },
+            { id: "Wedding Planner", label: "Wedding Planner", desc: "Full planning, coordination & emcee" }
+        ];
+
+        const slotDocs = {};
+        const presenceCounts = {};
+
+        // In-App Browser (Threads / Instagram / Facebook / TikTok) Detection
+        (function detectInAppBrowser() {
+            const ua = navigator.userAgent || '';
+            const isWebView = /Instagram|Barcelona|Threads|FBAN|FBAV|FB_IAB|BytedanceWebview|Musical_ly|Line\/|MicroMessenger/i.test(ua);
+            if (isWebView) {
+                document.getElementById('webview-warning').style.display = 'block';
+            }
+            document.getElementById('btn-copy-campaign-link').addEventListener('click', async () => {
+                const btn = document.getElementById('btn-copy-campaign-link');
+                try {
+                    await navigator.clipboard.writeText(window.location.href);
+                } catch (_) {
+                    const ta = document.createElement('textarea');
+                    ta.value = window.location.href;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                btn.innerText = 'Link Copied!';
+                setTimeout(() => { btn.innerText = 'Copy Campaign Link'; }, 2000);
+            });
+        })();
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderCategoryGrid() {
+            const grid = document.getElementById('campaign-cat-grid');
+            let totalRemaining = 0;
+
+            grid.innerHTML = CAMPAIGN_CATEGORIES.map(cat => {
+                const s = slotDocs[cat.id] || {};
+                const maxSlots = typeof s.maxSlots === 'number' ? s.maxSlots : 10;
+                const pendingCount = typeof s.pendingCount === 'number' ? s.pendingCount : 0;
+                const approvedCount = typeof s.approvedCount === 'number' ? s.approvedCount : 0;
+                const remaining = Math.max(0, maxSlots - (pendingCount + approvedCount));
+                const activeCount = presenceCounts[cat.id] || 0;
+                totalRemaining += remaining;
+
+                let badgeHtml = '';
+                let extraWarnHtml = '';
+                let ctaText = 'Start Listing & Claim Slot →';
+
+                if (remaining === 0) {
+                    badgeHtml = `<span class="slot-badge badge-full">TNG FULL — Free Listing Open</span>`;
+                    ctaText = 'Create Free Listing →';
+                } else if (activeCount >= remaining) {
+                    badgeHtml = `<span class="slot-badge badge-demand">${remaining} TNG ${remaining === 1 ? 'slot' : 'slots'} left • High Demand</span>`;
+                    extraWarnHtml = `<div class="demand-warn">${activeCount} ${activeCount === 1 ? 'vendor is' : 'vendors are'} currently filling this out — first to submit wins.</div>`;
+                } else {
+                    badgeHtml = `<span class="slot-badge badge-open">${remaining} TNG ${remaining === 1 ? 'slot' : 'slots'} left</span>`;
+                }
+
+                const targetUrl = `/create-listing?source=campaign&cat=${encodeURIComponent(cat.id)}`;
+                return `
+                    <a class="cat-card" href="${targetUrl}">
+                        <div>
+                            ${badgeHtml}
+                            <h2 style="margin-top: 10px;">${escapeHtml(cat.label)}</h2>
+                            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">${escapeHtml(cat.desc)}</p>
+                            ${extraWarnHtml ? `<div style="margin-top: 10px;">${extraWarnHtml}</div>` : ''}
+                        </div>
+                        <div class="cat-cta">${ctaText}</div>
+                    </a>
+                `;
+            }).join('');
+
+            document.getElementById('live-summary-text').innerText = `${totalRemaining} of 100 RM10 TNG slots remaining`;
+        }
+
+        // Live listener on campaign_slots
+        onSnapshot(collection(db, 'campaign_slots'), (snap) => {
+            snap.docs.forEach(d => {
+                slotDocs[d.id] = d.data() || {};
+            });
+            renderCategoryGrid();
+        }, () => {
+            renderCategoryGrid();
+        });
+
+        // Live listeners on campaign_presence/{categoryId}/active
+        const activeSnapshots = {};
+        function recomputePresenceForCategory(catId) {
+            const snap = activeSnapshots[catId];
+            if (!snap) return;
+            const nowMs = Date.now();
+            let count = 0;
+            snap.docs.forEach(d => {
+                const hb = d.data()?.heartbeatExpiresAt;
+                const hbMs = hb?.toMillis ? hb.toMillis() : 0;
+                if (hbMs > nowMs) count++;
+            });
+            presenceCounts[catId] = count;
+        }
+
+        CAMPAIGN_CATEGORIES.forEach(cat => {
+            onSnapshot(collection(db, 'campaign_presence', cat.id, 'active'), (snap) => {
+                activeSnapshots[cat.id] = snap;
+                recomputePresenceForCategory(cat.id);
+                renderCategoryGrid();
+            }, () => {});
+        });
+
+        // Periodically expire stale heartbeats in UI
+        setInterval(() => {
+            CAMPAIGN_CATEGORIES.forEach(cat => recomputePresenceForCategory(cat.id));
+            renderCategoryGrid();
+        }, 30000);
+
+        renderCategoryGrid();
+    </script>
+</body>
+</html>

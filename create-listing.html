@@ -1431,6 +1431,15 @@
     </header>
 
     <main class="importer-page" style="display: block;">
+        <!-- CAMPAIGN COUNTDOWN BANNER -->
+        <div id="campaign-timer-banner" style="display: none; position: sticky; top: 10px; z-index: 90; background: #111827; color: #fff; border-radius: 12px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.84rem; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: 0 6px 18px rgba(0,0,0,0.14);">
+            <div>
+                <strong id="campaign-banner-title">RM10 TNG Campaign</strong>
+                <span id="campaign-banner-cat" style="margin-left: 6px; opacity: 0.85;"></span>
+            </div>
+            <div id="campaign-timer-text" style="font-weight: 700; color: #FDE68A;">60:00 remaining</div>
+        </div>
+
         <!-- FIRST-TIME VISITOR INTRO SCREEN -->
         <section id="listing-intro-screen" style="min-height: 62vh; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 680px; margin: 0 auto; padding: 32px 12px;">
             <div class="beta-pill">MajlisHub Business Portal</div>
@@ -1713,6 +1722,11 @@
                     <label class="field-label" for="field-instagram">Instagram Username</label>
                     <input type="text" id="field-instagram" class="input-std" placeholder="username (without @)">
                 </div>
+            </div>
+
+            <div>
+                <label class="field-label" for="field-threads">Threads Handle <span id="threads-req-star" class="req-star" style="display: none;">*</span></label>
+                <input type="text" id="field-threads" class="input-std" placeholder="your_threads_username (without @)">
             </div>
 
             <label class="field-label">Languages Your Team Speaks</label>
@@ -2008,7 +2022,7 @@
             <div style="text-align: center; margin-bottom: 16px;">
                 <img src="assets/app_logo.png" alt="MajlisHub" style="width: 44px; height: 44px; border-radius: 12px; margin-bottom: 6px;">
                 <h2 style="font-size: 1.25rem; margin: 0;">MajlisHub Vendor Account</h2>
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Use the same account when you log into the MajlisHub mobile app.</p>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Use the same email you'll use to log into the MajlisHub iOS app.</p>
             </div>
 
             <button type="button" class="btn-google" id="btn-google-signin">
@@ -2049,14 +2063,18 @@
     <div class="modal-backdrop" id="submission-code-modal">
         <div class="modal-dialog" style="text-align: center;">
             <button type="button" id="btn-x-submission-code-modal" style="position: absolute; top: 14px; right: 16px; border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: #6B7280;">✕</button>
-            <h2 style="font-size: 1.25rem; margin: 0 0 8px;">Submission Pending Verification</h2>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0 0 18px; line-height: 1.55;">
-                Your submission is pending verification. Send this 4-digit code number to the MajlisHub team to verify your listing:
+            <h2 id="submission-modal-title" style="font-size: 1.25rem; margin: 0 0 8px;">Submission Pending Verification</h2>
+            <p id="submission-modal-desc" style="font-size: 0.88rem; color: var(--text-muted); margin: 0 0 16px; line-height: 1.55;">
+                Your submission is pending verification. Send this code to the MajlisHub team to verify your listing:
             </p>
-            <div id="submission-code-display" style="font-size: 2.2rem; font-weight: 800; letter-spacing: 0.35em; padding: 14px 20px; background: #F8FAFC; border: 2px dashed #CBD5E1; border-radius: 14px; color: #111827; margin-bottom: 16px; user-select: all;">0000</div>
-            <div style="display: flex; gap: 10px;">
-                <button type="button" id="btn-copy-submission-code" class="btn-gradient" style="flex: 1; padding: 12px;">Copy Code</button>
-                <button type="button" id="btn-close-submission-code-modal" class="btn-outline" style="flex: 1; padding: 12px; justify-content: center;">Done</button>
+            <div id="submission-code-display" style="font-size: 2rem; font-weight: 800; letter-spacing: 0.12em; padding: 14px 20px; background: #F8FAFC; border: 2px dashed #CBD5E1; border-radius: 14px; color: #111827; margin-bottom: 14px; user-select: all;">C-0000</div>
+            <p id="submission-batch-note" style="display: none; font-size: 0.78rem; color: var(--text-muted); margin: 0 0 16px; line-height: 1.45;">
+                Submissions are reviewed in daily batches. Copy the reply below and comment it on our main Threads post to claim your RM10 TNG voucher once verified.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" id="btn-copy-submission-code" class="btn-gradient" style="width: 100%; padding: 12px;">Copy Code</button>
+                <a id="btn-open-threads-post" href="https://www.threads.com/@majlishub.my" target="_blank" rel="noopener noreferrer" class="btn-outline" style="display: none; width: 100%; padding: 11px; justify-content: center; text-decoration: none; border-color: #111827; color: #111827;">Open Threads Campaign Post</a>
+                <button type="button" id="btn-close-submission-code-modal" class="btn-outline" style="width: 100%; padding: 11px; justify-content: center;">Done</button>
             </div>
         </div>
     </div>
@@ -2102,8 +2120,13 @@
             doc,
             getDoc,
             setDoc,
+            deleteDoc,
             getDocs,
             collection,
+            query,
+            where,
+            runTransaction,
+            Timestamp,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import {
@@ -2240,6 +2263,11 @@
             currentStep: 0,
             currentUser: null,
             existingListings: [], // { id, businessName }
+            campaignSource: '',   // 'campaign' | ''
+            campaignCat: '',
+            existingCampaignClaim: null,
+            presenceHeartbeatTimer: null,
+            campaignCountdownTimer: null,
             authMode: 'signin',   // 'signin' | 'signup'
             pendingDraftSave: false,
             categoryData: { ...DEFAULT_CATEGORIES },
@@ -2275,6 +2303,111 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+
+        function initCampaignContext() {
+            const params = new URLSearchParams(window.location.search);
+            const urlSource = params.get('source');
+            const urlCat = params.get('cat');
+            if (urlSource === 'campaign' && urlCat) {
+                sessionStorage.setItem('mh_campaign_source', 'campaign');
+                sessionStorage.setItem('mh_campaign_cat', urlCat);
+            }
+            state.campaignSource = sessionStorage.getItem('mh_campaign_source') || '';
+            state.campaignCat = sessionStorage.getItem('mh_campaign_cat') || '';
+
+            const threadsStar = document.getElementById('threads-req-star');
+            if (threadsStar) {
+                threadsStar.style.display = state.campaignSource === 'campaign' ? 'inline' : 'none';
+            }
+        }
+        initCampaignContext();
+
+        function clearCampaignSession() {
+            sessionStorage.removeItem('mh_campaign_source');
+            sessionStorage.removeItem('mh_campaign_cat');
+            sessionStorage.removeItem('mh_presence_cat');
+            sessionStorage.removeItem('mh_window_expires_ms');
+            if (state.presenceHeartbeatTimer) {
+                clearInterval(state.presenceHeartbeatTimer);
+                state.presenceHeartbeatTimer = null;
+            }
+            if (state.campaignCountdownTimer) {
+                clearInterval(state.campaignCountdownTimer);
+                state.campaignCountdownTimer = null;
+            }
+            const banner = document.getElementById('campaign-timer-banner');
+            if (banner) banner.style.display = 'none';
+        }
+
+        function startCampaignCountdown(windowExpiresMs) {
+            const banner = document.getElementById('campaign-timer-banner');
+            const catEl = document.getElementById('campaign-banner-cat');
+            const timerEl = document.getElementById('campaign-timer-text');
+            if (!banner || !timerEl) return;
+            banner.style.display = 'flex';
+            if (catEl) catEl.innerText = `(${state.campaignCat})`;
+
+            const tick = () => {
+                const remMs = windowExpiresMs - Date.now();
+                if (remMs <= 0) {
+                    timerEl.style.color = '#FCA5A5';
+                    timerEl.innerText = '60-min priority window ended — you can still submit (slot checked on submit)';
+                    return;
+                }
+                const totalSec = Math.floor(remMs / 1000);
+                const mins = Math.floor(totalSec / 60);
+                const secs = totalSec % 60;
+                timerEl.style.color = '#FDE68A';
+                timerEl.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} remaining`;
+            };
+            tick();
+            if (state.campaignCountdownTimer) clearInterval(state.campaignCountdownTimer);
+            state.campaignCountdownTimer = setInterval(tick, 1000);
+        }
+
+        async function syncCampaignPresenceAndClaim(user) {
+            if (!user || state.campaignSource !== 'campaign' || !state.campaignCat) return;
+            try {
+                const claimSnap = await getDoc(doc(db, 'campaign_claims', user.uid));
+                if (claimSnap.exists()) {
+                    state.existingCampaignClaim = claimSnap.data();
+                    openSubmissionCodeModal(
+                        state.existingCampaignClaim.listingShortId || 'C-0000',
+                        true,
+                        state.existingCampaignClaim.category || state.campaignCat
+                    );
+                    return;
+                }
+                state.existingCampaignClaim = null;
+
+                const prevCat = sessionStorage.getItem('mh_presence_cat');
+                if (prevCat && prevCat !== state.campaignCat) {
+                    try { await deleteDoc(doc(db, 'campaign_presence', prevCat, 'active', user.uid)); } catch (_) {}
+                }
+
+                let windowExpiresMs = Number(sessionStorage.getItem('mh_window_expires_ms') || 0);
+                if (!windowExpiresMs || prevCat !== state.campaignCat) {
+                    windowExpiresMs = Date.now() + 60 * 60 * 1000;
+                    sessionStorage.setItem('mh_window_expires_ms', String(windowExpiresMs));
+                }
+                sessionStorage.setItem('mh_presence_cat', state.campaignCat);
+
+                const presRef = doc(db, 'campaign_presence', state.campaignCat, 'active', user.uid);
+                const writeHeartbeat = async () => {
+                    try {
+                        await setDoc(presRef, {
+                            uid: user.uid,
+                            windowExpiresAt: Timestamp.fromMillis(windowExpiresMs),
+                            heartbeatExpiresAt: Timestamp.fromMillis(Date.now() + 5 * 60 * 1000)
+                        }, { merge: true });
+                    } catch (_) {}
+                };
+                await writeHeartbeat();
+                if (state.presenceHeartbeatTimer) clearInterval(state.presenceHeartbeatTimer);
+                state.presenceHeartbeatTimer = setInterval(writeHeartbeat, 2 * 60 * 1000);
+                startCampaignCountdown(windowExpiresMs);
+            } catch (_) {}
+        }
 
         const profileInput = document.getElementById('profile-url-input');
         const btnExtract = document.getElementById('btn-extract');
@@ -2569,6 +2702,9 @@
             }
             updateAuthUI();
             syncAuthGate();
+            if (state.currentUser) {
+                await syncCampaignPresenceAndClaim(state.currentUser);
+            }
         });
 
         document.getElementById('btn-close-auth-modal').addEventListener('click', () => {
@@ -2749,8 +2885,15 @@
             catSel.innerHTML = `<option value="">-- Select Main Category --</option>` +
                 cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
-            if (selectedCat && state.categoryData[selectedCat]) catSel.value = selectedCat;
-            else if (!catSel.value && cats.includes('Catering')) catSel.value = 'Catering';
+            if (state.campaignSource === 'campaign' && state.campaignCat && state.categoryData[state.campaignCat]) {
+                catSel.value = state.campaignCat;
+                catSel.disabled = true;
+                catSel.title = 'Locked to RM10 TNG Campaign category';
+            } else {
+                catSel.disabled = false;
+                if (selectedCat && state.categoryData[selectedCat]) catSel.value = selectedCat;
+                else if (!catSel.value && cats.includes('Catering')) catSel.value = 'Catering';
+            }
 
             populateSubCategoryDropdown(selectedSub);
             toggleCateringBox();
@@ -4006,6 +4149,26 @@
 
             try {
                 const selectedGallery = getSelectedGalleryItems();
+                const isCampaignSubmit = !asDraft && state.campaignSource === 'campaign' && Boolean(state.campaignCat);
+                const threadsHandleVal = (document.getElementById('field-threads')?.value || extractThreadsUsernameFromInput(profileInput.value) || '').trim().replace(/^@/, '');
+
+                if (isCampaignSubmit) {
+                    const bizVal = document.getElementById('field-businessName').value.trim();
+                    const waDigits = document.getElementById('field-whatsapp').value.replace(/\D/g, '');
+                    const locVal = document.getElementById('field-location').value.trim();
+                    const hasPrice = state.pricing.some(p => (p.price || '').trim().length > 0);
+                    const errs = [];
+                    if (!bizVal) errs.push('Business name');
+                    if (waDigits.length < 9) errs.push('Active Malaysian WhatsApp number');
+                    if (!threadsHandleVal) errs.push('Threads handle');
+                    if (!locVal) errs.push('Service area / location');
+                    if (!hasPrice) errs.push('Starting price (at least 1 package)');
+                    if (selectedGallery.length < 3) errs.push('Minimum 3 real photos');
+                    if (errs.length > 0) {
+                        throw new Error('Campaign submission requires: ' + errs.join(', ') + '.');
+                    }
+                }
+
                 const galleryToUpload = selectedGallery.filter(i => i.file || (i.url && !isOwnFirebaseStorageUrl(i.url)));
                 const showcaseToUpload = state.showcasePhotos.filter(sp => sp.file || (sp.url && !isOwnFirebaseStorageUrl(sp.url)));
                 const totalUploads = galleryToUpload.length + showcaseToUpload.length;
@@ -4099,20 +4262,11 @@
 
                 tickProgress(asDraft ? 'Saving draft to your MajlisHub account...' : 'Submitting listing for verification...');
                 const payload = buildListingObject(finalImageUrls, finalShowcase);
-                const verificationCode = asDraft ? '' : String(Math.floor(1000 + Math.random() * 9000));
-                if (asDraft) {
-                    payload.status = 'Draft';
-                    payload.verificationStatus = 'draft';
-                    if (!payload.businessName) payload.businessName = 'Untitled Draft';
-                } else {
-                    payload.status = 'Draft';
-                    payload.verificationStatus = 'pending';
-                    payload.verificationCode = verificationCode;
-                    payload.submittedAt = serverTimestamp();
-                }
-                payload.id = docIdToSave;
-                payload.vendorId = user.uid;
-                payload.createdAt = serverTimestamp();
+                const threadsHandleClean = (document.getElementById('field-threads')?.value || extractThreadsUsernameFromInput(profileInput.value) || '').trim().replace(/^@/, '');
+                const threadsHandleNormalized = threadsHandleClean.toLowerCase();
+                const rawWaDigits = (payload.whatsapp || '').replace(/\D/g, '');
+                const whatsappNormalized = rawWaDigits.startsWith('0') ? '60' + rawWaDigits.slice(1) : rawWaDigits;
+                const isCampaignMode = !asDraft && state.campaignSource === 'campaign' && Boolean(state.campaignCat);
 
                 if (document.getElementById('field-subCategory').value === 'Other' && payload.subCategory && payload.category) {
                     try {
@@ -4125,32 +4279,121 @@
                     } catch (_) {}
                 }
 
-                await setDoc(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
+                let finalShortId = '';
+                let finalSource = 'standard';
+                let finalEligible = false;
+                let duplicateBusiness = false;
 
-                if (!asDraft) {
-                    await setDoc(doc(db, 'listing_submissions', `${user.uid}__${docIdToSave}`), {
-                        vendorId: user.uid,
-                        vendorEmail: user.email || payload.contactEmail || '',
-                        listingId: docIdToSave,
-                        businessName: payload.businessName || '',
-                        category: payload.category || '',
-                        subCategory: payload.subCategory || '',
-                        location: payload.location || '',
-                        whatsapp: payload.whatsapp || '',
-                        contactEmail: payload.contactEmail || '',
-                        website: payload.website || '',
-                        instagram: payload.instagram || '',
-                        about: payload.about || '',
-                        ImageUrl: payload.ImageUrl || [],
-                        showcasePhotos: payload.showcasePhotos || [],
-                        pricing: payload.pricing || [],
-                        status: 'Pending',
-                        verificationStatus: 'pending',
-                        verificationCode,
-                        adminNote: '',
-                        submittedAt: serverTimestamp(),
-                        updatedAt: serverTimestamp()
-                    }, { merge: true });
+                if (isCampaignMode) {
+                    try {
+                        if (whatsappNormalized) {
+                            const waSnap = await getDocs(query(collection(db, 'campaign_claims'), where('whatsappNormalized', '==', whatsappNormalized)));
+                            if (waSnap.docs.some(d => d.id !== user.uid)) duplicateBusiness = true;
+                        }
+                        if (!duplicateBusiness && threadsHandleNormalized) {
+                            const thSnap = await getDocs(query(collection(db, 'campaign_claims'), where('threadsHandleNormalized', '==', threadsHandleNormalized)));
+                            if (thSnap.docs.some(d => d.id !== user.uid)) duplicateBusiness = true;
+                        }
+                    } catch (_) {}
+                }
+
+                if (asDraft) {
+                    payload.status = 'Draft';
+                    payload.verificationStatus = 'draft';
+                    if (!payload.businessName) payload.businessName = 'Untitled Draft';
+                    payload.id = docIdToSave;
+                    payload.vendorId = user.uid;
+                    payload.createdAt = serverTimestamp();
+                    await setDoc(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
+                } else {
+                    const campaignCat = state.campaignCat || payload.category || '';
+                    await runTransaction(db, async (tx) => {
+                        const claimRef = doc(db, 'campaign_claims', user.uid);
+                        const claimSnap = await tx.get(claimRef);
+                        const slotRef = campaignCat ? doc(db, 'campaign_slots', campaignCat) : null;
+                        const slotSnap = (isCampaignMode && slotRef) ? await tx.get(slotRef) : null;
+
+                        const slotData = slotSnap?.exists() ? slotSnap.data() : { maxSlots: 10, pendingCount: 0, approvedCount: 0 };
+                        const maxSlots = typeof slotData.maxSlots === 'number' ? slotData.maxSlots : 10;
+                        const pendingCount = typeof slotData.pendingCount === 'number' ? slotData.pendingCount : 0;
+                        const approvedCount = typeof slotData.approvedCount === 'number' ? slotData.approvedCount : 0;
+
+                        const canClaim = isCampaignMode && !claimSnap.exists() && !duplicateBusiness && ((pendingCount + approvedCount) < maxSlots);
+                        const rand4 = String(Math.floor(1000 + Math.random() * 9000));
+                        finalShortId = canClaim ? `C-${rand4}` : `L-${rand4}`;
+                        finalSource = canClaim ? 'campaign' : 'standard';
+                        finalEligible = canClaim;
+
+                        payload.status = 'Draft';
+                        payload.verificationStatus = 'pending';
+                        payload.verificationCode = finalShortId;
+                        payload.listingShortId = finalShortId;
+                        payload.source = finalSource;
+                        payload.submittedAt = serverTimestamp();
+                        payload.id = docIdToSave;
+                        payload.vendorId = user.uid;
+                        payload.createdAt = serverTimestamp();
+                        payload.campaign = {
+                            name: 'RM10 TNG Founding Vendor',
+                            eligibleForVoucher: finalEligible,
+                            threadsHandle: threadsHandleClean,
+                            threadsCommentVerified: false,
+                            voucherSent: false,
+                            voucherCode: ''
+                        };
+
+                        tx.set(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
+                        tx.set(doc(db, 'listing_submissions', `${user.uid}__${docIdToSave}`), {
+                            vendorId: user.uid,
+                            vendorEmail: user.email || payload.contactEmail || '',
+                            listingId: docIdToSave,
+                            listingShortId: finalShortId,
+                            source: finalSource,
+                            businessName: payload.businessName || '',
+                            category: payload.category || '',
+                            subCategory: payload.subCategory || '',
+                            location: payload.location || '',
+                            whatsapp: payload.whatsapp || '',
+                            contactEmail: payload.contactEmail || '',
+                            website: payload.website || '',
+                            instagram: payload.instagram || '',
+                            threadsHandle: threadsHandleClean,
+                            about: payload.about || '',
+                            ImageUrl: payload.ImageUrl || [],
+                            showcasePhotos: payload.showcasePhotos || [],
+                            pricing: payload.pricing || [],
+                            campaign: payload.campaign,
+                            status: 'Pending',
+                            verificationStatus: 'pending',
+                            verificationCode: finalShortId,
+                            adminNote: '',
+                            submittedAt: serverTimestamp(),
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+
+                        if (canClaim && slotRef) {
+                            tx.set(claimRef, {
+                                listingId: docIdToSave,
+                                listingShortId: finalShortId,
+                                category: campaignCat,
+                                whatsappNormalized,
+                                threadsHandleNormalized,
+                                claimedAt: serverTimestamp()
+                            });
+                            tx.set(slotRef, {
+                                id: campaignCat,
+                                label: campaignCat,
+                                maxSlots,
+                                pendingCount: pendingCount + 1,
+                                approvedCount
+                            }, { merge: true });
+                        }
+                    });
+
+                    if (isCampaignMode) {
+                        try { await deleteDoc(doc(db, 'campaign_presence', campaignCat, 'active', user.uid)); } catch (_) {}
+                        clearCampaignSession();
+                    }
                 }
 
                 await setDoc(doc(db, 'vendors', user.uid), {
@@ -4178,10 +4421,12 @@
                 pubBanner.className = 'status-banner success';
                 pubBanner.innerHTML = asDraft
                     ? `<b>Draft saved to your MajlisHub account.</b><br>You can finish editing and submit <b>${escapeHtml(payload.businessName)}</b> for verification anytime.`
-                    : `<b>Submitted for verification.</b><br>Your verification code is <b>${escapeHtml(verificationCode)}</b>. Send this code to the MajlisHub team to verify <b>${escapeHtml(payload.businessName)}</b>.`;
+                    : (finalEligible
+                        ? `<b>Submitted for RM10 TNG Campaign Verification.</b><br>Your code is <b>${escapeHtml(finalShortId)}</b>.`
+                        : `<b>Free listing submitted.</b><br>Reference code: <b>${escapeHtml(finalShortId)}</b>.`);
 
                 if (!asDraft) {
-                    openSubmissionCodeModal(verificationCode);
+                    openSubmissionCodeModal(finalShortId, finalEligible, payload.category || '');
                 }
             } catch (err) {
                 pubBanner.className = 'status-banner error';
@@ -4193,10 +4438,34 @@
             }
         }
 
-        function openSubmissionCodeModal(code) {
-            document.getElementById('submission-code-display').innerText = code;
+        let activeCopyText = '';
+        function openSubmissionCodeModal(code, isCampaign = true, categoryName = '') {
+            const titleEl = document.getElementById('submission-modal-title');
+            const descEl = document.getElementById('submission-modal-desc');
+            const codeEl = document.getElementById('submission-code-display');
+            const batchEl = document.getElementById('submission-batch-note');
             const copyBtn = document.getElementById('btn-copy-submission-code');
-            copyBtn.innerText = 'Copy Code';
+            const threadsBtn = document.getElementById('btn-open-threads-post');
+
+            codeEl.innerText = code;
+            if (isCampaign && String(code).startsWith('C-')) {
+                const catLabel = categoryName || state.campaignCat || 'Wedding';
+                activeCopyText = `DONE #${code} (${catLabel})`;
+                titleEl.innerText = 'Submission Pending Verification';
+                descEl.innerText = 'Your RM10 TNG campaign submission is pending verification. Copy your reply below and comment it on our main Threads post:';
+                batchEl.style.display = 'block';
+                copyBtn.style.display = 'inline-flex';
+                copyBtn.style.justifyContent = 'center';
+                copyBtn.innerText = `Copy ${activeCopyText}`;
+                threadsBtn.style.display = 'inline-flex';
+            } else {
+                activeCopyText = code;
+                titleEl.innerText = 'Free Listing Submitted';
+                descEl.innerText = 'The 10 RM10 TNG slots for this category filled up (or your account already claimed a voucher), so your listing has been submitted as a free standard listing.';
+                batchEl.style.display = 'none';
+                copyBtn.style.display = 'none';
+                threadsBtn.style.display = 'none';
+            }
             document.getElementById('submission-code-modal').classList.add('open');
         }
 
@@ -4210,8 +4479,9 @@
             if (e.target.id === 'submission-code-modal') closeSubmissionCodeModal();
         });
         document.getElementById('btn-copy-submission-code').addEventListener('click', async () => {
-            const code = document.getElementById('submission-code-display').innerText.trim();
+            const code = activeCopyText || document.getElementById('submission-code-display').innerText.trim();
             const btn = document.getElementById('btn-copy-submission-code');
+            const prevLabel = btn.innerText;
             try {
                 await navigator.clipboard.writeText(code);
             } catch (_) {
@@ -4223,7 +4493,7 @@
                 ta.remove();
             }
             btn.innerText = 'Copied!';
-            setTimeout(() => { btn.innerText = 'Copy Code'; }, 2000);
+            setTimeout(() => { btn.innerText = prevLabel; }, 2000);
         });
 
         document.getElementById('btn-publish-listing').addEventListener('click', () => saveListingToAccount(false));
