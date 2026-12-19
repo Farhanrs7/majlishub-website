@@ -355,6 +355,7 @@
                                 </div>
                                 <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
                                     Vendor: <strong>${escapeHtml(sub.vendorEmail || sub.vendorId)}</strong> (${escapeHtml(sub.listingId || 'listing 1')}) • Submitted: ${escapeHtml(submittedDate)}
+                                    ${sub.verificationCode ? ` • Code: <strong>${escapeHtml(sub.verificationCode)}</strong>` : ''}
                                 </div>
                             </div>
                             <span class="status-pill status-${escapeHtml(status)}">${escapeHtml(status)}</span>

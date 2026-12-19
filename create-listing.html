@@ -2045,6 +2045,22 @@
         </div>
     </div>
 
+    <!-- SUBMISSION VERIFICATION CODE POPUP -->
+    <div class="modal-backdrop" id="submission-code-modal">
+        <div class="modal-dialog" style="text-align: center;">
+            <button type="button" id="btn-x-submission-code-modal" style="position: absolute; top: 14px; right: 16px; border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: #6B7280;">✕</button>
+            <h2 style="font-size: 1.25rem; margin: 0 0 8px;">Submission Pending Verification</h2>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0 0 18px; line-height: 1.55;">
+                Your submission is pending verification. Send this 4-digit code number to the MajlisHub team to verify your listing:
+            </p>
+            <div id="submission-code-display" style="font-size: 2.2rem; font-weight: 800; letter-spacing: 0.35em; padding: 14px 20px; background: #F8FAFC; border: 2px dashed #CBD5E1; border-radius: 14px; color: #111827; margin-bottom: 16px; user-select: all;">0000</div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" id="btn-copy-submission-code" class="btn-gradient" style="flex: 1; padding: 12px;">Copy Code</button>
+                <button type="button" id="btn-close-submission-code-modal" class="btn-outline" style="flex: 1; padding: 12px; justify-content: center;">Done</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ENLARGEABLE & SWIPEABLE PHOTO LIGHTBOX -->
     <div class="lightbox-backdrop" id="photo-lightbox">
         <div class="lightbox-topbar">
@@ -2422,6 +2438,7 @@
                     businessName: data.businessName || 'Untitled Listing',
                     status: data.status || 'Active',
                     verificationStatus: data.verificationStatus || '',
+                    verificationCode: data.verificationCode || '',
                     adminNote: data.adminNote || ''
                 };
             });
@@ -2449,6 +2466,9 @@
                     badgeBg = '#E5E7EB';
                     badgeColor = '#374151';
                 }
+                const codeHtml = item.verificationCode && vStatus === 'pending'
+                    ? `<div style="font-size: 0.76rem; color: #374151; margin-top: 4px;">Verification code: <strong>${escapeHtml(item.verificationCode)}</strong></div>`
+                    : '';
                 const noteHtml = item.adminNote
                     ? `<div style="font-size: 0.76rem; color: #7F1D1D; margin-top: 4px;">Admin note: ${escapeHtml(item.adminNote)}</div>`
                     : '';
@@ -2458,6 +2478,7 @@
                             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-dark);">${escapeHtml(item.businessName)} <span style="font-weight: 500; color: var(--text-muted);">(${escapeHtml(item.id)})</span></span>
                             <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: ${badgeBg}; color: ${badgeColor}; white-space: nowrap;">${escapeHtml(badgeLabel)}</span>
                         </div>
+                        ${codeHtml}
                         ${noteHtml}
                     </div>
                 `;
@@ -4078,6 +4099,7 @@
 
                 tickProgress(asDraft ? 'Saving draft to your MajlisHub account...' : 'Submitting listing for verification...');
                 const payload = buildListingObject(finalImageUrls, finalShowcase);
+                const verificationCode = asDraft ? '' : String(Math.floor(1000 + Math.random() * 9000));
                 if (asDraft) {
                     payload.status = 'Draft';
                     payload.verificationStatus = 'draft';
@@ -4085,6 +4107,7 @@
                 } else {
                     payload.status = 'Draft';
                     payload.verificationStatus = 'pending';
+                    payload.verificationCode = verificationCode;
                     payload.submittedAt = serverTimestamp();
                 }
                 payload.id = docIdToSave;
@@ -4123,6 +4146,7 @@
                         pricing: payload.pricing || [],
                         status: 'Pending',
                         verificationStatus: 'pending',
+                        verificationCode,
                         adminNote: '',
                         submittedAt: serverTimestamp(),
                         updatedAt: serverTimestamp()
@@ -4154,7 +4178,11 @@
                 pubBanner.className = 'status-banner success';
                 pubBanner.innerHTML = asDraft
                     ? `<b>Draft saved to your MajlisHub account.</b><br>You can finish editing and submit <b>${escapeHtml(payload.businessName)}</b> for verification anytime.`
-                    : `<b>Submitted for verification.</b><br><b>${escapeHtml(payload.businessName)}</b> is now pending admin review. You can monitor your submission status right above.`;
+                    : `<b>Submitted for verification.</b><br>Your verification code is <b>${escapeHtml(verificationCode)}</b>. Send this code to the MajlisHub team to verify <b>${escapeHtml(payload.businessName)}</b>.`;
+
+                if (!asDraft) {
+                    openSubmissionCodeModal(verificationCode);
+                }
             } catch (err) {
                 pubBanner.className = 'status-banner error';
                 pubBanner.innerHTML = `Could not save listing: ${escapeHtml(err.message)}`;
@@ -4164,6 +4192,39 @@
                 btnTopDraft.disabled = false;
             }
         }
+
+        function openSubmissionCodeModal(code) {
+            document.getElementById('submission-code-display').innerText = code;
+            const copyBtn = document.getElementById('btn-copy-submission-code');
+            copyBtn.innerText = 'Copy Code';
+            document.getElementById('submission-code-modal').classList.add('open');
+        }
+
+        function closeSubmissionCodeModal() {
+            document.getElementById('submission-code-modal').classList.remove('open');
+        }
+
+        document.getElementById('btn-close-submission-code-modal').addEventListener('click', closeSubmissionCodeModal);
+        document.getElementById('btn-x-submission-code-modal').addEventListener('click', closeSubmissionCodeModal);
+        document.getElementById('submission-code-modal').addEventListener('click', e => {
+            if (e.target.id === 'submission-code-modal') closeSubmissionCodeModal();
+        });
+        document.getElementById('btn-copy-submission-code').addEventListener('click', async () => {
+            const code = document.getElementById('submission-code-display').innerText.trim();
+            const btn = document.getElementById('btn-copy-submission-code');
+            try {
+                await navigator.clipboard.writeText(code);
+            } catch (_) {
+                const ta = document.createElement('textarea');
+                ta.value = code;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            btn.innerText = 'Copied!';
+            setTimeout(() => { btn.innerText = 'Copy Code'; }, 2000);
+        });
 
         document.getElementById('btn-publish-listing').addEventListener('click', () => saveListingToAccount(false));
         document.getElementById('btn-save-draft').addEventListener('click', () => saveListingToAccount(true));
