@@ -2600,7 +2600,6 @@
             forceLogin: true,
             allowSignup: true,
             title: 'MajlisHub Vendor Account',
-            subtitle: "Use the same email you'll use to log into the MajlisHub iOS app.",
             onBeforeSignup: async (user, name) => {
                 await verifyVendorRoleAndLoadListings(user, name);
             },

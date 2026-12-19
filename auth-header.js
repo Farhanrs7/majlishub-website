@@ -226,7 +226,7 @@ export function initHeaderAuth({
     allowSignup = true,
     loginHint = '',
     title = 'MajlisHub Account',
-    subtitle = "Use the same email you'll use to log into the MajlisHub iOS app.",
+    subtitle = '',
     allowedEmail = '',
     onBeforeSignup = null,
     onSignedIn = null,
@@ -265,7 +265,7 @@ export function initHeaderAuth({
                 <div style="text-align: center; margin-bottom: 16px;">
                     <img src="assets/app_logo.png" alt="MajlisHub" style="width: 44px; height: 44px; border-radius: 12px; margin-bottom: 6px;">
                     <h2 style="font-size: 1.22rem; margin: 0;">${title}</h2>
-                    <p style="font-size: 0.8rem; color: #6B7280; margin: 4px 0 0;">${subtitle}</p>
+                    ${subtitle ? `<p style="font-size: 0.8rem; color: #6B7280; margin: 4px 0 0;">${subtitle}</p>` : ''}
                 </div>
 
                 <button type="button" class="mh-btn-google" id="mh-btn-google-signin">
