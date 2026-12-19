@@ -2856,7 +2856,11 @@
             const otherSub = document.getElementById('field-otherSubCat').value.trim();
 
             if (idx === 0) {
-                if (selectedGallery.length === 0) missing.push('Cover Photo');
+                if (state.campaignSource === 'campaign' && selectedGallery.length < 3) {
+                    missing.push('Minimum 3 Photos (RM10 TNG Campaign)');
+                } else if (selectedGallery.length === 0) {
+                    missing.push('Cover Photo');
+                }
                 if (!document.getElementById('field-businessName').value.trim()) missing.push('Business Name');
                 if (!cat || !sub) missing.push('Category & Subcategory');
                 else if (sub === 'Other' && !otherSub) missing.push('Custom Subcategory Name');
@@ -2871,6 +2875,10 @@
             } else if (idx === 5) {
                 if (!document.getElementById('field-whatsapp').value.trim()) missing.push('WhatsApp Number');
                 if (!document.getElementById('field-contactEmail').value.trim()) missing.push('Business Email');
+                if (state.campaignSource === 'campaign') {
+                    const th = (document.getElementById('field-threads')?.value || extractThreadsUsernameFromInput(profileInput.value) || '').trim();
+                    if (!th) missing.push('Threads Handle');
+                }
                 if (!document.getElementById('field-policy').value.trim()) missing.push('Booking Policies');
             } else if (idx === 6) {
                 if (selectedGallery.length === 0) missing.push('Cover / Gallery Photo');
@@ -3954,6 +3962,30 @@
                 }
             }
 
+            const selectedGallery = getSelectedGalleryItems();
+            const isCampaignSubmit = !asDraft && state.campaignSource === 'campaign' && Boolean(state.campaignCat);
+            const threadsHandleVal = (document.getElementById('field-threads')?.value || extractThreadsUsernameFromInput(profileInput.value) || '').trim().replace(/^@/, '');
+
+            if (isCampaignSubmit) {
+                const bizVal = document.getElementById('field-businessName').value.trim();
+                const waDigits = document.getElementById('field-whatsapp').value.replace(/\D/g, '');
+                const locVal = document.getElementById('field-location').value.trim();
+                const hasPrice = state.pricing.some(p => (p.price || '').trim().length > 0);
+                const errs = [];
+                if (!bizVal) errs.push('Business name');
+                if (waDigits.length < 9) errs.push('Active Malaysian WhatsApp number');
+                if (!threadsHandleVal) errs.push('Threads handle');
+                if (!locVal) errs.push('Service area / location');
+                if (!hasPrice) errs.push('Starting price (at least 1 package)');
+                if (selectedGallery.length < 3) errs.push('Minimum 3 real photos');
+                if (errs.length > 0) {
+                    pubBanner.className = 'status-banner error';
+                    pubBanner.innerHTML = `Campaign submission requires: ${escapeHtml(errs.join(', '))}.`;
+                    pubBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    return;
+                }
+            }
+
             let docIdToSave = 'listing 1';
             if (state.existingListings.length > 0) {
                 const slotSel = document.getElementById('select-listing-slot');
@@ -3975,27 +4007,6 @@
             progWrap.style.display = 'block';
 
             try {
-                const selectedGallery = getSelectedGalleryItems();
-                const isCampaignSubmit = !asDraft && state.campaignSource === 'campaign' && Boolean(state.campaignCat);
-                const threadsHandleVal = (document.getElementById('field-threads')?.value || extractThreadsUsernameFromInput(profileInput.value) || '').trim().replace(/^@/, '');
-
-                if (isCampaignSubmit) {
-                    const bizVal = document.getElementById('field-businessName').value.trim();
-                    const waDigits = document.getElementById('field-whatsapp').value.replace(/\D/g, '');
-                    const locVal = document.getElementById('field-location').value.trim();
-                    const hasPrice = state.pricing.some(p => (p.price || '').trim().length > 0);
-                    const errs = [];
-                    if (!bizVal) errs.push('Business name');
-                    if (waDigits.length < 9) errs.push('Active Malaysian WhatsApp number');
-                    if (!threadsHandleVal) errs.push('Threads handle');
-                    if (!locVal) errs.push('Service area / location');
-                    if (!hasPrice) errs.push('Starting price (at least 1 package)');
-                    if (selectedGallery.length < 3) errs.push('Minimum 3 real photos');
-                    if (errs.length > 0) {
-                        throw new Error('Campaign submission requires: ' + errs.join(', ') + '.');
-                    }
-                }
-
                 const galleryToUpload = selectedGallery.filter(i => i.file || (i.url && !isOwnFirebaseStorageUrl(i.url)));
                 const showcaseToUpload = state.showcasePhotos.filter(sp => sp.file || (sp.url && !isOwnFirebaseStorageUrl(sp.url)));
                 const totalUploads = galleryToUpload.length + showcaseToUpload.length;
@@ -4256,8 +4267,10 @@
                     openSubmissionCodeModal(finalShortId, finalEligible, payload.category || '');
                 }
             } catch (err) {
+                progWrap.style.display = 'none';
                 pubBanner.className = 'status-banner error';
                 pubBanner.innerHTML = `Could not save listing: ${escapeHtml(err.message)}`;
+                pubBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } finally {
                 btnPub.disabled = false;
                 btnDraft.disabled = false;
