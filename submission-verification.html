@@ -23,6 +23,9 @@
             border-radius: 16px;
             padding: 20px;
             margin-bottom: 16px;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
         }
         .verify-header {
@@ -89,8 +92,9 @@
             border-top: 1px solid #F3F4F6;
         }
         .note-input {
-            flex: 1;
-            min-width: 220px;
+            flex: 1 1 220px;
+            min-width: 0;
+            width: 100%;
             padding: 9px 12px;
             border: 1px solid #D1D5DB;
             border-radius: 10px;
@@ -147,6 +151,7 @@
             margin-bottom: 14px;
         }
         .auth-card {
+            width: 100%;
             max-width: 420px;
             margin: 40px auto;
             background: #fff;
@@ -177,8 +182,29 @@
         }
         .img-zoom-overlay.open { display: flex; }
         .img-zoom-overlay img { max-width: 92vw; max-height: 88vh; border-radius: 12px; }
-        @media (max-width: 768px) {
+        @media (max-width: 680px) {
             input { font-size: 16px !important; }
+            .verify-page {
+                padding: 18px 12px 64px;
+            }
+            .verify-card {
+                padding: 16px 14px;
+            }
+            .auth-card {
+                margin: 20px auto;
+                padding: 20px 16px;
+            }
+            .note-input {
+                flex: 1 1 100%;
+            }
+            .btn-approve, .btn-reject {
+                flex: 1 1 calc(50% - 6px);
+                text-align: center;
+            }
+            .sub-photos img {
+                width: 72px;
+                height: 72px;
+            }
         }
     </style>
 </head>
