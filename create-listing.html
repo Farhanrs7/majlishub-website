@@ -4286,11 +4286,10 @@
 
                         const existingItem = state.existingListings.find(x => x.id === docIdToSave);
                         const wasVerified = existingItem?.verificationStatus === 'verified' || existingItem?.status === 'Active';
-                        const keepApproved = Boolean(wasVerified && !switchedCategory);
 
-                        payload.status = keepApproved ? 'Active' : 'Draft';
-                        payload.verificationStatus = keepApproved ? 'verified' : 'pending';
-                        payload.approved = keepApproved;
+                        payload.status = 'Draft';
+                        payload.verificationStatus = 'pending';
+                        payload.approved = false;
                         payload.verificationCode = finalShortId;
                         payload.listingShortId = finalShortId;
                         payload.source = finalSource;
@@ -4301,7 +4300,7 @@
                         payload.campaign = {
                             name: 'RM10 TNG Founding Vendor',
                             eligibleForVoucher: finalEligible,
-                            approved: keepApproved,
+                            approved: false,
                             threadsHandle: threadsHandleClean,
                             threadsCommentVerified: false,
                             voucherSent: Boolean(existingItem?.data?.campaign?.voucherSent),
@@ -4329,9 +4328,9 @@
                             showcasePhotos: payload.showcasePhotos || [],
                             pricing: payload.pricing || [],
                             campaign: payload.campaign,
-                            approved: keepApproved,
-                            status: keepApproved ? 'Verified' : 'Pending',
-                            verificationStatus: keepApproved ? 'verified' : 'pending',
+                            approved: false,
+                            status: 'Pending',
+                            verificationStatus: 'pending',
                             verificationCode: finalShortId,
                             adminNote: '',
                             submittedAt: serverTimestamp(),
@@ -4366,6 +4365,11 @@
                                     maxSlots,
                                     pendingCount: pendingCount + 1,
                                     approvedCount
+                                }, { merge: true });
+                            } else if (wasVerified) {
+                                tx.set(slotRef, {
+                                    pendingCount: pendingCount + 1,
+                                    approvedCount: Math.max(0, approvedCount - 1)
                                 }, { merge: true });
                             }
                         }
