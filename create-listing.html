@@ -2071,7 +2071,8 @@
             getStorage,
             ref as storageRef,
             uploadBytes,
-            getDownloadURL
+            getDownloadURL,
+            deleteObject
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
         const firebaseConfig = {
@@ -2403,6 +2404,26 @@
             throw new Error('Could not download an imported photo for Firebase Storage upload. Please upload the photo from your device instead.');
         }
 
+        function collectListingPhotoUrls(data) {
+            if (!data) return [];
+            const urls = new Set();
+            (data.ImageUrl || []).forEach(u => { if (u) urls.add(u); });
+            (data.showcasePhotos || []).forEach(sp => {
+                if (sp?.url) urls.add(sp.url);
+                if (sp?.thumbnailUrl) urls.add(sp.thumbnailUrl);
+            });
+            return Array.from(urls);
+        }
+
+        async function deleteStorageUrls(urls) {
+            const unique = Array.from(new Set((urls || []).filter(u => isOwnFirebaseStorageUrl(u))));
+            await Promise.all(unique.map(async (url) => {
+                try {
+                    await deleteObject(storageRef(storage, url));
+                } catch (_) {}
+            }));
+        }
+
         // --- VENDOR AUTHENTICATION & ACCOUNT BINDING (Shared Header Component) ---
         let headerAuth = null;
         function openAuthModal(mode = 'signin') {
@@ -2614,6 +2635,7 @@
                 }
                 await deleteDoc(doc(db, 'vendors', user.uid, 'listings', listingId));
                 try { await deleteDoc(doc(db, 'listing_submissions', `${user.uid}__${listingId}`)); } catch (_) {}
+                await deleteStorageUrls(collectListingPhotoUrls(found?.data));
                 await verifyVendorRoleAndLoadListings(user);
                 updateAuthUI();
             } catch (err) {
@@ -4380,6 +4402,8 @@
                     }
                 }
 
+                const prevListingData = state.existingListings.find(x => x.id === docIdToSave)?.data || null;
+
                 await setDoc(doc(db, 'vendors', user.uid), {
                     email: user.email || payload.contactEmail || '',
                     displayName: payload.businessName || user.displayName || '',
@@ -4390,6 +4414,14 @@
                     status: 'Active',
                     updatedAt: serverTimestamp()
                 }, { merge: true });
+
+                if (prevListingData) {
+                    const keptSet = new Set(collectListingPhotoUrls(payload));
+                    const removedUrls = collectListingPhotoUrls(prevListingData).filter(u => !keptSet.has(u));
+                    if (removedUrls.length > 0) {
+                        await deleteStorageUrls(removedUrls);
+                    }
+                }
 
                 progLabel.innerText = asDraft ? 'Draft Saved!' : 'Submitted for Verification!';
                 progPct.innerText = '100%';
