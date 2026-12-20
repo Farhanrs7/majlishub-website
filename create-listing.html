@@ -2593,7 +2593,8 @@
             try {
                 const claimRef = doc(db, 'campaign_claims', user.uid);
                 const claimSnap = await getDoc(claimRef);
-                if (claimSnap.exists() && claimSnap.data()?.listingId === listingId) {
+                const isVerified = found?.verificationStatus === 'verified' || found?.status === 'Active' || found?.data?.approved === true || found?.data?.campaign?.voucherSent === true;
+                if (claimSnap.exists() && claimSnap.data()?.listingId === listingId && !isVerified) {
                     const cat = claimSnap.data()?.category;
                     if (cat) {
                         const slotRef = doc(db, 'campaign_slots', cat);
@@ -2601,10 +2602,8 @@
                             const sSnap = await tx.get(slotRef);
                             if (sSnap.exists()) {
                                 const sd = sSnap.data() || {};
-                                const isVerified = found?.verificationStatus === 'verified' || found?.status === 'Active';
                                 tx.set(slotRef, {
-                                    pendingCount: isVerified ? Number(sd.pendingCount || 0) : Math.max(0, Number(sd.pendingCount || 0) - 1),
-                                    approvedCount: isVerified ? Math.max(0, Number(sd.approvedCount || 0) - 1) : Number(sd.approvedCount || 0)
+                                    pendingCount: Math.max(0, Number(sd.pendingCount || 0) - 1)
                                 }, { merge: true });
                             }
                             tx.delete(claimRef);
