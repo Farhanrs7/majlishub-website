@@ -1431,6 +1431,8 @@
     </header>
 
     <main class="importer-page" style="display: block;">
+        <div id="campaign-full-banner" class="status-banner warning" style="display: none; margin-bottom: 16px;"></div>
+
         <!-- FIRST-TIME VISITOR INTRO SCREEN -->
         <section id="listing-intro-screen" style="min-height: 62vh; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 680px; margin: 0 auto; padding: 32px 12px;">
             <div class="beta-pill">MajlisHub Business Portal</div>
@@ -2265,10 +2267,36 @@
                 clearInterval(state.presenceHeartbeatTimer);
                 state.presenceHeartbeatTimer = null;
             }
+            const fullBanner = document.getElementById('campaign-full-banner');
+            if (fullBanner) fullBanner.style.display = 'none';
         }
+
+        async function checkCampaignSlotBanner() {
+            const fullBanner = document.getElementById('campaign-full-banner');
+            if (!fullBanner || state.campaignSource !== 'campaign' || !state.campaignCat) return;
+            try {
+                const slotSnap = await getDoc(doc(db, 'campaign_slots', state.campaignCat));
+                if (!slotSnap.exists()) {
+                    fullBanner.style.display = 'none';
+                    return;
+                }
+                const sd = slotSnap.data() || {};
+                const maxSlots = typeof sd.maxSlots === 'number' ? sd.maxSlots : 10;
+                const used = Number(sd.pendingCount || 0) + Number(sd.approvedCount || 0);
+                if (used >= maxSlots) {
+                    fullBanner.className = 'status-banner warning';
+                    fullBanner.style.display = 'block';
+                    fullBanner.innerHTML = `<b>All 10 RM10 TNG slots for ${escapeHtml(state.campaignCat)} have been filled.</b> You can still continue and get your listing published on MajlisHub for free!`;
+                } else {
+                    fullBanner.style.display = 'none';
+                }
+            } catch (_) {}
+        }
+        checkCampaignSlotBanner();
 
         async function syncCampaignPresenceAndClaim(user) {
             if (!user || state.campaignSource !== 'campaign' || !state.campaignCat) return;
+            await checkCampaignSlotBanner();
             try {
                 const claimSnap = await getDoc(doc(db, 'campaign_claims', user.uid));
                 if (claimSnap.exists()) {
