@@ -4284,8 +4284,13 @@
                         finalSource = canClaim ? 'campaign' : 'standard';
                         finalEligible = canClaim;
 
-                        payload.status = 'Draft';
-                        payload.verificationStatus = 'pending';
+                        const existingItem = state.existingListings.find(x => x.id === docIdToSave);
+                        const wasVerified = existingItem?.verificationStatus === 'verified' || existingItem?.status === 'Active';
+                        const keepApproved = Boolean(wasVerified && !switchedCategory);
+
+                        payload.status = keepApproved ? 'Active' : 'Draft';
+                        payload.verificationStatus = keepApproved ? 'verified' : 'pending';
+                        payload.approved = keepApproved;
                         payload.verificationCode = finalShortId;
                         payload.listingShortId = finalShortId;
                         payload.source = finalSource;
@@ -4296,10 +4301,11 @@
                         payload.campaign = {
                             name: 'RM10 TNG Founding Vendor',
                             eligibleForVoucher: finalEligible,
+                            approved: keepApproved,
                             threadsHandle: threadsHandleClean,
                             threadsCommentVerified: false,
-                            voucherSent: false,
-                            voucherCode: ''
+                            voucherSent: Boolean(existingItem?.data?.campaign?.voucherSent),
+                            voucherCode: existingItem?.data?.campaign?.voucherCode || ''
                         };
 
                         tx.set(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
@@ -4323,16 +4329,14 @@
                             showcasePhotos: payload.showcasePhotos || [],
                             pricing: payload.pricing || [],
                             campaign: payload.campaign,
-                            status: 'Pending',
-                            verificationStatus: 'pending',
+                            approved: keepApproved,
+                            status: keepApproved ? 'Verified' : 'Pending',
+                            verificationStatus: keepApproved ? 'verified' : 'pending',
                             verificationCode: finalShortId,
                             adminNote: '',
                             submittedAt: serverTimestamp(),
                             updatedAt: serverTimestamp()
                         }, { merge: true });
-
-                        const existingItem = state.existingListings.find(x => x.id === docIdToSave);
-                        const wasVerified = existingItem?.verificationStatus === 'verified' || existingItem?.status === 'Active';
 
                         if (switchedCategory && oldSlotRef && oldSlotSnap?.exists()) {
                             const oldData = oldSlotSnap.data() || {};

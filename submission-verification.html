@@ -499,6 +499,7 @@
                             await setDoc(doc(db, 'listing_submissions', subId), {
                                 status: nextStatus,
                                 verificationStatus: isVerified ? 'verified' : 'rejected',
+                                approved: isVerified,
                                 adminNote,
                                 reviewedBy: currentAdmin.email || currentAdmin.uid,
                                 reviewedAt: serverTimestamp(),
@@ -509,6 +510,7 @@
                                 await setDoc(doc(db, 'vendors', sub.vendorId, 'listings', sub.listingId), {
                                     status: isVerified ? 'Active' : 'Draft',
                                     verificationStatus: isVerified ? 'verified' : 'rejected',
+                                    approved: isVerified,
                                     adminNote,
                                     verifiedAt: isVerified ? serverTimestamp() : null,
                                     updatedAt: serverTimestamp()
