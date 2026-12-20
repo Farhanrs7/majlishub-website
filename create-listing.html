@@ -2457,9 +2457,85 @@
                     status: data.status || 'Active',
                     verificationStatus: data.verificationStatus || '',
                     verificationCode: data.verificationCode || '',
-                    adminNote: data.adminNote || ''
+                    adminNote: data.adminNote || '',
+                    data
                 };
             });
+        }
+
+        function loadExistingListingIntoEditor(listingId) {
+            const found = state.existingListings.find(x => x.id === listingId);
+            if (!found || !found.data) return;
+            const d = found.data;
+
+            if (d.source === 'campaign' || state.campaignSource === 'campaign') {
+                state.campaignSource = 'campaign';
+                state.campaignCat = d.category || state.campaignCat || '';
+            }
+
+            document.getElementById('field-businessName').value = d.businessName || '';
+            populateCategoryDropdown(d.category || '', d.subCategory || '', true);
+            document.getElementById('field-location').value = d.location || '';
+            document.getElementById('field-coordinates').value = d.coordinates || '';
+            document.getElementById('field-about').value = d.about || '';
+            document.getElementById('about-char-count').innerText = `${(d.about || '').length} / 500`;
+            document.getElementById('field-policy').value = d.policy || '';
+            document.getElementById('field-whatsapp').value = d.whatsapp || '';
+            document.getElementById('field-contactEmail').value = d.contactEmail || '';
+            document.getElementById('field-website').value = d.website || '';
+            document.getElementById('field-instagram').value = d.instagram || '';
+            if (document.getElementById('field-threads')) {
+                document.getElementById('field-threads').value = d.campaign?.threadsHandle || '';
+            }
+            document.getElementById('field-isHalal').checked = Boolean(d.isHalal);
+
+            state.selectedCuisines = Array.isArray(d.cuisines) ? [...d.cuisines] : [];
+            renderChipsGroup('cuisine-chips-container', CUISINE_OPTIONS, state.selectedCuisines, val => toggleArrayItem(state.selectedCuisines, val));
+
+            state.selectedLanguages = Array.isArray(d.languages) && d.languages.length ? [...d.languages] : ['English', 'Malay'];
+            renderChipsGroup('languages-chips-container', LANGUAGE_OPTIONS, state.selectedLanguages, val => toggleArrayItem(state.selectedLanguages, val));
+
+            state.selectedPayments = Array.isArray(d.paymentMethods) && d.paymentMethods.length ? [...d.paymentMethods] : ['Bank Transfer', 'DuitNow'];
+            renderChipsGroup('payments-chips-container', PAYMENT_OPTIONS, state.selectedPayments, val => toggleArrayItem(state.selectedPayments, val));
+
+            state.selectedHighlights = Array.isArray(d.highlights) ? [...d.highlights] : [];
+            state.customHighlights = state.selectedHighlights.filter(h => !PRESET_HIGHLIGHTS.includes(h));
+            renderHighlightsEditor();
+
+            state.pricing = Array.isArray(d.pricing) ? d.pricing.map(p => ({ ...p })) : [];
+            renderPricingEditor();
+
+            state.blockedDates = new Set(
+                Array.isArray(d.blockedDates) ? d.blockedDates.map(s => String(s).slice(0, 10)) : []
+            );
+            renderCalendar('editor-calendar', state.editorCalMonth, false);
+
+            if (Array.isArray(d.quoteFormFields) && d.quoteFormFields.length > 0) {
+                state.quoteFormFields = d.quoteFormFields.map(f => ({ ...f, options: [...(f.options || [])] }));
+                renderQuoteFieldsEditor();
+            }
+
+            state.extractedImages = Array.isArray(d.ImageUrl)
+                ? d.ImageUrl.map((url, idx) => ({ url, selected: true, label: `Saved ${idx + 1}` }))
+                : [];
+            renderMediaGrids();
+
+            state.showcasePhotos = Array.isArray(d.showcasePhotos)
+                ? d.showcasePhotos.map(sp => ({
+                    url: sp.url || '',
+                    thumbnailUrl: sp.thumbnailUrl || sp.url || '',
+                    aspectRatio: sp.aspectRatio || 1,
+                    tags: Array.isArray(sp.tags) ? [...sp.tags] : []
+                }))
+                : [];
+            renderShowcaseEditor();
+
+            const slotSel = document.getElementById('select-listing-slot');
+            if (slotSel) slotSel.value = listingId;
+
+            checkCampaignSlotBanner();
+            enterListingBuilder();
+            goToStep(0);
         }
 
         function renderSubmissionStatusRows(items) {
@@ -2492,9 +2568,12 @@
                     : '';
                 return `
                     <div style="padding: 8px 10px; background: white; border: 1px solid #E5E7EB; border-radius: 8px; margin-bottom: 6px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-dark);">${escapeHtml(item.businessName)} <span style="font-weight: 500; color: var(--text-muted);">(${escapeHtml(item.id)})</span></span>
-                            <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: ${badgeBg}; color: ${badgeColor}; white-space: nowrap;">${escapeHtml(badgeLabel)}</span>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: ${badgeBg}; color: ${badgeColor}; white-space: nowrap;">${escapeHtml(badgeLabel)}</span>
+                                <button type="button" class="btn-outline btn-edit-listing" data-listing-id="${escapeHtml(item.id)}" style="padding: 3px 9px; font-size: 0.72rem;">Edit Listing</button>
+                            </div>
                         </div>
                         ${codeHtml}
                         ${noteHtml}
@@ -2538,6 +2617,9 @@
                             </div>
                         `;
                     }
+                    document.querySelectorAll('.btn-edit-listing').forEach(btn => {
+                        btn.addEventListener('click', () => loadExistingListingIntoEditor(btn.dataset.listingId));
+                    });
                 } else {
                     if (statusBox) statusBox.style.display = 'none';
                     if (introStatusWrap) introStatusWrap.style.display = 'none';
@@ -2683,13 +2765,13 @@
             } catch (_) {}
         }
 
-        function populateCategoryDropdown(selectedCat = '', selectedSub = '') {
+        function populateCategoryDropdown(selectedCat = '', selectedSub = '', allowChange = false) {
             const catSel = document.getElementById('field-category');
             const cats = Object.keys(state.categoryData);
             catSel.innerHTML = `<option value="">-- Select Main Category --</option>` +
                 cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
-            if (state.campaignSource === 'campaign' && state.campaignCat && state.categoryData[state.campaignCat]) {
+            if (!allowChange && state.campaignSource === 'campaign' && state.campaignCat && state.categoryData[state.campaignCat]) {
                 catSel.value = state.campaignCat;
                 catSel.disabled = true;
                 catSel.title = 'Locked to RM10 TNG Campaign category';
@@ -4121,21 +4203,41 @@
                     payload.createdAt = serverTimestamp();
                     await setDoc(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
                 } else {
-                    const campaignCat = state.campaignCat || payload.category || '';
+                    const campaignCat = payload.category || state.campaignCat || '';
                     await runTransaction(db, async (tx) => {
                         const claimRef = doc(db, 'campaign_claims', user.uid);
                         const claimSnap = await tx.get(claimRef);
+                        const claimData = claimSnap.exists() ? (claimSnap.data() || {}) : null;
+                        const isSameClaimedListing = Boolean(claimData && claimData.listingId === docIdToSave);
+                        const oldCat = claimData?.category || '';
+                        const switchedCategory = Boolean(isSameClaimedListing && oldCat && oldCat !== campaignCat);
+
                         const slotRef = campaignCat ? doc(db, 'campaign_slots', campaignCat) : null;
                         const slotSnap = (isCampaignMode && slotRef) ? await tx.get(slotRef) : null;
+                        const oldSlotRef = (switchedCategory && oldCat) ? doc(db, 'campaign_slots', oldCat) : null;
+                        const oldSlotSnap = oldSlotRef ? await tx.get(oldSlotRef) : null;
 
                         const slotData = slotSnap?.exists() ? slotSnap.data() : { maxSlots: 10, pendingCount: 0, approvedCount: 0 };
                         const maxSlots = typeof slotData.maxSlots === 'number' ? slotData.maxSlots : 10;
                         const pendingCount = typeof slotData.pendingCount === 'number' ? slotData.pendingCount : 0;
                         const approvedCount = typeof slotData.approvedCount === 'number' ? slotData.approvedCount : 0;
+                        const newCatHasSpace = (pendingCount + approvedCount) < maxSlots;
 
-                        const canClaim = isCampaignMode && !claimSnap.exists() && !duplicateBusiness && ((pendingCount + approvedCount) < maxSlots);
+                        let canClaim = false;
+                        if (isCampaignMode && !duplicateBusiness) {
+                            if (!claimSnap.exists() && newCatHasSpace) {
+                                canClaim = true;
+                            } else if (isSameClaimedListing && !switchedCategory) {
+                                canClaim = true;
+                            } else if (switchedCategory && newCatHasSpace) {
+                                canClaim = true;
+                            }
+                        }
+
                         const rand4 = String(Math.floor(1000 + Math.random() * 9000));
-                        finalShortId = canClaim ? `C-${rand4}` : `L-${rand4}`;
+                        finalShortId = canClaim
+                            ? ((isSameClaimedListing && claimData?.listingShortId) ? claimData.listingShortId : `C-${rand4}`)
+                            : `L-${rand4}`;
                         finalSource = canClaim ? 'campaign' : 'standard';
                         finalEligible = canClaim;
 
@@ -4186,6 +4288,13 @@
                             updatedAt: serverTimestamp()
                         }, { merge: true });
 
+                        if (switchedCategory && oldSlotRef && oldSlotSnap?.exists()) {
+                            const oldData = oldSlotSnap.data() || {};
+                            tx.set(oldSlotRef, {
+                                pendingCount: Math.max(0, Number(oldData.pendingCount || 0) - 1)
+                            }, { merge: true });
+                        }
+
                         if (canClaim && slotRef) {
                             tx.set(claimRef, {
                                 listingId: docIdToSave,
@@ -4194,14 +4303,16 @@
                                 whatsappNormalized,
                                 threadsHandleNormalized,
                                 claimedAt: serverTimestamp()
-                            });
-                            tx.set(slotRef, {
-                                id: campaignCat,
-                                label: campaignCat,
-                                maxSlots,
-                                pendingCount: pendingCount + 1,
-                                approvedCount
                             }, { merge: true });
+                            if (!isSameClaimedListing || switchedCategory) {
+                                tx.set(slotRef, {
+                                    id: campaignCat,
+                                    label: campaignCat,
+                                    maxSlots,
+                                    pendingCount: pendingCount + 1,
+                                    approvedCount
+                                }, { merge: true });
+                            }
                         }
                     });
 
@@ -4402,6 +4513,10 @@
         document.getElementById('field-category').addEventListener('change', () => {
             populateSubCategoryDropdown('');
             toggleCateringBox();
+            if (state.campaignSource === 'campaign') {
+                state.campaignCat = document.getElementById('field-category').value;
+                checkCampaignSlotBanner();
+            }
             refreshAll();
         });
         document.getElementById('field-subCategory').addEventListener('change', e => {
