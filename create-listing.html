@@ -1954,6 +1954,15 @@
                             <h2>Save Draft or Submit for Verification</h2>
                         </div>
 
+                        <div id="publish-signin-required-box" style="display: none;">
+                            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+                                Sign in with Google or Email to save a draft or submit your listing for verification.
+                            </p>
+                            <button type="button" class="btn-gradient" id="btn-step8-open-signin" style="width: 100%; padding: 13px 16px;">
+                                Sign In to Save or Submit
+                            </button>
+                        </div>
+
                         <!-- Shown when user IS signed in -->
                         <div id="publish-signed-in-panel" style="display: none;">
                             <div style="padding: 12px 14px; background: #F0FDF9; border: 1px solid #A7F3D0; border-radius: 12px; margin-bottom: 14px; font-size: 0.84rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -2246,12 +2255,20 @@
             const params = new URLSearchParams(window.location.search);
             const urlSource = params.get('source');
             const urlCat = params.get('cat');
+            const urlThreads = params.get('threads');
             if (urlSource === 'campaign' && urlCat) {
                 sessionStorage.setItem('mh_campaign_source', 'campaign');
                 sessionStorage.setItem('mh_campaign_cat', urlCat);
             }
+            if (urlThreads) {
+                const cleanHandle = urlThreads.trim().replace(/^(?:https?:\/\/)?(?:www\.)?threads\.(?:com|net)\/@?/i, '').replace(/^@/, '').split(/[/?#]/)[0];
+                if (cleanHandle) {
+                    sessionStorage.setItem('mh_threads_prefill', cleanHandle);
+                }
+            }
             state.campaignSource = sessionStorage.getItem('mh_campaign_source') || '';
             state.campaignCat = sessionStorage.getItem('mh_campaign_cat') || '';
+            state.threadsPrefill = sessionStorage.getItem('mh_threads_prefill') || '';
 
             const threadsStar = document.getElementById('threads-req-star');
             if (threadsStar) {
@@ -2514,6 +2531,11 @@
             const intro = document.getElementById('listing-intro-screen');
             const shell = document.getElementById('listing-builder-shell');
             if (!state.currentUser) {
+                if (state.threadsPrefill) {
+                    if (intro) intro.style.display = 'none';
+                    if (shell) shell.style.display = 'block';
+                    return;
+                }
                 if (intro) intro.style.display = 'none';
                 if (shell) shell.style.display = 'none';
             } else if (shell && shell.style.display === 'none' && intro) {
@@ -2793,14 +2815,18 @@
                     document.getElementById('field-contactEmail').value = user.email;
                     refreshAll();
                 }
+                const signBox = document.getElementById('publish-signin-required-box');
+                if (signBox) signBox.style.display = 'none';
             } else {
                 signedPanel.style.display = 'none';
+                const signBox = document.getElementById('publish-signin-required-box');
+                if (signBox) signBox.style.display = 'block';
             }
         }
 
         headerAuth = initHeaderAuth({
             auth,
-            forceLogin: true,
+            forceLogin: !state.threadsPrefill,
             allowSignup: true,
             title: 'MajlisHub Vendor Account',
             onBeforeSignup: async (user, name) => {
@@ -2823,11 +2849,26 @@
                 syncAuthGate();
                 if (state.currentUser) {
                     await syncCampaignPresenceAndClaim(state.currentUser);
+                    if (state.threadsPrefill) {
+                        const handleToImport = state.threadsPrefill;
+                        state.threadsPrefill = '';
+                        sessionStorage.removeItem('mh_threads_prefill');
+                        enterListingBuilder();
+                        const impBody = document.getElementById('threads-import-body');
+                        const impBtn = document.getElementById('btn-toggle-threads-import');
+                        if (impBody) impBody.style.display = 'block';
+                        if (impBtn) impBtn.innerText = 'Hide Threads Import';
+                        profileInput.value = handleToImport;
+                        const thField = document.getElementById('field-threads');
+                        if (thField && !thField.value) thField.value = handleToImport;
+                        runExtraction(handleToImport);
+                    }
                 }
             }
         });
 
         document.getElementById('btn-sign-out').addEventListener('click', () => signOut(auth));
+        document.getElementById('btn-step8-open-signin').addEventListener('click', () => openAuthModal('signin'));
 
         // --- THREADS USERNAME / LINK PARSER (THREADS ONLY) ---
         function extractThreadsUsernameFromInput(raw) {
@@ -4498,6 +4539,8 @@
                         try { await deleteDoc(doc(db, 'campaign_presence', campaignCat, 'active', user.uid)); } catch (_) {}
                         clearCampaignSession();
                     }
+                    sessionStorage.removeItem('mh_threads_prefill');
+                    state.threadsPrefill = '';
                 }
 
                 const prevListingData = state.existingListings.find(x => x.id === docIdToSave)?.data || null;
@@ -4924,6 +4967,19 @@
         refreshAll();
         syncAuthGate();
         fetchCategoriesFromFirestore();
+
+        if (state.threadsPrefill) {
+            const handleToImport = state.threadsPrefill;
+            enterListingBuilder();
+            const impBody = document.getElementById('threads-import-body');
+            const impBtn = document.getElementById('btn-toggle-threads-import');
+            if (impBody) impBody.style.display = 'block';
+            if (impBtn) impBtn.innerText = 'Hide Threads Import';
+            profileInput.value = handleToImport;
+            const thField = document.getElementById('field-threads');
+            if (thField && !thField.value) thField.value = handleToImport;
+            runExtraction(handleToImport);
+        }
     </script>
 </body>
 </html>
