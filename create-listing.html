@@ -4186,7 +4186,8 @@
                         extracted.bio || (extracted.postsText || '').slice(0, 400)
                     );
                     applyExtractedToForm(structured, extracted.logoUrl, extracted.postImages);
-                    setStatus(`Imported details from your Threads profile <b>@${escapeHtml(handle)}</b>. Review Steps 1–7 below, upload any extra photos, and preview your listing in Step 8.`, 'success');
+                    setStatus(`Imported details from your Threads profile <b>@${escapeHtml(handle)}</b>. Preview your listing below or use the steps above to make edits.`, 'success');
+                    goToStep(7);
                 } else {
                     document.getElementById('field-instagram').value = handle;
                     refreshAll();
