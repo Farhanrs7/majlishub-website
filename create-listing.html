@@ -1432,6 +1432,10 @@
 
     <main class="importer-page" style="display: block;">
         <div id="campaign-full-banner" class="status-banner warning" style="display: none; margin-bottom: 16px;"></div>
+        <div id="threads-loading-banner" class="status-banner" style="display: none; margin-bottom: 16px; background: #EFF6FF; border-color: #BFDBFE; color: #1E3A8A; align-items: center; gap: 10px;">
+            <span class="spinner-sm" style="border-color: rgba(30,58,138,0.25); border-top-color: #1E3A8A;"></span>
+            <span id="threads-loading-text">Preparing your MajlisHub listing preview...</span>
+        </div>
 
         <!-- FIRST-TIME VISITOR INTRO SCREEN -->
         <section id="listing-intro-screen" style="min-height: 62vh; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 680px; margin: 0 auto; padding: 32px 12px;">
@@ -4024,8 +4028,11 @@
             }
 
             const highlights = [];
-            if (/custom/i.test(lower)) highlights.push('Custom Packages');
-            if (/years|tahun/i.test(lower)) highlights.push('12+ Years Experience');
+            if (/custom|pakej|package|tailor/i.test(lower)) highlights.push('Custom Packages');
+            if (/years|tahun|since\s*\d{4}/i.test(lower)) highlights.push('12+ Years Experience');
+            if (/500\+|hundreds|ratusan/i.test(lower)) highlights.push('500+ Weddings Completed');
+            if (/team|crew|profesional|professional|dedicated/i.test(lower)) highlights.push('Professional & Dedicated Team');
+            if (/multilingual|bilingual|(english.*malay|malay.*english)/i.test(lower)) highlights.push('Multilingual Crew');
             if (isHalal) highlights.push('100% Muslim-Owned & Halal');
 
             const pricing = [];
@@ -4044,8 +4051,12 @@
 
             const aboutSource = (bioOnly || rawText || '').trim();
             const about = aboutSource
-                .replace(/https?:\/\/\S+/g, '')
+                .replace(/https?:\/\/\S+/gi, '')
+                .replace(/\b(?:wa\.me|wasap\.my)\/\S+/gi, '')
+                .replace(/(?:^|\s)#[a-zA-Z0-9_]+/g, ' ')
+                .replace(/(?:^|\s)@[a-zA-Z0-9._]+/g, ' ')
                 .replace(/\(\d{6,}-[A-Z]\)/g, '')
+                .replace(/[ \t]{2,}/g, ' ')
                 .replace(/\n{3,}/g, '\n\n')
                 .trim()
                 .slice(0, 500);
@@ -4127,7 +4138,9 @@
             renderMediaGrids();
 
             if (state.showcasePhotos.length === 0) {
-                const defaultTag = cat || 'Wedding';
+                const defaultTag = (parsed.subCategory && parsed.subCategory !== 'All')
+                    ? parsed.subCategory
+                    : (cat || 'Wedding');
                 state.showcasePhotos = (postImages || [])
                     .filter(u => u && u !== logoUrl)
                     .slice(0, 5)
@@ -4150,6 +4163,12 @@
             statusBanner.style.display = 'none';
 
             const { handle } = linkInfo;
+            const loadingBanner = document.getElementById('threads-loading-banner');
+            const loadingText = document.getElementById('threads-loading-text');
+            if (loadingBanner && loadingText) {
+                loadingText.innerText = `Preparing your MajlisHub listing preview from @${handle}...`;
+                loadingBanner.style.display = 'flex';
+            }
             let extracted = null;
 
             try {
@@ -4196,6 +4215,7 @@
             } catch (fatal) {
                 setStatus(`Could not import that Threads link right now (${escapeHtml(fatal.message)}). You can still fill in your details below!`, 'error');
             } finally {
+                if (loadingBanner) loadingBanner.style.display = 'none';
                 btnExtract.disabled = false;
                 extractBtnLabel.innerHTML = `Import Your Threads Profile`;
             }
