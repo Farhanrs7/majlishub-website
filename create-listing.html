@@ -4095,10 +4095,23 @@
             const postImages = [];
             const seenBaseUrls = new Set();
 
+            function isVideoThumbnailUrl(url) {
+                try {
+                    const u = new URL(url);
+                    const efg = u.searchParams.get('efg');
+                    if (!efg) return false;
+                    const decoded = atob(efg.replace(/-/g, '+').replace(/_/g, '/'));
+                    return /video_first_frame_thumbnail|video_thumbnail|video_/i.test(decoded);
+                } catch (_) {
+                    return false;
+                }
+            }
+
             function addImageCandidate(alt, url) {
                 if (!url || !/^https?:\/\//i.test(url)) return;
                 if (/static\.cdninstagram\.com\/rsrc\.php|\/images\/emoji|twemoji|scontent\.xx\.fbcdn\.net\/v\/t1\.6435-9\/|_nc_sid=b55947/i.test(url)) return;
                 if (/external[^/]*\.fbcdn\.net\/emg1\//i.test(url)) return; // skip external link preview cards
+                if (isVideoThumbnailUrl(url)) return; // strict photos only: skip video frame thumbnails
                 const isProfilePic = /profile picture/i.test(alt || '') || /\/t51\.\d+-19\//.test(url);
                 const baseKey = url.split('?')[0];
                 if (isProfilePic) {
