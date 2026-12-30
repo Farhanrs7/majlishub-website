@@ -3979,7 +3979,7 @@
                 displayName,
                 bio,
                 logoUrl,
-                postImages,
+                postImages: postImages.slice(0, 5),
                 externalLinks,
                 postsText
             };
@@ -4157,14 +4157,13 @@
 
             // Preserve locally uploaded files if user already uploaded any
             const localUploads = state.extractedImages.filter(i => i.file);
+            const uniquePostImages = (postImages || []).filter(u => u && u !== logoUrl).slice(0, 5);
             state.extractedImages = [...localUploads];
-            (postImages || []).slice(0, 8).forEach((url, idx) => {
-                if (url !== logoUrl) {
-                    state.extractedImages.push({ url, selected: idx < 4, label: `Imported ${idx + 1}` });
-                }
+            uniquePostImages.forEach((url, idx) => {
+                state.extractedImages.push({ url, selected: true, label: `Imported ${idx + 1}` });
             });
             if (logoUrl) {
-                state.extractedImages.push({ url: logoUrl, selected: (postImages || []).length === 0, label: 'Profile Pic' });
+                state.extractedImages.push({ url: logoUrl, selected: true, label: 'Profile Pic' });
             }
             renderMediaGrids();
 
@@ -4172,9 +4171,7 @@
                 const defaultTag = (parsed.subCategory && parsed.subCategory !== 'All')
                     ? parsed.subCategory
                     : (cat || 'Wedding');
-                state.showcasePhotos = (postImages || [])
-                    .filter(u => u && u !== logoUrl)
-                    .slice(0, 5)
+                state.showcasePhotos = uniquePostImages
                     .map(url => ({ url, thumbnailUrl: url, tags: [defaultTag] }));
                 renderShowcaseEditor();
             }
