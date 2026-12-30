@@ -3874,7 +3874,12 @@
         }
 
         async function fetchViaJina(targetUrl) {
-            const res = await fetch(`https://r.jina.ai/${targetUrl}`, { headers: { 'Accept': 'application/json' } });
+            const res = await fetch(`https://r.jina.ai/${targetUrl}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-With-Images-Summary': 'true'
+                }
+            });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json();
             return json.data || json;
@@ -3908,13 +3913,39 @@
             const imgRegex = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g;
             let logoUrl = '';
             const postImages = [];
+            const seenBaseUrls = new Set();
+
+            function addImageCandidate(alt, url) {
+                if (!url || !/^https?:\/\//i.test(url)) return;
+                if (/static\.cdninstagram\.com\/rsrc\.php/i.test(url)) return;
+                if (/external[^/]*\.fbcdn\.net\/emg1\//i.test(url)) return; // skip external link preview cards
+                const isProfilePic = /profile picture/i.test(alt || '') || /\/t51\.\d+-19\//.test(url);
+                const baseKey = url.split('?')[0];
+                if (isProfilePic) {
+                    if (!logoUrl) logoUrl = url;
+                    return;
+                }
+                if (seenBaseUrls.has(baseKey)) return;
+                seenBaseUrls.add(baseKey);
+                postImages.push(url);
+            }
+
             let match;
             while ((match = imgRegex.exec(content)) !== null) {
-                const alt = match[1] || '';
-                const url = match[2];
-                if (/static\.cdninstagram\.com\/rsrc\.php/i.test(url)) continue;
-                if (!logoUrl && /profile picture/i.test(alt)) logoUrl = url;
-                else if (!/profile picture/i.test(alt) && !postImages.includes(url)) postImages.push(url);
+                addImageCandidate(match[1] || '', match[2]);
+            }
+
+            // Jina Reader now omits most Threads post images from `content` markdown,
+            // returning them instead in `data.images` when X-With-Images-Summary: true is sent.
+            if (data.images && typeof data.images === 'object') {
+                const entries = Object.entries(data.images);
+                // Prioritize actual Threads post media (cdninstagram.com/v/t51.*-15/) first
+                entries.sort((a, b) => {
+                    const aPost = /cdninstagram\.com\/v\/t51\.\d+-15\//.test(a[1]) ? 0 : 1;
+                    const bPost = /cdninstagram\.com\/v\/t51\.\d+-15\//.test(b[1]) ? 0 : 1;
+                    return aPost - bPost;
+                });
+                entries.forEach(([altKey, url]) => addImageCandidate(altKey, url));
             }
 
             const linkRegex = /\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g;
