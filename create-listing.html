@@ -4097,7 +4097,7 @@
 
             function addImageCandidate(alt, url) {
                 if (!url || !/^https?:\/\//i.test(url)) return;
-                if (/static\.cdninstagram\.com\/rsrc\.php/i.test(url)) return;
+                if (/static\.cdninstagram\.com\/rsrc\.php|\/images\/emoji|twemoji|scontent\.xx\.fbcdn\.net\/v\/t1\.6435-9\/|_nc_sid=b55947/i.test(url)) return;
                 if (/external[^/]*\.fbcdn\.net\/emg1\//i.test(url)) return; // skip external link preview cards
                 const isProfilePic = /profile picture/i.test(alt || '') || /\/t51\.\d+-19\//.test(url);
                 const baseKey = url.split('?')[0];
