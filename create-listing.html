@@ -688,6 +688,62 @@
             background: #10B981;
         }
 
+        .media-thumb.dragging,
+        .showcase-card-row.dragging {
+            opacity: 0.45;
+        }
+
+        .media-thumb.drag-over,
+        .showcase-card-row.drag-over {
+            border-color: #2979FF;
+            border-style: dashed;
+            box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.2);
+        }
+
+        .media-move-controls {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            display: flex;
+            gap: 3px;
+            z-index: 3;
+        }
+
+        .media-move-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            border: none;
+            background: rgba(0, 0, 0, 0.68);
+            color: white;
+            font-size: 0.65rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .media-move-btn:hover:not(:disabled) {
+            background: #2979FF;
+        }
+
+        .media-move-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .showcase-drag-handle {
+            color: #9CA3AF;
+            font-size: 1rem;
+            line-height: 1;
+            cursor: grab;
+            user-select: none;
+            align-self: center;
+            padding: 0 2px;
+        }
+
         .showcase-card-row {
             display: flex;
             gap: 14px;
@@ -1574,7 +1630,7 @@
             <div class="upload-dropzone" id="gallery-dropzone">
                 <input type="file" id="gallery-file-input" accept="image/*" multiple style="display: none;">
                 <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-dark);">Drag & drop photos here, or use the Upload Photos button</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">JPG, PNG or WebP • First selected photo becomes your Cover Photo</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">JPG, PNG or WebP • Drag or use ◀ ▶ to reorder • First selected photo becomes your Cover Photo</div>
             </div>
             <div id="step1-media-grid" class="media-grid"></div>
 
@@ -1748,7 +1804,7 @@
                 <span style="font-size: 0.8rem; color: var(--text-muted);">Step 7 of 7</span>
             </div>
 
-            <label class="field-label">Top Photo Carousel (Tap photos to include or exclude)</label>
+            <label class="field-label">Top Photo Carousel (Tap to include/exclude • Drag or use ◀ ▶ to reorder)</label>
             <div id="step7-media-grid" class="media-grid"></div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; flex-wrap: wrap; gap: 8px;">
@@ -3491,6 +3547,13 @@
             refreshAll();
         }
 
+        function moveArrayItem(arr, fromIdx, toIdx) {
+            if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length) return false;
+            const [item] = arr.splice(fromIdx, 1);
+            arr.splice(toIdx, 0, item);
+            return true;
+        }
+
         function renderMediaGrids() {
             ['step1-media-grid', 'step7-media-grid'].forEach(gridId => {
                 const grid = document.getElementById(gridId);
@@ -3498,6 +3561,7 @@
                     grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Upload your photos using the button above or import from your Threads profile.</div>`;
                     return;
                 }
+                const total = state.extractedImages.length;
                 let coverMarked = false;
                 grid.innerHTML = state.extractedImages.map((img, i) => {
                     let badge = img.selected ? `✓ ${img.label}` : img.label;
@@ -3506,10 +3570,15 @@
                         coverMarked = true;
                     }
                     return `
-                        <div class="media-thumb ${img.selected ? 'selected' : ''}" data-idx="${i}" title="Tap to select or unselect">
-                            <img src="${escapeHtml(img.url)}" referrerpolicy="no-referrer" alt="${escapeHtml(img.label)}" onerror="this.style.opacity='0.25'">
+                        <div class="media-thumb ${img.selected ? 'selected' : ''}" data-idx="${i}" draggable="true" title="Tap to select/unselect • Drag to reorder">
+                            <img src="${escapeHtml(img.url)}" referrerpolicy="no-referrer" alt="${escapeHtml(img.label)}" draggable="false" onerror="this.style.opacity='0.25'">
                             <span class="media-tag">${escapeHtml(badge)}</span>
                             <button type="button" class="media-zoom-btn" data-zoom-idx="${i}" title="Enlarge & scroll photos">🔍</button>
+                            ${total > 1 ? `
+                            <div class="media-move-controls">
+                                <button type="button" class="media-move-btn media-move-left" data-idx="${i}" title="Move left" ${i === 0 ? 'disabled' : ''}>◀</button>
+                                <button type="button" class="media-move-btn media-move-right" data-idx="${i}" title="Move right" ${i === total - 1 ? 'disabled' : ''}>▶</button>
+                            </div>` : ''}
                         </div>
                     `;
                 }).join('');
@@ -3522,9 +3591,64 @@
                     });
                 });
 
+                grid.querySelectorAll('.media-move-left').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        e.stopPropagation();
+                        const idx = parseInt(btn.dataset.idx, 10);
+                        if (moveArrayItem(state.extractedImages, idx, idx - 1)) {
+                            renderMediaGrids();
+                            refreshAll();
+                        }
+                    });
+                });
+
+                grid.querySelectorAll('.media-move-right').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        e.stopPropagation();
+                        const idx = parseInt(btn.dataset.idx, 10);
+                        if (moveArrayItem(state.extractedImages, idx, idx + 1)) {
+                            renderMediaGrids();
+                            refreshAll();
+                        }
+                    });
+                });
+
+                let draggedIdx = null;
+                let wasDragged = false;
                 grid.querySelectorAll('.media-thumb').forEach(el => {
+                    const idx = parseInt(el.dataset.idx, 10);
+                    el.addEventListener('dragstart', e => {
+                        draggedIdx = idx;
+                        wasDragged = true;
+                        el.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(idx));
+                    });
+                    el.addEventListener('dragover', e => {
+                        e.preventDefault();
+                        if (draggedIdx !== null && draggedIdx !== idx) {
+                            el.classList.add('drag-over');
+                            e.dataTransfer.dropEffect = 'move';
+                        }
+                    });
+                    el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+                    el.addEventListener('drop', e => {
+                        e.preventDefault();
+                        el.classList.remove('drag-over');
+                        const from = draggedIdx !== null ? draggedIdx : parseInt(e.dataTransfer.getData('text/plain'), 10);
+                        if (!isNaN(from) && moveArrayItem(state.extractedImages, from, idx)) {
+                            renderMediaGrids();
+                            refreshAll();
+                        }
+                    });
+                    el.addEventListener('dragend', () => {
+                        el.classList.remove('dragging');
+                        grid.querySelectorAll('.media-thumb').forEach(x => x.classList.remove('drag-over'));
+                        draggedIdx = null;
+                        setTimeout(() => { wasDragged = false; }, 0);
+                    });
                     el.addEventListener('click', () => {
-                        const idx = parseInt(el.dataset.idx, 10);
+                        if (wasDragged) return;
                         state.extractedImages[idx].selected = !state.extractedImages[idx].selected;
                         renderMediaGrids();
                         refreshAll();
@@ -3543,13 +3667,19 @@
                 container.innerHTML = `<div style="padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">No showcase photos yet. Upload photos above or click <b>Use Selected Gallery Photos</b>.</div>`;
                 return;
             }
+            const total = state.showcasePhotos.length;
             container.innerHTML = state.showcasePhotos.map((sp, idx) => `
-                <div class="showcase-card-row" data-idx="${idx}">
-                    <img src="${escapeHtml(sp.url)}" class="sc-zoom-img" data-idx="${idx}" referrerpolicy="no-referrer" alt="Showcase ${idx + 1}" style="cursor: zoom-in;" title="Tap to enlarge & scroll" onerror="this.style.opacity='0.3'">
+                <div class="showcase-card-row" data-idx="${idx}" draggable="true">
+                    <span class="showcase-drag-handle" title="Drag to reorder">⋮⋮</span>
+                    <img src="${escapeHtml(sp.url)}" class="sc-zoom-img" data-idx="${idx}" referrerpolicy="no-referrer" alt="Showcase ${idx + 1}" draggable="false" style="cursor: zoom-in;" title="Tap to enlarge & scroll" onerror="this.style.opacity='0.3'">
                     <div style="flex: 1;">
-                        <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-                            <input type="text" class="input-std sc-tag-input" placeholder="Add tag (e.g. Pelamin, Catering)" style="margin-bottom: 0; padding: 7px 10px; font-size: 0.82rem;">
+                        <div style="display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
+                            <input type="text" class="input-std sc-tag-input" placeholder="Add tag (e.g. Pelamin, Catering)" style="margin-bottom: 0; padding: 7px 10px; font-size: 0.82rem; flex: 1; min-width: 140px;">
                             <button type="button" class="btn-outline sc-add-tag" style="padding: 6px 12px;">+ Tag</button>
+                            ${total > 1 ? `
+                            <button type="button" class="btn-outline sc-move-up" title="Move up" style="padding: 6px 9px;" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                            <button type="button" class="btn-outline sc-move-down" title="Move down" style="padding: 6px 9px;" ${idx === total - 1 ? 'disabled' : ''}>↓</button>
+                            ` : ''}
                             <button type="button" class="btn-outline sc-del" style="padding: 6px 10px; color: #E53935;">✕</button>
                         </div>
                         <div style="display: flex; flex-wrap: wrap; gap: 6px;">
@@ -3572,8 +3702,58 @@
                 });
             });
 
+            let scDraggedIdx = null;
             container.querySelectorAll('.showcase-card-row').forEach(row => {
                 const idx = parseInt(row.dataset.idx, 10);
+                row.addEventListener('dragstart', e => {
+                    if (e.target.closest('input, button')) { e.preventDefault(); return; }
+                    scDraggedIdx = idx;
+                    row.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(idx));
+                });
+                row.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    if (scDraggedIdx !== null && scDraggedIdx !== idx) {
+                        row.classList.add('drag-over');
+                        e.dataTransfer.dropEffect = 'move';
+                    }
+                });
+                row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+                row.addEventListener('drop', e => {
+                    e.preventDefault();
+                    row.classList.remove('drag-over');
+                    const from = scDraggedIdx !== null ? scDraggedIdx : parseInt(e.dataTransfer.getData('text/plain'), 10);
+                    if (!isNaN(from) && moveArrayItem(state.showcasePhotos, from, idx)) {
+                        renderShowcaseEditor();
+                        refreshAll();
+                    }
+                });
+                row.addEventListener('dragend', () => {
+                    row.classList.remove('dragging');
+                    container.querySelectorAll('.showcase-card-row').forEach(x => x.classList.remove('drag-over'));
+                    scDraggedIdx = null;
+                });
+
+                const moveUpBtn = row.querySelector('.sc-move-up');
+                if (moveUpBtn) {
+                    moveUpBtn.addEventListener('click', () => {
+                        if (moveArrayItem(state.showcasePhotos, idx, idx - 1)) {
+                            renderShowcaseEditor();
+                            refreshAll();
+                        }
+                    });
+                }
+                const moveDownBtn = row.querySelector('.sc-move-down');
+                if (moveDownBtn) {
+                    moveDownBtn.addEventListener('click', () => {
+                        if (moveArrayItem(state.showcasePhotos, idx, idx + 1)) {
+                            renderShowcaseEditor();
+                            refreshAll();
+                        }
+                    });
+                }
+
                 const addTag = () => {
                     const inp = row.querySelector('.sc-tag-input');
                     const tag = inp.value.trim().replace(/^#/, '');
