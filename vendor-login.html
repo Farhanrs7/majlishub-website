@@ -385,7 +385,8 @@
             createUserWithEmailAndPassword,
             sendEmailVerification,
             sendPasswordResetEmail,
-            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
             GoogleAuthProvider,
             updateProfile,
             signOut
@@ -400,7 +401,7 @@
 
         const firebaseConfig = {
             apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
-            authDomain: "wedmadegood.firebaseapp.com",
+            authDomain: "auth.majlishub.my",
             projectId: "wedmadegood",
             storageBucket: "wedmadegood.appspot.com",
             messagingSenderId: "557493417789",
@@ -510,25 +511,27 @@
         btnGoogle.addEventListener('click', async () => {
             clearAlert();
             btnGoogle.disabled = true;
-            isSubmitting = true;
             try {
                 const provider = new GoogleAuthProvider();
                 provider.setCustomParameters({ prompt: 'select_account' });
-                const cred = await signInWithPopup(auth, provider);
+                await signInWithRedirect(auth, provider);
+            } catch (err) {
+                showAlert(formatAuthError(err), 'error');
+                btnGoogle.disabled = false;
+            }
+        });
+
+        getRedirectResult(auth).then(async (cred) => {
+            if (cred?.user) {
                 await ensureVendorAccount(cred.user);
                 if (safeNext) {
                     window.location.replace(safeNext);
                     return;
                 }
                 renderSignedIn(cred.user);
-            } catch (err) {
-                if (err.code !== 'auth/popup-closed-by-user') {
-                    showAlert(formatAuthError(err), 'error');
-                }
-            } finally {
-                btnGoogle.disabled = false;
-                isSubmitting = false;
             }
+        }).catch((err) => {
+            showAlert(formatAuthError(err), 'error');
         });
 
         document.getElementById('vendor-login-form').addEventListener('submit', async (e) => {
