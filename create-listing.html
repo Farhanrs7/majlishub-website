@@ -2033,6 +2033,28 @@
                                 <button type="button" class="btn-outline" id="btn-sign-out" style="padding: 6px 12px; font-size: 0.78rem;">Sign Out</button>
                             </div>
 
+                            <!-- Admin-Only: Submit on Behalf of Another Vendor -->
+                            <div id="admin-behalf-panel" style="display: none; padding: 14px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; margin-bottom: 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                                    <strong style="font-size: 0.84rem; color: #1E40AF;">Admin: Submit on Behalf of Vendor</strong>
+                                    <span style="font-size: 0.72rem; font-weight: 700; color: #1D4ED8; background: #DBEAFE; padding: 2px 8px; border-radius: 999px;">admin@majlishub.my</span>
+                                </div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <input type="text" id="admin-vendor-lookup-input" class="input-std" placeholder="Enter vendor email or phone (e.g. 0176314286)" style="margin-bottom: 0; flex: 1; min-width: 190px; padding: 9px 12px; font-size: 0.84rem;">
+                                    <button type="button" class="btn-biz" id="btn-admin-find-vendor" style="padding: 9px 14px; font-size: 0.82rem; white-space: nowrap;">Find Vendor</button>
+                                </div>
+                                <div id="admin-lookup-status" class="status-banner" style="margin-top: 8px; margin-bottom: 0; font-size: 0.8rem;"></div>
+                                <div id="admin-target-active-box" style="display: none; margin-top: 10px; padding: 10px 12px; background: #FFFFFF; border: 1.5px solid #2563EB; border-radius: 10px; font-size: 0.82rem;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                        <div>
+                                            <div style="font-weight: 700; color: #1E3A8A;">Target Vendor: <span id="admin-target-name"></span></div>
+                                            <div style="color: #475569; font-size: 0.76rem;" id="admin-target-meta"></div>
+                                        </div>
+                                        <button type="button" class="btn-outline" id="btn-admin-clear-target" style="padding: 4px 10px; font-size: 0.74rem; color: #DC2626; border-color: #FECACA;">Clear</button>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div id="submission-status-box" style="display: none; padding: 12px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; margin-bottom: 14px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
                                     <strong style="font-size: 0.84rem; color: var(--text-dark);">Your Submission Status</strong>
@@ -2267,9 +2289,12 @@
             { title: "Preview & Publish", full: "8. Preview & Publish Your Listing" }
         ];
 
+        const ADMIN_EMAIL = 'admin@majlishub.my';
+
         const state = {
             currentStep: 0,
             currentUser: null,
+            impersonatedVendor: null, // { uid, email, displayName, phone } when admin submits on behalf
             existingListings: [], // { id, businessName }
             campaignSource: '',   // 'campaign' | ''
             campaignCat: '',
@@ -2603,7 +2628,80 @@
             }
         }
 
+        function isAdminLoggedIn() {
+            return Boolean(state.currentUser && (state.currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+        }
+
+        function getEffectiveVendorId() {
+            if (isAdminLoggedIn() && state.impersonatedVendor) return state.impersonatedVendor.uid;
+            return state.currentUser ? state.currentUser.uid : '';
+        }
+
+        function getEffectiveVendorEmail() {
+            if (isAdminLoggedIn() && state.impersonatedVendor) return state.impersonatedVendor.email || '';
+            return state.currentUser ? (state.currentUser.email || '') : '';
+        }
+
+        function normalizeMYPhone(raw) {
+            const d = String(raw || '').replace(/\D/g, '');
+            if (!d) return '';
+            if (d.startsWith('60')) return d;
+            if (d.startsWith('0')) return '60' + d.slice(1);
+            if (d.startsWith('1') && d.length >= 9 && d.length <= 10) return '60' + d;
+            return d;
+        }
+
+        async function loadVendorListingsByUid(targetUid) {
+            const listSnap = await getDocs(collection(db, 'vendors', targetUid, 'listings'));
+            state.existingListings = listSnap.docs.map(d => {
+                const data = d.data() || {};
+                return {
+                    id: d.id,
+                    businessName: data.businessName || 'Untitled Listing',
+                    status: data.status || 'Active',
+                    verificationStatus: data.verificationStatus || '',
+                    verificationCode: data.verificationCode || '',
+                    adminNote: data.adminNote || '',
+                    data
+                };
+            });
+        }
+
+        async function lookupVendorByEmailOrPhone(queryStr) {
+            const raw = String(queryStr || '').trim();
+            if (!raw) throw new Error('Please enter a vendor email address or phone number.');
+            const isEmail = raw.includes('@');
+            const normEmail = raw.toLowerCase();
+            const normPhone = normalizeMYPhone(raw);
+
+            const snap = await getDocs(collection(db, 'vendors'));
+            const match = snap.docs.find(d => {
+                const data = d.data() || {};
+                if (isEmail) {
+                    return String(data.email || '').trim().toLowerCase() === normEmail;
+                }
+                const candidates = [data.phoneNumber, data.phone, data.whatsapp].map(normalizeMYPhone).filter(Boolean);
+                return normPhone.length >= 8 && candidates.includes(normPhone);
+            });
+
+            if (!match) return null;
+            const d = match.data() || {};
+            return {
+                uid: match.id,
+                email: d.email || '',
+                displayName: d.displayName || d.businessName || 'Vendor Account',
+                phone: d.phoneNumber || d.whatsapp || d.phone || ''
+            };
+        }
+
         async function verifyVendorRoleAndLoadListings(user, fallbackName = '') {
+            // Admin account can manage/submit on behalf of other vendors
+            if ((user.email || '').toLowerCase() === ADMIN_EMAIL) {
+                const targetUid = state.impersonatedVendor?.uid || user.uid;
+                await loadVendorListingsByUid(targetUid);
+                return;
+            }
+
             // Mirror strict role gatekeeper from main.dart
             const vendorSnap = await getDoc(doc(db, 'vendors', user.uid));
             if (!vendorSnap.exists()) {
@@ -2631,19 +2729,7 @@
             }
 
             // Load vendor's existing listings (max 3 per vendor in app)
-            const listSnap = await getDocs(collection(db, 'vendors', user.uid, 'listings'));
-            state.existingListings = listSnap.docs.map(d => {
-                const data = d.data() || {};
-                return {
-                    id: d.id,
-                    businessName: data.businessName || 'Untitled Listing',
-                    status: data.status || 'Active',
-                    verificationStatus: data.verificationStatus || '',
-                    verificationCode: data.verificationCode || '',
-                    adminNote: data.adminNote || '',
-                    data
-                };
-            });
+            await loadVendorListingsByUid(user.uid);
         }
 
         function loadExistingListingIntoEditor(listingId) {
@@ -2795,8 +2881,9 @@
                         await deleteDoc(claimRef);
                     }
                 }
-                await deleteDoc(doc(db, 'vendors', user.uid, 'listings', listingId));
-                try { await deleteDoc(doc(db, 'listing_submissions', `${user.uid}__${listingId}`)); } catch (_) {}
+                const targetUid = getEffectiveVendorId();
+                await deleteDoc(doc(db, 'vendors', targetUid, 'listings', listingId));
+                try { await deleteDoc(doc(db, 'listing_submissions', `${targetUid}__${listingId}`)); } catch (_) {}
                 await deleteStorageUrls(collectListingPhotoUrls(found?.data));
                 await verifyVendorRoleAndLoadListings(user);
                 updateAuthUI();
@@ -2808,16 +2895,34 @@
         function updateAuthUI() {
             const user = state.currentUser;
             const signedPanel = document.getElementById('publish-signed-in-panel');
+            const adminPanel = document.getElementById('admin-behalf-panel');
+            const adminTargetBox = document.getElementById('admin-target-active-box');
 
             if (user) {
                 signedPanel.style.display = 'block';
-                document.getElementById('bound-account-email').innerText = user.email || user.uid;
+                const adminActive = isAdminLoggedIn();
+                if (adminPanel) adminPanel.style.display = adminActive ? 'block' : 'none';
+
+                if (adminActive && state.impersonatedVendor) {
+                    const tv = state.impersonatedVendor;
+                    document.getElementById('bound-account-email').innerText = `${tv.email || tv.uid} (via Admin)`;
+                    if (adminTargetBox) {
+                        adminTargetBox.style.display = 'block';
+                        document.getElementById('admin-target-name').innerText = tv.displayName || 'Vendor Account';
+                        document.getElementById('admin-target-meta').innerText = [tv.email, tv.phone, `UID: ${tv.uid}`].filter(Boolean).join(' • ');
+                    }
+                } else {
+                    document.getElementById('bound-account-email').innerText = user.email || user.uid;
+                    if (adminTargetBox) adminTargetBox.style.display = 'none';
+                }
 
                 const count = state.existingListings.length;
                 document.getElementById('bound-listings-summary').innerText =
-                    count === 0
-                        ? 'You have 0 listings in the app. Saving or submitting will create your first listing!'
-                        : `You currently have ${count} of 3 listings in the app.`;
+                    (adminActive && state.impersonatedVendor)
+                        ? `Target vendor currently has ${count} of 3 listings in the app.`
+                        : (count === 0
+                            ? 'You have 0 listings in the app. Saving or submitting will create your first listing!'
+                            : `You currently have ${count} of 3 listings in the app.`);
 
                 const statusBox = document.getElementById('submission-status-box');
                 const statusList = document.getElementById('submission-status-list');
@@ -2870,14 +2975,17 @@
                     slotWrap.style.display = 'none';
                 }
 
-                // Auto-fill contact email if empty
-                if (!document.getElementById('field-contactEmail').value.trim() && user.email) {
-                    document.getElementById('field-contactEmail').value = user.email;
+                // Auto-fill contact email if empty (skip admin email so we don't accidentally pollute vendor's listing)
+                const effectiveEmail = getEffectiveVendorEmail();
+                if (!document.getElementById('field-contactEmail').value.trim() && effectiveEmail && effectiveEmail.toLowerCase() !== ADMIN_EMAIL) {
+                    document.getElementById('field-contactEmail').value = effectiveEmail;
                     refreshAll();
                 }
                 const signBox = document.getElementById('publish-signin-required-box');
                 if (signBox) signBox.style.display = 'none';
             } else {
+                state.impersonatedVendor = null;
+                if (adminPanel) adminPanel.style.display = 'none';
                 signedPanel.style.display = 'none';
                 const signBox = document.getElementById('publish-signin-required-box');
                 if (signBox) signBox.style.display = 'block';
@@ -2903,6 +3011,7 @@
                     }
                 } else {
                     state.currentUser = null;
+                    state.impersonatedVendor = null;
                     state.existingListings = [];
                 }
                 updateAuthUI();
@@ -4452,6 +4561,9 @@
                 openAuthModal('signin');
                 return;
             }
+            const targetUid = getEffectiveVendorId();
+            const targetEmail = getEffectiveVendorEmail();
+            const isOnBehalf = isAdminLoggedIn() && Boolean(state.impersonatedVendor);
 
             if (!asDraft) {
                 const incomplete = [];
@@ -4540,7 +4652,7 @@
                     }
                     if (!imgBlob) continue;
                     const uploadedUrl = await uploadBlobToStorage(
-                        `vendors/${user.uid}/listings/${Date.now()}_${i}.jpg`,
+                        `vendors/${targetUid}/listings/${Date.now()}_${i}.jpg`,
                         imgBlob
                     );
                     item.url = uploadedUrl;
@@ -4581,11 +4693,11 @@
 
                     const ts = Date.now();
                     const uploadedUrl = await uploadBlobToStorage(
-                        `vendors/${user.uid}/listings/${docIdToSave}/showcase_${ts}_${i}.jpg`,
+                        `vendors/${targetUid}/listings/${docIdToSave}/showcase_${ts}_${i}.jpg`,
                         origBlob
                     );
                     const uploadedThumbUrl = await uploadBlobToStorage(
-                        `vendors/${user.uid}/listings/${docIdToSave}/thumbnail_${ts}_${i}.jpg`,
+                        `vendors/${targetUid}/listings/${docIdToSave}/thumbnail_${ts}_${i}.jpg`,
                         thumbBlob
                     );
                     sp.url = uploadedUrl;
@@ -4631,11 +4743,11 @@
                     try {
                         if (whatsappNormalized) {
                             const waSnap = await getDocs(query(collection(db, 'campaign_claims'), where('whatsappNormalized', '==', whatsappNormalized)));
-                            if (waSnap.docs.some(d => d.id !== user.uid)) duplicateBusiness = true;
+                            if (waSnap.docs.some(d => d.id !== targetUid)) duplicateBusiness = true;
                         }
                         if (!duplicateBusiness && threadsHandleNormalized) {
                             const thSnap = await getDocs(query(collection(db, 'campaign_claims'), where('threadsHandleNormalized', '==', threadsHandleNormalized)));
-                            if (thSnap.docs.some(d => d.id !== user.uid)) duplicateBusiness = true;
+                            if (thSnap.docs.some(d => d.id !== targetUid)) duplicateBusiness = true;
                         }
                     } catch (_) {}
                 }
@@ -4645,13 +4757,14 @@
                     payload.verificationStatus = 'draft';
                     if (!payload.businessName) payload.businessName = 'Untitled Draft';
                     payload.id = docIdToSave;
-                    payload.vendorId = user.uid;
+                    payload.vendorId = targetUid;
+                    if (isOnBehalf) payload.submittedByAdmin = user.email || ADMIN_EMAIL;
                     payload.createdAt = serverTimestamp();
-                    await setDoc(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
+                    await setDoc(doc(db, 'vendors', targetUid, 'listings', docIdToSave), payload, { merge: true });
                 } else {
                     const campaignCat = payload.category || state.campaignCat || '';
                     await runTransaction(db, async (tx) => {
-                        const claimRef = doc(db, 'campaign_claims', user.uid);
+                        const claimRef = doc(db, 'campaign_claims', targetUid);
                         const claimSnap = await tx.get(claimRef);
                         const claimData = claimSnap.exists() ? (claimSnap.data() || {}) : null;
                         const isSameClaimedListing = Boolean(claimData && claimData.listingId === docIdToSave);
@@ -4698,7 +4811,8 @@
                         payload.source = finalSource;
                         payload.submittedAt = serverTimestamp();
                         payload.id = docIdToSave;
-                        payload.vendorId = user.uid;
+                        payload.vendorId = targetUid;
+                        if (isOnBehalf) payload.submittedByAdmin = user.email || ADMIN_EMAIL;
                         payload.createdAt = serverTimestamp();
                         payload.campaign = {
                             name: 'RM10 TNG Founding Vendor',
@@ -4710,10 +4824,11 @@
                             voucherCode: existingItem?.data?.campaign?.voucherCode || ''
                         };
 
-                        tx.set(doc(db, 'vendors', user.uid, 'listings', docIdToSave), payload, { merge: true });
-                        tx.set(doc(db, 'listing_submissions', `${user.uid}__${docIdToSave}`), {
-                            vendorId: user.uid,
-                            vendorEmail: user.email || payload.contactEmail || '',
+                        tx.set(doc(db, 'vendors', targetUid, 'listings', docIdToSave), payload, { merge: true });
+                        tx.set(doc(db, 'listing_submissions', `${targetUid}__${docIdToSave}`), {
+                            vendorId: targetUid,
+                            vendorEmail: targetEmail || payload.contactEmail || '',
+                            ...(isOnBehalf ? { submittedByAdmin: user.email || ADMIN_EMAIL } : {}),
                             listingId: docIdToSave,
                             listingShortId: finalShortId,
                             source: finalSource,
@@ -4779,7 +4894,7 @@
                     });
 
                     if (isCampaignMode) {
-                        try { await deleteDoc(doc(db, 'campaign_presence', campaignCat, 'active', user.uid)); } catch (_) {}
+                        try { await deleteDoc(doc(db, 'campaign_presence', campaignCat, 'active', targetUid)); } catch (_) {}
                         clearCampaignSession();
                     }
                     sessionStorage.removeItem('mh_threads_prefill');
@@ -4788,9 +4903,9 @@
 
                 const prevListingData = state.existingListings.find(x => x.id === docIdToSave)?.data || null;
 
-                await setDoc(doc(db, 'vendors', user.uid), {
-                    email: user.email || payload.contactEmail || '',
-                    displayName: payload.businessName || user.displayName || '',
+                await setDoc(doc(db, 'vendors', targetUid), {
+                    email: targetEmail || payload.contactEmail || '',
+                    displayName: payload.businessName || (isOnBehalf ? state.impersonatedVendor?.displayName : user.displayName) || '',
                     phoneNumber: payload.whatsapp || '',
                     serviceCategory: payload.category || '',
                     role: 'business',
@@ -4901,6 +5016,66 @@
         document.getElementById('btn-publish-listing').addEventListener('click', () => saveListingToAccount(false));
         document.getElementById('btn-save-draft').addEventListener('click', () => saveListingToAccount(true));
         document.getElementById('btn-top-save-draft').addEventListener('click', () => saveListingToAccount(true));
+
+        // Admin: Look up vendor by email or phone to submit on their behalf
+        const adminLookupInput = document.getElementById('admin-vendor-lookup-input');
+        const adminLookupBtn = document.getElementById('btn-admin-find-vendor');
+        const adminLookupStatus = document.getElementById('admin-lookup-status');
+        const adminClearBtn = document.getElementById('btn-admin-clear-target');
+
+        if (adminLookupBtn && adminLookupInput) {
+            const runAdminLookup = async () => {
+                if (!isAdminLoggedIn()) return;
+                const q = adminLookupInput.value.trim();
+                adminLookupStatus.style.display = 'none';
+                adminLookupBtn.disabled = true;
+                adminLookupBtn.innerText = 'Searching...';
+                try {
+                    const found = await lookupVendorByEmailOrPhone(q);
+                    if (!found) {
+                        adminLookupStatus.className = 'status-banner warning';
+                        adminLookupStatus.style.display = 'block';
+                        adminLookupStatus.innerText = 'No vendor account found for that email or phone. Ask the vendor to sign up at /vendor-login first.';
+                        return;
+                    }
+                    state.impersonatedVendor = found;
+                    await loadVendorListingsByUid(found.uid);
+                    if (found.email && !document.getElementById('field-contactEmail').value.trim()) {
+                        document.getElementById('field-contactEmail').value = found.email;
+                    }
+                    updateAuthUI();
+                    refreshAll();
+                    adminLookupStatus.className = 'status-banner success';
+                    adminLookupStatus.style.display = 'block';
+                    adminLookupStatus.innerText = `Selected ${found.displayName || found.email || found.uid}. Saving or submitting will attach to their account.`;
+                } catch (err) {
+                    adminLookupStatus.className = 'status-banner error';
+                    adminLookupStatus.style.display = 'block';
+                    adminLookupStatus.innerText = `Lookup failed: ${err.message}`;
+                } finally {
+                    adminLookupBtn.disabled = false;
+                    adminLookupBtn.innerText = 'Find Vendor';
+                }
+            };
+            adminLookupBtn.addEventListener('click', runAdminLookup);
+            adminLookupInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    runAdminLookup();
+                }
+            });
+        }
+
+        if (adminClearBtn) {
+            adminClearBtn.addEventListener('click', async () => {
+                state.impersonatedVendor = null;
+                if (adminLookupInput) adminLookupInput.value = '';
+                if (adminLookupStatus) adminLookupStatus.style.display = 'none';
+                if (state.currentUser) await loadVendorListingsByUid(state.currentUser.uid);
+                updateAuthUI();
+                refreshAll();
+            });
+        }
         document.getElementById('btn-refresh-submission-status').addEventListener('click', async () => {
             if (!state.currentUser) return;
             const btn = document.getElementById('btn-refresh-submission-status');
