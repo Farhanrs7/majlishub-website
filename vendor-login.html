@@ -364,6 +364,19 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Post-Signup Business Details View -->
+            <div id="vendor-onboarding-view" style="display: none;">
+                <form id="vendor-onboarding-form">
+                    <label class="field-label" for="onboard-location">Cover Location <span style="color:#EF4444;">*</span></label>
+                    <input type="text" id="onboard-location" class="field-input" placeholder="e.g. Shah Alam, Selangor / Kuala Lumpur" required>
+
+                    <label class="field-label" for="onboard-phone">Phone Number (WhatsApp) <span style="color:#EF4444;">*</span></label>
+                    <input type="tel" id="onboard-phone" class="field-input" placeholder="e.g. 0123456789 or +60123456789" required>
+
+                    <button type="submit" class="btn-primary-biz" id="btn-save-onboarding">Save &amp; Continue</button>
+                </form>
+            </div>
         </div>
     </main>
 
@@ -423,6 +436,7 @@
         const alertBox = document.getElementById('auth-alert');
         const formView = document.getElementById('auth-form-view');
         const signedInView = document.getElementById('auth-signedin-view');
+        const onboardingView = document.getElementById('vendor-onboarding-view');
         const btnSubmit = document.getElementById('btn-submit-auth');
         const btnGoogle = document.getElementById('btn-google-signin');
         const tabSignIn = document.getElementById('tab-signin');
@@ -454,7 +468,7 @@
         }
 
         async function ensureVendorAccount(user, fallbackName = '') {
-            if ((user.email || '').toLowerCase() === ADMIN_EMAIL) return;
+            if ((user.email || '').toLowerCase() === ADMIN_EMAIL) return { isNewVendor: false };
 
             const vendorRef = doc(db, 'vendors', user.uid);
             const vendorSnap = await getDoc(vendorRef);
@@ -473,13 +487,29 @@
                     isProfileComplete: false,
                     status: 'Active'
                 }, { merge: true });
+                sessionStorage.setItem(`mh_needs_vendor_details_${user.uid}`, '1');
+                return { isNewVendor: true };
             } else {
                 const vData = vendorSnap.data() || {};
                 if (vData.isDisabled === true || vData.accountStatus === 'Deleted' || vData.accountStatus === 'Pending Deletion') {
                     await signOut(auth);
                     throw new Error('This vendor account has been disabled or scheduled for deletion.');
                 }
+                return { isNewVendor: false };
             }
+        }
+
+        function needsVendorDetails(user) {
+            if (!user || (user.email || '').toLowerCase() === ADMIN_EMAIL) return false;
+            return sessionStorage.getItem(`mh_needs_vendor_details_${user.uid}`) === '1';
+        }
+
+        function renderOnboarding(user) {
+            formView.style.display = 'none';
+            signedInView.style.display = 'none';
+            onboardingView.style.display = 'block';
+            document.getElementById('card-title').innerText = 'Complete Your Business Details';
+            document.getElementById('card-subtitle').innerText = 'Please fill in your Cover Location and Phone Number to finish setting up your vendor account.';
         }
 
         function formatAuthError(err) {
@@ -493,6 +523,7 @@
         function renderSignedIn(user) {
             const isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL;
             formView.style.display = 'none';
+            onboardingView.style.display = 'none';
             signedInView.style.display = 'block';
             document.getElementById('card-title').innerText = isAdmin ? 'Admin Signed In' : 'Welcome Back!';
             document.getElementById('card-subtitle').innerText = isAdmin
@@ -523,7 +554,12 @@
 
         getRedirectResult(auth).then(async (cred) => {
             if (cred?.user) {
-                await ensureVendorAccount(cred.user);
+                const { isNewVendor } = await ensureVendorAccount(cred.user);
+                if (isNewVendor || needsVendorDetails(cred.user)) {
+                    renderOnboarding(cred.user);
+                    showAlert('Account created! Please fill in your Cover Location and Phone Number.', 'success');
+                    return;
+                }
                 if (safeNext) {
                     window.location.replace(safeNext);
                     return;
@@ -552,18 +588,23 @@
                     if (name) await updateProfile(cred.user, { displayName: name });
                     try { await sendEmailVerification(cred.user); } catch (_) {}
                     await ensureVendorAccount(cred.user, name);
+                    sessionStorage.setItem(`mh_needs_vendor_details_${cred.user.uid}`, '1');
+                    renderOnboarding(cred.user);
+                    showAlert('Account created! A verification email has been sent to your inbox. Please fill in your Cover Location and Phone Number below.', 'success');
+                    return;
                 } else {
                     cred = await signInWithEmailAndPassword(auth, email, password);
                     await ensureVendorAccount(cred.user);
+                }
+                if (needsVendorDetails(cred.user)) {
+                    renderOnboarding(cred.user);
+                    return;
                 }
                 if (safeNext) {
                     window.location.replace(safeNext);
                     return;
                 }
                 renderSignedIn(cred.user);
-                if (authMode === 'signup') {
-                    showAlert('Account created! A verification email has been sent to your inbox.', 'success');
-                }
             } catch (err) {
                 showAlert(formatAuthError(err), 'error');
             } finally {
@@ -587,11 +628,54 @@
             }
         });
 
+        document.getElementById('vendor-onboarding-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearAlert();
+            const user = auth.currentUser;
+            if (!user) return;
+            const coverLocation = document.getElementById('onboard-location').value.trim();
+            const phone = document.getElementById('onboard-phone').value.trim();
+            const digits = phone.replace(/\D/g, '');
+            if (!coverLocation) {
+                showAlert('Please enter your Cover Location.', 'error');
+                return;
+            }
+            if (digits.length < 9) {
+                showAlert('Please enter a valid phone / WhatsApp number (at least 9 digits).', 'error');
+                return;
+            }
+            const saveBtn = document.getElementById('btn-save-onboarding');
+            saveBtn.disabled = true;
+            saveBtn.innerText = 'Saving...';
+            try {
+                await setDoc(doc(db, 'vendors', user.uid), {
+                    location: coverLocation,
+                    coverLocation: coverLocation,
+                    phoneNumber: phone,
+                    whatsapp: phone,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                sessionStorage.removeItem(`mh_needs_vendor_details_${user.uid}`);
+                if (safeNext) {
+                    window.location.replace(safeNext);
+                    return;
+                }
+                renderSignedIn(user);
+                showAlert('Business details saved!', 'success');
+            } catch (err) {
+                showAlert(err.message || 'Could not save details. Please try again.', 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerText = 'Save & Continue';
+            }
+        });
+
         document.getElementById('btn-sign-out').addEventListener('click', async () => {
             await signOut(auth);
             clearAlert();
             formView.style.display = 'block';
             signedInView.style.display = 'none';
+            onboardingView.style.display = 'none';
             document.getElementById('card-subtitle').innerText = 'Log in or create your vendor account to publish and manage your listing on MajlisHub.';
             setMode('signin');
         });
@@ -600,16 +684,22 @@
             if (isSubmitting) return;
             if (user) {
                 try {
-                    await ensureVendorAccount(user);
-                    renderSignedIn(user);
+                    const { isNewVendor } = await ensureVendorAccount(user);
+                    if (isNewVendor || needsVendorDetails(user)) {
+                        renderOnboarding(user);
+                    } else {
+                        renderSignedIn(user);
+                    }
                 } catch (err) {
                     showAlert(formatAuthError(err), 'error');
                     formView.style.display = 'block';
                     signedInView.style.display = 'none';
+                    onboardingView.style.display = 'none';
                 }
             } else {
                 formView.style.display = 'block';
                 signedInView.style.display = 'none';
+                onboardingView.style.display = 'none';
             }
         });
 
