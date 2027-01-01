@@ -299,9 +299,10 @@
             { id: "Makeup Artist", label: "Makeup Artist", desc: "Bridal makeup, hairdo & hijab styling" },
             { id: "Henna Artist", label: "Henna Artist", desc: "Bridal henna & family henna services" },
             { id: "Event Attire", label: "Event Attire", desc: "Bridal gowns, baju pengantin & accessories" },
-            { id: "Cake, Desserts, Sweets", label: "Cake, Desserts, Sweets", desc: "Wedding cakes, dessert tables & kuih" },
+            { id: "Cake", label: "Cake", desc: "Wedding cakes, birthday cakes & dessert tables" },
             { id: "Photobooth", label: "Photobooth", desc: "Instant print, 360 & mirror photobooths" },
-            { id: "Wedding Planner", label: "Wedding Planner", desc: "Full planning, coordination & emcee" }
+            { id: "Wedding Planner", label: "Wedding Planner", desc: "Full planning, coordination & emcee" },
+            { id: "Food Stalls & Beverages", label: "Food Stalls & Beverages", desc: "Air balang, coffee carts, ice cream & live stalls" }
         ];
 
         const slotDocs = {};
@@ -378,7 +379,7 @@
                 `;
             }).join('');
 
-            document.getElementById('live-summary-text').innerText = `${totalRemaining} of 100 RM10 TNG slots remaining`;
+            document.getElementById('live-summary-text').innerText = `${totalRemaining} of ${CAMPAIGN_CATEGORIES.length * 10} RM10 TNG slots remaining`;
         }
 
         // Live listener on campaign_slots
