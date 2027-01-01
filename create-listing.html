@@ -2182,7 +2182,7 @@
 
         const DEFAULT_CATEGORIES = {
             "Venues": ["Indoor Wedding", "Outdoor Wedding"],
-            "Catering": ["All", "Indian", "Air Balang", "Jagung Cup", "Mushroom soup garlic bread", "Rojak Buah"],
+            "Catering": ["All"],
             "Decoration": ["Pelamin Dais Decor", "Car Decor", "Hantaran Decor"],
             "Photography & Video": ["Wedding Photos & Videos", "General Events", "Corporate Events"],
             "Makeup Artist": ["Personal", "Bridal", "Hairdo", "Styling"],
@@ -4347,9 +4347,6 @@
                     subCategory = rule.sub;
                 }
             }
-            if (category === 'Catering' && /mushroom soup|garlic bread/i.test(lower)) subCategory = 'Mushroom soup garlic bread';
-            else if (category === 'Catering' && /briyani|biryani|indian|gulab jamun/i.test(lower)) subCategory = 'Indian';
-            else if (category === 'Catering' && /air balang/i.test(lower)) subCategory = 'Air Balang';
 
             const isHalal = /\b(halal|muslim|muslimah|bumiputera|islamic|toyibban)\b/i.test(lower);
 
