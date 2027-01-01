@@ -665,7 +665,8 @@
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
         }
 
-        .media-thumb img {
+        .media-thumb img,
+        .media-thumb video {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -972,7 +973,8 @@
             scroll-snap-align: start;
         }
 
-        .app-hero-slide img {
+        .app-hero-slide img,
+        .app-hero-slide video {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -1415,7 +1417,8 @@
             padding: 12px 48px;
         }
 
-        .lightbox-slide img {
+        .lightbox-slide img,
+        .lightbox-slide video {
             max-width: 100%;
             max-height: 100%;
             object-fit: contain;
@@ -1624,13 +1627,14 @@
 
             <!-- Cover & Listing Gallery Upload -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-                <label class="field-label" style="margin: 0;">Cover & Listing Photos <span class="req-star">*</span></label>
-                <button type="button" class="btn-biz" id="btn-upload-gallery" style="padding: 8px 16px; font-size: 0.82rem;">Upload Photos</button>
+                <label class="field-label" style="margin: 0;">Cover & Listing Photos / Videos <span class="req-star">*</span></label>
+                <button type="button" class="btn-biz" id="btn-upload-gallery" style="padding: 8px 16px; font-size: 0.82rem;">Upload Photos / Videos</button>
             </div>
             <div class="upload-dropzone" id="gallery-dropzone">
-                <input type="file" id="gallery-file-input" accept="image/*" multiple style="display: none;">
-                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-dark);">Drag & drop photos here, or use the Upload Photos button</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">JPG, PNG or WebP • Drag or use ◀ ▶ to reorder • First selected photo becomes your Cover Photo</div>
+                <input type="file" id="gallery-file-input" accept="image/*,video/mp4,video/quicktime,video/webm,video/x-msvideo,video/x-matroska,video/*" multiple style="display: none;">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-dark);">Drag & drop photos or videos here, or use the Upload Photos / Videos button</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">JPG, PNG, WebP or MP4/MOV/WebM videos (max 50 MB total per vendor) • First selected item must be a Cover Photo</div>
+                <div id="video-quota-indicator" style="font-size: 0.76rem; color: #059669; font-weight: 700; margin-top: 4px; display: none;"></div>
             </div>
             <div id="step1-media-grid" class="media-grid"></div>
 
@@ -2162,7 +2166,9 @@
             getStorage,
             ref as storageRef,
             uploadBytes,
+            uploadBytesResumable,
             getDownloadURL,
+            getMetadata,
             deleteObject
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
@@ -2304,7 +2310,8 @@
             authMode: 'signin',   // 'signin' | 'signup'
             pendingDraftSave: false,
             categoryData: { ...DEFAULT_CATEGORIES },
-            extractedImages: [], // { url, file?, selected, label }
+            extractedImages: [], // { url, file?, mediaType?, sizeBytes?, selected, label }
+            videoSizeCache: {},  // { [storageUrl]: bytes }
             showcasePhotos: [],  // { url, thumbnailUrl, file?, tags: [] }
             lightboxItems: [],   // { url, caption }
             lightboxIdx: 0,
@@ -2557,9 +2564,151 @@
             });
         }
 
-        async function uploadBlobToStorage(path, blob) {
+        const MAX_VENDOR_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB total per vendor
+        const VIDEO_EXTENSIONS = ['.mp4', '.mov', '.avi', '.wmv', '.mkv', '.flv', '.webm'];
+
+        function isVideoUrl(url) {
+            if (!url || typeof url !== 'string') return false;
+            try {
+                const parsed = new URL(url, window.location.origin);
+                const path = decodeURIComponent(parsed.pathname || '').toLowerCase();
+                return VIDEO_EXTENSIONS.some(ext => path.endsWith(ext));
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function isVideoFile(file) {
+            if (!file) return false;
+            if (file.type && file.type.startsWith('video/')) return true;
+            const name = (file.name || '').toLowerCase();
+            return VIDEO_EXTENSIONS.some(ext => name.endsWith(ext));
+        }
+
+        function isVideoItem(item) {
+            if (!item) return false;
+            return item.mediaType === 'video' || (item.file && isVideoFile(item.file)) || isVideoUrl(item.url);
+        }
+
+        function getVideoExtension(file) {
+            const name = (file?.name || '').toLowerCase();
+            const matched = VIDEO_EXTENSIONS.find(ext => name.endsWith(ext));
+            if (matched) return matched;
+            const mimeMap = {
+                'video/mp4': '.mp4',
+                'video/quicktime': '.mov',
+                'video/webm': '.webm',
+                'video/x-msvideo': '.avi',
+                'video/x-matroska': '.mkv',
+                'video/x-flv': '.flv',
+                'video/x-ms-wmv': '.wmv'
+            };
+            return mimeMap[file?.type] || '.mp4';
+        }
+
+        function formatMB(bytes) {
+            return `${(Math.max(0, bytes || 0) / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function getActiveListingSlotId() {
+            if (state.existingListings.length === 0) return 'listing 1';
+            const slotSel = document.getElementById('select-listing-slot');
+            return (slotSel && slotSel.value) ? slotSel.value : 'listing 1';
+        }
+
+        async function prefetchVendorVideoSizes(listings = state.existingListings) {
+            const urls = new Set();
+            (listings || []).forEach(l => {
+                (l?.data?.ImageUrl || []).forEach(u => {
+                    if (isOwnFirebaseStorageUrl(u) && isVideoUrl(u) && state.videoSizeCache[u] == null) {
+                        urls.add(u);
+                    }
+                });
+            });
+            await Promise.all(Array.from(urls).map(async (u) => {
+                try {
+                    const meta = await getMetadata(storageRef(storage, u));
+                    state.videoSizeCache[u] = Number(meta?.size || 0);
+                } catch (_) {
+                    state.videoSizeCache[u] = 0;
+                }
+            }));
+            renderVideoQuotaIndicator();
+        }
+
+        function getOtherListingsVideoBytes() {
+            const activeId = getActiveListingSlotId();
+            const seen = new Set();
+            let total = 0;
+            state.existingListings.forEach(l => {
+                if (l.id === activeId) return;
+                (l.data?.ImageUrl || []).forEach(u => {
+                    if (!seen.has(u) && isVideoUrl(u)) {
+                        seen.add(u);
+                        total += Number(state.videoSizeCache[u] || 0);
+                    }
+                });
+            });
+            return total;
+        }
+
+        function getCurrentListingVideoBytes() {
+            let total = 0;
+            state.extractedImages.forEach(item => {
+                if (!item.selected || !isVideoItem(item)) return;
+                if (item.file && typeof item.file.size === 'number') {
+                    total += item.file.size;
+                } else if (typeof item.sizeBytes === 'number') {
+                    total += item.sizeBytes;
+                } else if (item.url && state.videoSizeCache[item.url]) {
+                    total += Number(state.videoSizeCache[item.url] || 0);
+                }
+            });
+            return total;
+        }
+
+        function getTotalVendorVideoBytes() {
+            return getOtherListingsVideoBytes() + getCurrentListingVideoBytes();
+        }
+
+        function renderVideoQuotaIndicator() {
+            const el = document.getElementById('video-quota-indicator');
+            if (!el) return;
+            const total = getTotalVendorVideoBytes();
+            if (total <= 0) {
+                el.style.display = 'none';
+                return;
+            }
+            el.style.display = 'block';
+            const over = total > MAX_VENDOR_VIDEO_BYTES;
+            el.style.color = over ? '#DC2626' : '#059669';
+            el.innerText = `Video storage used (all listings): ${formatMB(total)} / 50.0 MB${over ? ' — Over limit! Remove a video.' : ''}`;
+        }
+
+        async function uploadBlobToStorage(path, blob, onProgress = null) {
             const r = storageRef(storage, path);
-            await uploadBytes(r, blob, { contentType: blob.type || 'image/jpeg' });
+            const contentType = blob.type || (isVideoFile(blob) ? 'video/mp4' : 'image/jpeg');
+            if (typeof onProgress === 'function') {
+                return await new Promise((resolve, reject) => {
+                    const task = uploadBytesResumable(r, blob, { contentType });
+                    task.on('state_changed',
+                        snap => {
+                            if (snap.totalBytes > 0) {
+                                onProgress(snap.bytesTransferred / snap.totalBytes);
+                            }
+                        },
+                        err => reject(err),
+                        async () => {
+                            try {
+                                resolve(await getDownloadURL(task.snapshot.ref));
+                            } catch (e) {
+                                reject(e);
+                            }
+                        }
+                    );
+                });
+            }
+            await uploadBytes(r, blob, { contentType });
             return await getDownloadURL(r);
         }
 
@@ -2666,6 +2815,7 @@
                     data
                 };
             });
+            prefetchVendorVideoSizes(state.existingListings);
         }
 
         async function lookupVendorByEmailOrPhone(queryStr) {
@@ -2786,9 +2936,15 @@
             }
 
             state.extractedImages = Array.isArray(d.ImageUrl)
-                ? d.ImageUrl.map((url, idx) => ({ url, selected: true, label: `Saved ${idx + 1}` }))
+                ? d.ImageUrl.map((url, idx) => ({
+                    url,
+                    mediaType: isVideoUrl(url) ? 'video' : 'image',
+                    selected: true,
+                    label: isVideoUrl(url) ? `Saved Video ${idx + 1}` : `Saved ${idx + 1}`
+                }))
                 : [];
             renderMediaGrids();
+            prefetchVendorVideoSizes(state.existingListings);
 
             state.showcasePhotos = Array.isArray(d.showcasePhotos)
                 ? d.showcasePhotos.map(sp => ({
@@ -3230,6 +3386,8 @@
             switch (idx) {
                 case 0:
                     if (selectedGallery.length === 0) return false;
+                    if (isVideoItem(selectedGallery[0])) return false;
+                    if (getTotalVendorVideoBytes() > MAX_VENDOR_VIDEO_BYTES) return false;
                     if (!document.getElementById('field-businessName').value.trim()) return false;
                     if (!cat || !sub) return false;
                     if (sub === 'Other' && !otherSub) return false;
@@ -3270,10 +3428,15 @@
             const otherSub = document.getElementById('field-otherSubCat').value.trim();
 
             if (idx === 0) {
-                if (state.campaignSource === 'campaign' && selectedGallery.length < 3) {
+                if (state.campaignSource === 'campaign' && selectedGallery.filter(i => !isVideoItem(i)).length < 3) {
                     missing.push('Minimum 3 Photos (RM10 TNG Campaign)');
                 } else if (selectedGallery.length === 0) {
                     missing.push('Cover Photo');
+                } else if (isVideoItem(selectedGallery[0])) {
+                    missing.push('Cover Photo (1st selected item must be a photo, not a video)');
+                }
+                if (getTotalVendorVideoBytes() > MAX_VENDOR_VIDEO_BYTES) {
+                    missing.push('Video storage exceeds 50 MB limit');
                 }
                 if (!document.getElementById('field-businessName').value.trim()) missing.push('Business Name');
                 if (!cat || !sub) missing.push('Category & Subcategory');
@@ -3567,7 +3730,10 @@
             const track = document.getElementById('lightbox-track');
             track.innerHTML = items.map((it, i) => `
                 <div class="lightbox-slide">
-                    <img src="${escapeHtml(it.url)}" referrerpolicy="no-referrer" alt="Photo ${i + 1}" draggable="false">
+                    ${it.isVideo || isVideoUrl(it.url)
+                        ? `<video src="${escapeHtml(it.url)}" controls playsinline preload="metadata"></video>`
+                        : `<img src="${escapeHtml(it.url)}" referrerpolicy="no-referrer" alt="Photo ${i + 1}" draggable="false">`
+                    }
                 </div>
             `).join('');
             modal.classList.add('open');
@@ -3589,6 +3755,7 @@
         function scrollLightboxTo(idx) {
             const total = state.lightboxItems.length;
             if (total === 0) return;
+            document.querySelectorAll('#lightbox-track video').forEach(v => { try { v.pause(); } catch (_) {} });
             state.lightboxIdx = ((idx % total) + total) % total;
             const track = document.getElementById('lightbox-track');
             track.scrollTo({ left: state.lightboxIdx * track.clientWidth, behavior: 'smooth' });
@@ -3596,13 +3763,43 @@
         }
 
         function closeLightbox() {
+            document.querySelectorAll('#lightbox-track video').forEach(v => { try { v.pause(); } catch (_) {} });
             document.getElementById('photo-lightbox').classList.remove('open');
         }
 
         async function handleGalleryFilesUpload(fileList) {
-            const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+            const allFiles = Array.from(fileList || []);
+            const files = allFiles.filter(f => f.type.startsWith('image/') || isVideoFile(f));
             const rejected = [];
+            const videoRejected = [];
+
+            await prefetchVendorVideoSizes(state.existingListings);
+            let runningVideoBytes = getTotalVendorVideoBytes();
+
             for (const f of files) {
+                if (isVideoFile(f)) {
+                    if (f.size <= 0) {
+                        videoRejected.push(`${f.name}: Empty video file.`);
+                        continue;
+                    }
+                    if (runningVideoBytes + f.size > MAX_VENDOR_VIDEO_BYTES) {
+                        const remaining = Math.max(0, MAX_VENDOR_VIDEO_BYTES - runningVideoBytes);
+                        videoRejected.push(`${f.name} (${formatMB(f.size)}): Exceeds 50 MB video limit per vendor (remaining: ${formatMB(remaining)}).`);
+                        continue;
+                    }
+                    runningVideoBytes += f.size;
+                    const previewUrl = URL.createObjectURL(f);
+                    state.extractedImages.push({
+                        url: previewUrl,
+                        file: f,
+                        mediaType: 'video',
+                        sizeBytes: f.size,
+                        selected: true,
+                        label: `Video (${formatMB(f.size)})`
+                    });
+                    continue;
+                }
+
                 const q = await checkImageQuality(f);
                 if (!q.ok) {
                     rejected.push(`${f.name}: ${q.reason}`);
@@ -3613,12 +3810,18 @@
                 state.extractedImages.push({
                     url: previewUrl,
                     file: blob,
+                    mediaType: 'image',
                     selected: true,
                     label: 'Uploaded'
                 });
             }
+            const galInputEl = document.getElementById('gallery-file-input');
+            if (galInputEl) galInputEl.value = '';
             if (rejected.length > 0) {
                 alert(`Some photos did not pass the quality check:\n\n• ${rejected.join('\n• ')}`);
+            }
+            if (videoRejected.length > 0) {
+                alert(`Some videos could not be added:\n\n• ${videoRejected.join('\n• ')}`);
             }
             renderMediaGrids();
             refreshAll();
@@ -3665,25 +3868,36 @@
         }
 
         function renderMediaGrids() {
+            renderVideoQuotaIndicator();
             ['step1-media-grid', 'step7-media-grid'].forEach(gridId => {
                 const grid = document.getElementById(gridId);
                 if (state.extractedImages.length === 0) {
-                    grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Upload your photos using the button above or import from your Threads profile.</div>`;
+                    grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 14px; background: #FAF8F5; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Upload your photos or videos using the button above or import from your Threads profile.</div>`;
                     return;
                 }
                 const total = state.extractedImages.length;
                 let coverMarked = false;
                 grid.innerHTML = state.extractedImages.map((img, i) => {
-                    let badge = img.selected ? `✓ ${img.label}` : img.label;
+                    const isVid = isVideoItem(img);
+                    let badge = img.selected ? `✓ ${isVid ? '🎬 ' : ''}${img.label}` : `${isVid ? '🎬 ' : ''}${img.label}`;
+                    let tagStyle = '';
                     if (img.selected && !coverMarked) {
-                        badge = '★ Cover';
+                        if (isVid) {
+                            badge = '⚠ Cover must be photo';
+                            tagStyle = 'background: rgba(220, 38, 38, 0.92);';
+                        } else {
+                            badge = '★ Cover';
+                        }
                         coverMarked = true;
                     }
                     return `
                         <div class="media-thumb ${img.selected ? 'selected' : ''}" data-idx="${i}" draggable="true" title="Tap to select/unselect • Drag to reorder">
-                            <img src="${escapeHtml(img.url)}" referrerpolicy="no-referrer" alt="${escapeHtml(img.label)}" draggable="false" onerror="this.style.opacity='0.25'">
-                            <span class="media-tag">${escapeHtml(badge)}</span>
-                            <button type="button" class="media-zoom-btn" data-zoom-idx="${i}" title="Enlarge & scroll photos">🔍</button>
+                            ${isVid
+                                ? `<video src="${escapeHtml(img.url)}" muted playsinline preload="metadata" draggable="false"></video>`
+                                : `<img src="${escapeHtml(img.url)}" referrerpolicy="no-referrer" alt="${escapeHtml(img.label)}" draggable="false" onerror="this.style.opacity='0.25'">`
+                            }
+                            <span class="media-tag" style="${tagStyle}">${escapeHtml(badge)}</span>
+                            <button type="button" class="media-zoom-btn" data-zoom-idx="${i}" title="${isVid ? 'Play video' : 'Enlarge & scroll photos'}">${isVid ? '▶' : '🔍'}</button>
                             ${total > 1 ? `
                             <div class="media-move-controls">
                                 <button type="button" class="media-move-btn media-move-left" data-idx="${i}" title="Move left" ${i === 0 ? 'disabled' : ''}>◀</button>
@@ -3697,7 +3911,7 @@
                     btn.addEventListener('click', e => {
                         e.stopPropagation();
                         const idx = parseInt(btn.dataset.zoomIdx, 10);
-                        openLightbox(state.extractedImages.map(x => ({ url: x.url, caption: x.label })), idx);
+                        openLightbox(state.extractedImages.map(x => ({ url: x.url, isVideo: isVideoItem(x), caption: x.label })), idx);
                     });
                 });
 
@@ -3759,7 +3973,15 @@
                     });
                     el.addEventListener('click', () => {
                         if (wasDragged) return;
-                        state.extractedImages[idx].selected = !state.extractedImages[idx].selected;
+                        const targetItem = state.extractedImages[idx];
+                        if (!targetItem.selected && isVideoItem(targetItem)) {
+                            const itemBytes = targetItem.file?.size || targetItem.sizeBytes || state.videoSizeCache[targetItem.url] || 0;
+                            if (getTotalVendorVideoBytes() + itemBytes > MAX_VENDOR_VIDEO_BYTES) {
+                                alert(`Cannot select this video: total video size would exceed the 50 MB per-vendor limit.`);
+                                return;
+                            }
+                        }
+                        targetItem.selected = !targetItem.selected;
                         renderMediaGrids();
                         refreshAll();
                     });
@@ -3960,7 +4182,8 @@
             renderStepper();
             const obj = buildListingObject();
 
-            // 1. Update App Detail Preview (Swipeable Photo Carousel)
+            // 1. Update App Detail Preview (Swipeable Photo & Video Carousel)
+            const selectedGalleryForPreview = getSelectedGalleryItems();
             const imgs = obj.ImageUrl || [];
             if (state.previewHeroIdx >= imgs.length) state.previewHeroIdx = 0;
 
@@ -3973,16 +4196,29 @@
             if (imgs.length > 0) {
                 heroTrack.style.display = 'flex';
                 heroEmpty.style.display = 'none';
-                heroTrack.innerHTML = imgs.map((u, i) => `
-                    <div class="app-hero-slide" data-idx="${i}" title="Tap to enlarge">
-                        <img src="${escapeHtml(u)}" referrerpolicy="no-referrer" alt="Photo ${i + 1}" draggable="false">
-                    </div>
-                `).join('');
+                heroTrack.innerHTML = imgs.map((u, i) => {
+                    const isVid = isVideoItem(selectedGalleryForPreview[i]) || isVideoUrl(u);
+                    return `
+                        <div class="app-hero-slide" data-idx="${i}" title="${isVid ? 'Tap to play video' : 'Tap to enlarge'}">
+                            ${isVid
+                                ? `<video src="${escapeHtml(u)}" muted playsinline preload="metadata" draggable="false"></video>`
+                                : `<img src="${escapeHtml(u)}" referrerpolicy="no-referrer" alt="Photo ${i + 1}" draggable="false">`
+                            }
+                        </div>
+                    `;
+                }).join('');
                 heroTrack.querySelectorAll('.app-hero-slide').forEach(slide => {
                     slide.addEventListener('click', () => {
                         if (didHeroDrag) { didHeroDrag = false; return; }
                         const idx = parseInt(slide.dataset.idx, 10) || 0;
-                        openLightbox(imgs.map((url, k) => ({ url, caption: `Cover Photo ${k + 1} of ${imgs.length}` })), idx);
+                        openLightbox(imgs.map((url, k) => {
+                            const isVid = isVideoItem(selectedGalleryForPreview[k]) || isVideoUrl(url);
+                            return {
+                                url,
+                                isVideo: isVid,
+                                caption: `${isVid ? 'Video' : 'Cover Photo'} ${k + 1} of ${imgs.length}`
+                            };
+                        }), idx);
                     });
                 });
                 heroTrack.scrollLeft = state.previewHeroIdx * heroTrack.clientWidth;
@@ -4101,8 +4337,9 @@
             // 2. Browse Card View
             const cardImg = document.getElementById('card-preview-img');
             const cardEmpty = document.getElementById('card-preview-empty');
-            if (imgs.length > 0) {
-                cardImg.src = imgs[0];
+            const firstPhotoIdx = imgs.findIndex((u, idx) => !isVideoItem(selectedGalleryForPreview[idx]) && !isVideoUrl(u));
+            if (firstPhotoIdx >= 0) {
+                cardImg.src = imgs[firstPhotoIdx];
                 cardImg.style.display = 'block';
                 cardEmpty.style.display = 'none';
             } else {
@@ -4593,7 +4830,7 @@
                 if (!threadsHandleVal) errs.push('Threads handle');
                 if (!locVal) errs.push('Service area / location');
                 if (!hasPrice) errs.push('Starting price (at least 1 package)');
-                if (selectedGallery.length < 3) errs.push('Minimum 3 real photos');
+                if (selectedGallery.filter(i => !isVideoItem(i)).length < 3) errs.push('Minimum 3 real photos');
                 if (errs.length > 0) {
                     pubBanner.className = 'status-banner error';
                     pubBanner.innerHTML = `Campaign submission requires: ${escapeHtml(errs.join(', '))}.`;
@@ -4623,24 +4860,47 @@
             progWrap.style.display = 'block';
 
             try {
+                await prefetchVendorVideoSizes(state.existingListings);
+                const totalVideoBytes = getTotalVendorVideoBytes();
+                if (totalVideoBytes > MAX_VENDOR_VIDEO_BYTES) {
+                    throw new Error(`Total video storage (${formatMB(totalVideoBytes)}) exceeds the 50.0 MB limit per vendor. Please remove or unselect a video before saving.`);
+                }
+
                 const galleryToUpload = selectedGallery.filter(i => i.file || (i.url && !isOwnFirebaseStorageUrl(i.url)));
                 const showcaseToUpload = state.showcasePhotos.filter(sp => sp.file || (sp.url && !isOwnFirebaseStorageUrl(sp.url)));
                 const totalUploads = galleryToUpload.length + showcaseToUpload.length;
                 let doneUploads = 0;
 
-                const tickProgress = (label) => {
-                    const pct = totalUploads === 0 ? 90 : Math.round((doneUploads / totalUploads) * 90);
+                const tickProgress = (label, itemFraction = 0) => {
+                    const pct = totalUploads === 0 ? 90 : Math.min(90, Math.round(((doneUploads + itemFraction) / totalUploads) * 90));
                     progLabel.innerText = label;
                     progPct.innerText = `${pct}%`;
                     progBar.style.width = `${pct}%`;
                 };
 
-                // 1. Ensure ALL Gallery / Cover Photos are saved in Firebase Storage
+                // 1. Ensure ALL Gallery / Cover Photos & Videos are saved in Firebase Storage
                 const finalImageUrls = [];
                 for (let i = 0; i < selectedGallery.length; i++) {
                     const item = selectedGallery[i];
                     if (isOwnFirebaseStorageUrl(item.url)) {
                         finalImageUrls.push(item.url);
+                        continue;
+                    }
+                    const isVid = isVideoItem(item);
+                    if (isVid && item.file) {
+                        tickProgress(`Uploading video ${i + 1} of ${selectedGallery.length} (${formatMB(item.file.size)})...`, 0);
+                        const ext = getVideoExtension(item.file);
+                        const uploadedUrl = await uploadBlobToStorage(
+                            `vendors/${targetUid}/listings/${Date.now()}_${i}${ext}`,
+                            item.file,
+                            (frac) => tickProgress(`Uploading video ${i + 1} of ${selectedGallery.length} (${Math.round(frac * 100)}%)...`, frac)
+                        );
+                        state.videoSizeCache[uploadedUrl] = item.file.size;
+                        item.sizeBytes = item.file.size;
+                        item.url = uploadedUrl;
+                        item.file = null;
+                        finalImageUrls.push(uploadedUrl);
+                        doneUploads++;
                         continue;
                     }
                     tickProgress(`Saving listing photo ${i + 1} of ${selectedGallery.length} to Firebase Storage...`);
@@ -5132,8 +5392,8 @@
 
         document.getElementById('btn-auto-showcase').addEventListener('click', () => {
             const cat = document.getElementById('field-category').value || 'Wedding';
-            const items = getSelectedGalleryItems().slice(0, 5);
-            if (items.length === 0) { alert('Upload or select at least one photo first.'); return; }
+            const items = getSelectedGalleryItems().filter(it => !isVideoItem(it)).slice(0, 5);
+            if (items.length === 0) { alert('Upload or select at least one photo first (videos cannot be used as Showcase Photos).'); return; }
             state.showcasePhotos = items.map(it => ({
                 url: it.url,
                 thumbnailUrl: it.url,
