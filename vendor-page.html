@@ -484,6 +484,7 @@
         const db = getFirestore(fbApp);
 
         let pendingRedirectUrl = '';
+        let activeAuthAttempt = false;
 
         async function ensureVendorProfile(user, fallbackName = '') {
             if (!user) return;
@@ -493,7 +494,10 @@
                 const customerSnap = await getDoc(doc(db, 'users', user.uid));
                 if (customerSnap.exists()) {
                     await signOut(auth);
-                    alert('This account is registered as a Couple/User account. Please use a separate email for your Vendor account.');
+                    if (activeAuthAttempt) {
+                        activeAuthAttempt = false;
+                        alert('This account is registered as a Couple/User account. Please use a separate email for your Vendor account.');
+                    }
                     return;
                 }
                 await setDoc(vendorRef, {
@@ -506,6 +510,7 @@
                     status: 'Active'
                 }, { merge: true });
             }
+            activeAuthAttempt = false;
         }
 
         const headerAuth = initHeaderAuth({
@@ -514,12 +519,16 @@
             title: 'MajlisHub Login',
             subtitle: 'Log in or create your vendor account to list on MajlisHub.',
             onBeforeSignup: async (user, name) => {
+                activeAuthAttempt = true;
                 await ensureVendorProfile(user, name);
+            },
+            onSignedIn: async () => {
+                activeAuthAttempt = true;
             },
             onAuthChange: async (user) => {
                 if (user) {
                     await ensureVendorProfile(user);
-                    if (pendingRedirectUrl) {
+                    if (auth.currentUser && pendingRedirectUrl) {
                         const target = pendingRedirectUrl;
                         pendingRedirectUrl = '';
                         window.location.href = target;
@@ -532,6 +541,7 @@
             el.addEventListener('click', (e) => {
                 e.preventDefault();
                 pendingRedirectUrl = '';
+                activeAuthAttempt = true;
                 headerAuth.openAuthModal(el.dataset.mode === 'signup' ? 'signup' : 'signin');
             });
         });

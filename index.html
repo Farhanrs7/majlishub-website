@@ -77,8 +77,8 @@
 
         <div class="hero-image-wrapper">
             <div class="hero-phones">
-                <div class="phone-mockup business-phone">
-                    <img src="assets/screen_business.jpeg" alt="MajlisHub Business Mode">
+                <div class="phone-mockup business-phone" style="border-color: #FF4081; box-shadow: 0 20px 40px rgba(255, 42, 133, 0.25);">
+                    <img src="assets/screen_home.jpeg" alt="MajlisHub Couple Home">
                 </div>
                 <div class="phone-mockup normal-phone">
                     <img src="assets/screen_normal.jpeg" alt="MajlisHub User Mode">
@@ -166,6 +166,17 @@
       title: 'MajlisHub Login',
       subtitle: 'Log in or create an account to save your wedding plans & RSVP.'
     });
+
+    const forVendorsLink = document.querySelector('a[href="/vendor-page"]');
+    if (forVendorsLink) {
+      forVendorsLink.addEventListener('click', async (e) => {
+        if (auth.currentUser) {
+          e.preventDefault();
+          try { await auth.signOut(); } catch (_) {}
+          window.location.href = '/vendor-page';
+        }
+      });
+    }
     
     // References
     const statsRef = doc(db, "website_stats", "downloads");
