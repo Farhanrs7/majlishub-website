@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MajlisHub for Vendors | Grow Your Wedding & Event Business</title>
+    <meta name="description" content="Join MajlisHub as a wedding or event vendor in Malaysia. Showcase your packages, portfolio, and availability to engaged couples.">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="assets/app_logo.png">
+    <link rel="icon" type="image/svg+xml" href="assets/MajlisHubLogoSVG.svg">
+    <link rel="apple-touch-icon" href="assets/app_logo.png">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WJCGGY7J5M"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-WJCGGY7J5M');
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --biz-blue: #2979FF;
+            --biz-blue-dark: #1565C0;
+            --biz-blue-light: #EFF6FF;
+            --biz-border: #DBEAFE;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, rgba(239, 246, 255, 0.95) 0%, rgba(250, 250, 253, 1) 45%),
+                        radial-gradient(circle at 90% 80%, rgba(219, 234, 254, 0.75) 0%, rgba(250, 250, 253, 1) 50%);
+            background-attachment: fixed;
+        }
+
+        header {
+            border-bottom: 1px solid var(--biz-border);
+        }
+
+        .logo-container img {
+            box-shadow: 0 4px 12px rgba(41, 121, 255, 0.25);
+        }
+
+        .nav-links a:hover {
+            color: var(--biz-blue-dark);
+            background: var(--biz-blue-light);
+        }
+
+        .vendor-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            border-radius: 999px;
+            background: var(--biz-blue-light);
+            border: 1px solid var(--biz-border);
+            color: var(--biz-blue-dark);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .vendor-hero .hero-content h1 {
+            font-size: 3rem;
+            line-height: 1.18;
+            margin-bottom: 18px;
+            color: var(--text-dark);
+        }
+
+        .vendor-hero .highlight {
+            background: var(--business-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .vendor-hero .hero-content p {
+            font-size: 1.06rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 28px;
+            max-width: 560px;
+        }
+
+        .vendor-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .btn-biz-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 26px;
+            border-radius: 16px;
+            background: var(--business-gradient);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.98rem;
+            text-decoration: none;
+            box-shadow: var(--business-shadow);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-biz-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px rgba(21, 101, 192, 0.32);
+        }
+
+        .btn-biz-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: 16px;
+            background: #FFFFFF;
+            color: var(--biz-blue-dark);
+            border: 1.5px solid var(--biz-border);
+            font-weight: 700;
+            font-size: 0.98rem;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-biz-outline:hover {
+            background: var(--biz-blue-light);
+            border-color: var(--biz-blue);
+        }
+
+        .vendor-highlights-pill {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--biz-blue-dark);
+        }
+
+        .vendor-highlights-pill span {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--biz-border);
+            padding: 6px 14px;
+            border-radius: 999px;
+        }
+
+        .vendor-showcase {
+            background-color: var(--bg-light);
+            padding: 96px 5% 84px;
+            text-align: center;
+            border-top-left-radius: 60px;
+            border-top-right-radius: 60px;
+            box-shadow: 0 -15px 40px rgba(41, 121, 255, 0.06);
+            border-top: 1px solid var(--biz-border);
+        }
+
+        .vendor-showcase .showcase-header h2 {
+            background: var(--business-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .vendor-showcase .screenshot-card img {
+            outline: 2px solid rgba(41, 121, 255, 0.25);
+        }
+
+        .vendor-showcase .screenshot-card:hover img {
+            box-shadow: 0 20px 45px rgba(41, 121, 255, 0.24);
+            outline-color: var(--biz-blue);
+        }
+
+        /* Steps of Action Section */
+        .vendor-steps-section {
+            padding: 84px 5% 96px;
+            background: linear-gradient(180deg, #F8FBFF 0%, #EFF6FF 100%);
+            border-top: 1px solid var(--biz-border);
+            text-align: center;
+        }
+
+        .vendor-steps-section .section-head {
+            max-width: 680px;
+            margin: 0 auto 48px;
+        }
+
+        .vendor-steps-section .section-head h2 {
+            font-size: 2.3rem;
+            margin-bottom: 12px;
+            background: var(--business-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .vendor-steps-section .section-head p {
+            color: var(--text-muted);
+            font-size: 1.02rem;
+            line-height: 1.6;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            max-width: 1120px;
+            margin: 0 auto 48px;
+            text-align: left;
+        }
+
+        .action-step-card {
+            background: #FFFFFF;
+            border: 1px solid var(--biz-border);
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: 0 12px 30px rgba(21, 101, 192, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .step-num-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: var(--business-gradient);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(41, 121, 255, 0.28);
+            margin-bottom: 12px;
+        }
+
+        .action-step-card h3 {
+            font-size: 1.18rem;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .action-step-card p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .step-action-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--biz-blue-dark);
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            padding-top: 6px;
+        }
+
+        .step-action-link:hover {
+            text-decoration: underline;
+        }
+
+        .bottom-cta-box {
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--business-gradient);
+            color: #FFFFFF;
+            border-radius: 28px;
+            padding: 36px 28px;
+            box-shadow: var(--business-shadow);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            text-align: left;
+        }
+
+        .bottom-cta-box h3 {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+
+        .bottom-cta-box p {
+            font-size: 0.95rem;
+            opacity: 0.92;
+            max-width: 480px;
+        }
+
+        .btn-white-biz {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 24px;
+            border-radius: 14px;
+            background: #FFFFFF;
+            color: var(--biz-blue-dark);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+        }
+
+        .btn-white-biz:hover {
+            background: #F8FAFC;
+        }
+
+        @media (max-width: 900px) {
+            .vendor-hero {
+                flex-direction: column;
+                text-align: center;
+                padding: 44px 5% 60px;
+            }
+            .vendor-hero .hero-content h1 {
+                font-size: 2.2rem;
+            }
+            .vendor-hero .hero-content p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .vendor-cta-row, .vendor-highlights-pill {
+                justify-content: center;
+            }
+            .hero-phones {
+                transform: none;
+                width: 320px;
+                height: 440px;
+            }
+            .phone-mockup {
+                width: 210px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo-container">
+            <img src="assets/app_logo.png" alt="MajlisHub Logo" class="logo-white">
+            <span>MajlisHub</span>
+        </a>
+        <nav class="nav-links">
+            <a href="/">For Couples</a>
+            <a href="/create-listing">Create Listing</a>
+            <a href="/vendor-login">Vendor Login</a>
+            <a href="/privacy">Privacy</a>
+        </nav>
+    </header>
+
+    <main class="hero vendor-hero">
+        <div class="hero-content">
+            <div class="vendor-badge">🏪 MajlisHub for Vendors</div>
+            <h1>Grow Your Event Business,<br><span class="highlight">Connect With Ready Couples.</span></h1>
+            <p>Showcase your services to Malaysian brides and grooms actively planning their wedding. Display your packages, portfolio photos &amp; videos, and availability calendar — and receive direct inquiries with zero middleman hassle.</p>
+
+            <div class="vendor-cta-row">
+                <a href="/create-listing" class="btn-biz-primary">Create Your Listing →</a>
+                <a href="/vendor-login?mode=signup" class="btn-biz-outline">Sign Up / Log In</a>
+            </div>
+
+            <div class="vendor-highlights-pill">
+                <span>✓ Free to List</span>
+                <span>✓ Direct WhatsApp Inquiries</span>
+                <span>✓ Import From Threads</span>
+            </div>
+        </div>
+
+        <div class="hero-image-wrapper">
+            <div class="hero-phones">
+                <div class="phone-mockup business-phone">
+                    <img src="assets/screen_business.jpeg" alt="MajlisHub Vendor Business Mode">
+                </div>
+                <div class="phone-mockup normal-phone" style="border-color: #2979FF; box-shadow: 0 20px 40px rgba(21, 101, 192, 0.25);">
+                    <img src="assets/screen_categories.jpeg" alt="MajlisHub Category Discovery">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section class="app-showcase vendor-showcase" id="features">
+        <div class="showcase-header">
+            <h2>Everything You Need to Win More Bookings.</h2>
+            <p>Built specifically for Malaysian wedding &amp; event vendors — from caterers and venues to photographers, pelamin decorators, and photobooths.</p>
+        </div>
+
+        <div class="screenshot-grid">
+            <div class="screenshot-card">
+                <img src="assets/screen_business.jpeg" alt="Vendor Business Portal">
+                <h3>Dedicated Business Portal</h3>
+                <p>Manage your listing, view quote requests, update availability dates, and edit packages anytime from web or mobile.</p>
+            </div>
+            <div class="screenshot-card">
+                <img src="assets/screen_categories.jpeg" alt="Category & Location Search">
+                <h3>Targeted Couple Discovery</h3>
+                <p>Couples filter directly by your category, subcategory, and Malaysian state/town so you attract high-intent leads.</p>
+            </div>
+            <div class="screenshot-card">
+                <img src="assets/screen_ideas.png" alt="Ideas Portfolio Showcase">
+                <h3>Portfolio Ideas Feed</h3>
+                <p>Tag your best work in the Ideas inspiration board so couples can bookmark your photos and inquire straight from your style.</p>
+            </div>
+            <div class="screenshot-card">
+                <img src="assets/screen_normal.jpeg" alt="Transparent Packages & Direct Chat">
+                <h3>Packages &amp; Direct WhatsApp</h3>
+                <p>Show clear RM starting prices, booking policies, photos &amp; videos, and let couples contact you directly via WhatsApp or quote form.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="vendor-steps-section" id="get-started">
+        <div class="section-head">
+            <h2>Ready to Join? Get Listed in 3 Simple Steps.</h2>
+            <p>Set up your vendor presence in minutes — even faster if you already have a Threads profile.</p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="action-step-card">
+                <div>
+                    <div class="step-num-badge">1</div>
+                    <h3>Create Your Vendor Account</h3>
+                    <p>Sign up with Google or Email in seconds and fill in your Cover Location and WhatsApp phone number so couples can reach you.</p>
+                </div>
+                <a href="/vendor-login?mode=signup" class="step-action-link">Create Vendor Account →</a>
+            </div>
+
+            <div class="action-step-card">
+                <div>
+                    <div class="step-num-badge">2</div>
+                    <h3>Build &amp; Preview Your Listing</h3>
+                    <p>Import your profile from Threads or upload your photos, videos (up to 50 MB), RM packages, and blocked dates, then preview how couples see it.</p>
+                </div>
+                <a href="/create-listing" class="step-action-link">Go to Create Listing →</a>
+            </div>
+
+            <div class="action-step-card">
+                <div>
+                    <div class="step-num-badge">3</div>
+                    <h3>Submit for Verification &amp; Go Live</h3>
+                    <p>Submit your listing for quick verification. Once approved, your business goes live on the MajlisHub app for couples across Malaysia.</p>
+                </div>
+                <a href="/vendor-login" class="step-action-link">Vendor Login &amp; Manage →</a>
+            </div>
+        </div>
+
+        <div class="bottom-cta-box">
+            <div>
+                <h3>Interested in Listing Your Business?</h3>
+                <p>Start building your listing now or sign in to your MajlisHub vendor account.</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <a href="/create-listing" class="btn-white-biz">Create Listing Now</a>
+                <a href="/vendor-login" class="btn-biz-outline" style="background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,0.65);">Vendor Login</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-links">
+            <a href="/privacy">Privacy Policy</a>
+            <a href="delete-account.html">Delete Account</a>
+            <a href="mailto:majlishub.my@gmail.com">Contact Us</a>
+        </div>
+        <p class="footer-copyright">&copy; 2026 MajlisHub. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
