@@ -143,7 +143,9 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, doc, onSnapshot, setDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { initHeaderAuth } from "./auth-header.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
@@ -155,7 +157,15 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
+
+    initHeaderAuth({
+      auth,
+      signInLabel: 'Login',
+      title: 'MajlisHub Login',
+      subtitle: 'Log in or create an account to save your wedding plans & RSVP.'
+    });
     
     // References
     const statsRef = doc(db, "website_stats", "downloads");

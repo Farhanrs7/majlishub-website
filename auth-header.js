@@ -224,6 +224,7 @@ export function initHeaderAuth({
     auth,
     forceLogin = false,
     allowSignup = true,
+    signInLabel = 'Sign In',
     loginHint = '',
     title = 'MajlisHub Account',
     subtitle = '',
@@ -355,7 +356,7 @@ export function initHeaderAuth({
             authSlot.innerHTML = `
                 <button type="button" class="mh-header-signin-btn" id="mh-header-signin-btn">
                     <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" style="width: 15px; height: 15px;">
-                    Sign In
+                    ${signInLabel}
                 </button>
             `;
             document.getElementById('mh-header-signin-btn').addEventListener('click', () => openAuthModal('signin'));
@@ -467,5 +468,5 @@ export function initHeaderAuth({
     renderHeaderSlot(null);
     if (forceLogin) openAuthModal('signin');
 
-    return { openAuthModal, closeAuthModal, signOutUser: () => signOut(auth) };
+    return { openAuthModal, closeAuthModal, getCurrentUser: () => currentUser, signOutUser: () => signOut(auth) };
 }

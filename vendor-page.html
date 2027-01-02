@@ -348,8 +348,7 @@
         </a>
         <nav class="nav-links">
             <a href="/">For Couples</a>
-            <a href="/create-listing">Create Listing</a>
-            <a href="/vendor-login">Vendor Login</a>
+            <a href="/create-listing" class="js-create-listing-link">Create Listing</a>
             <a href="/privacy">Privacy</a>
         </nav>
     </header>
@@ -360,8 +359,8 @@
             <p>Showcase your services to Malaysian brides and grooms actively planning their wedding. Display your packages, portfolio photos &amp; videos, and availability calendar — and receive direct inquiries with zero middleman hassle. <strong style="color: var(--biz-blue-dark);">Listing your business is 100% free.</strong></p>
 
             <div class="vendor-cta-row">
-                <a href="/create-listing" class="btn-biz-primary">Create Your Listing for Free →</a>
-                <a href="/vendor-login?mode=signup" class="btn-biz-outline">Sign Up / Log In</a>
+                <a href="/create-listing" class="btn-biz-primary js-create-listing-link">Create Your Listing for Free →</a>
+                <button type="button" class="btn-biz-outline js-open-login-btn" data-mode="signin">Login</button>
             </div>
 
             <div class="vendor-highlights-pill">
@@ -421,7 +420,7 @@
                     <h3>Create Your Vendor Account</h3>
                     <p>Sign up with Google or Email in seconds and fill in your Cover Location and WhatsApp phone number so couples can reach you.</p>
                 </div>
-                <a href="/vendor-login?mode=signup" class="step-action-link">Create Vendor Account →</a>
+                <a href="/vendor-login?mode=signup" class="step-action-link js-open-login-btn" data-mode="signup">Create Account →</a>
             </div>
 
             <div class="action-step-card">
@@ -430,7 +429,7 @@
                     <h3>Build &amp; Preview Your Listing</h3>
                     <p>Import your profile from Threads or upload your photos, videos (up to 50 MB), RM packages, and blocked dates, then preview how couples see it.</p>
                 </div>
-                <a href="/create-listing" class="step-action-link">Go to Create Listing →</a>
+                <a href="/create-listing" class="step-action-link js-create-listing-link">Go to Create Listing →</a>
             </div>
 
             <div class="action-step-card">
@@ -439,7 +438,7 @@
                     <h3>Submit for Verification &amp; Go Live</h3>
                     <p>Submit your listing for quick verification. Once approved, your business goes live on the MajlisHub app for couples across Malaysia.</p>
                 </div>
-                <a href="/vendor-login" class="step-action-link">Vendor Login &amp; Manage →</a>
+                <a href="/vendor-login" class="step-action-link js-open-login-btn" data-mode="signin">Login &amp; Manage →</a>
             </div>
         </div>
 
@@ -449,8 +448,8 @@
                 <p>Start building your listing now or sign in to your MajlisHub vendor account.</p>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-                <a href="/create-listing" class="btn-white-biz">Create Listing Now</a>
-                <a href="/vendor-login" class="btn-biz-outline" style="background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,0.65);">Vendor Login</a>
+                <a href="/create-listing" class="btn-white-biz js-create-listing-link">Create Listing Now</a>
+                <button type="button" class="btn-biz-outline js-open-login-btn" data-mode="signin" style="background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,0.65); cursor: pointer;">Login</button>
             </div>
         </div>
     </section>
@@ -464,5 +463,87 @@
         <p class="footer-copyright">&copy; 2026 MajlisHub. All rights reserved.</p>
     </footer>
 
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initHeaderAuth } from "./auth-header.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEtHh0CYcAF1F3VufD40dg7RxUgwBD07k",
+            authDomain: "auth.majlishub.my",
+            projectId: "wedmadegood",
+            storageBucket: "wedmadegood.appspot.com",
+            messagingSenderId: "557493417789",
+            appId: "1:557493417789:web:461094e671d0b355aab754"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const auth = getAuth(fbApp);
+        const db = getFirestore(fbApp);
+
+        let pendingRedirectUrl = '';
+
+        async function ensureVendorProfile(user, fallbackName = '') {
+            if (!user) return;
+            const vendorRef = doc(db, 'vendors', user.uid);
+            const vendorSnap = await getDoc(vendorRef);
+            if (!vendorSnap.exists()) {
+                const customerSnap = await getDoc(doc(db, 'users', user.uid));
+                if (customerSnap.exists()) {
+                    await signOut(auth);
+                    alert('This account is registered as a Couple/User account. Please use a separate email for your Vendor account.');
+                    return;
+                }
+                await setDoc(vendorRef, {
+                    email: user.email || '',
+                    displayName: fallbackName || user.displayName || '',
+                    role: 'business',
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                    isProfileComplete: false,
+                    status: 'Active'
+                }, { merge: true });
+            }
+        }
+
+        const headerAuth = initHeaderAuth({
+            auth,
+            signInLabel: 'Login',
+            title: 'MajlisHub Login',
+            subtitle: 'Log in or create your vendor account to list on MajlisHub.',
+            onBeforeSignup: async (user, name) => {
+                await ensureVendorProfile(user, name);
+            },
+            onAuthChange: async (user) => {
+                if (user) {
+                    await ensureVendorProfile(user);
+                    if (pendingRedirectUrl) {
+                        const target = pendingRedirectUrl;
+                        pendingRedirectUrl = '';
+                        window.location.href = target;
+                    }
+                }
+            }
+        });
+
+        document.querySelectorAll('.js-open-login-btn').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                pendingRedirectUrl = '';
+                headerAuth.openAuthModal(el.dataset.mode === 'signup' ? 'signup' : 'signin');
+            });
+        });
+
+        document.querySelectorAll('.js-create-listing-link').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (!headerAuth.getCurrentUser()) {
+                    e.preventDefault();
+                    pendingRedirectUrl = el.getAttribute('href') || '/create-listing';
+                    headerAuth.openAuthModal('signin');
+                }
+            });
+        });
+    </script>
 </body>
 </html>
