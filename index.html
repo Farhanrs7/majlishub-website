@@ -149,7 +149,19 @@
       auth,
       signInLabel: 'Login',
       title: 'MajlisHub Login',
-      subtitle: 'Log in or create an account to save your wedding plans & RSVP.'
+      subtitle: 'Log in or create an account to save your wedding plans & RSVP.',
+      onAuthChange: async (user) => {
+        if (!user) return;
+        try {
+          const vendorSnap = await getDoc(doc(db, 'vendors', user.uid));
+          if (vendorSnap.exists()) {
+            const userSnap = await getDoc(doc(db, 'users', user.uid));
+            if (!userSnap.exists()) {
+              await auth.signOut();
+            }
+          }
+        } catch (_) {}
+      }
     });
 
     const forVendorsLink = document.querySelector('a[href="/vendor-page"]');

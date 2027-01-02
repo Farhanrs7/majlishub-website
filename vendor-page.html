@@ -554,6 +554,16 @@
                 }
             });
         });
+
+        document.querySelectorAll('a[href="/"]').forEach(el => {
+            el.addEventListener('click', async (e) => {
+                if (auth.currentUser) {
+                    e.preventDefault();
+                    try { await signOut(auth); } catch (_) {}
+                    window.location.href = '/';
+                }
+            });
+        });
     </script>
 </body>
 </html>

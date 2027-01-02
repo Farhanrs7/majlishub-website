@@ -5632,6 +5632,16 @@
             btn.innerText = isOpen ? 'Import from Threads' : 'Hide Threads Import';
         });
 
+        document.querySelectorAll('a[href="/"]').forEach(el => {
+            el.addEventListener('click', async (e) => {
+                if (auth.currentUser) {
+                    e.preventDefault();
+                    try { await signOut(auth); } catch (_) {}
+                    window.location.href = '/';
+                }
+            });
+        });
+
         // Initial Bootstrap
         populateCategoryDropdown();
         initLocationDropdowns();
